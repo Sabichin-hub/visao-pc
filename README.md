@@ -1,0 +1,58 @@
+# Visão PC
+
+Dar a um assistente de IA acesso completo e revogável a um PC Windows,
+replicável com um único instalador.
+
+## O que faz
+
+Com dois cliques num instalador, o PC fica preparado para ser operado
+remotamente por um assistente:
+
+- **Tailscale** — rede privada entre o assistente e o PC, sem expor
+  portas à internet.
+- **OpenSSH Server** — comandos remotos com chave, sem palavra-passe.
+- **UltraVNC** — ver o ecrã, mover o rato e escrever, com a firewall
+  restrita à rede Tailscale.
+- **Gemini CLI** — agente de código local no PC.
+- **Proxy Gemini local** — traduz o formato da API do Google para um
+  modelo local compatível com OpenAI (ex.: Unsloth), para o Gemini CLI
+  trabalhar offline com o teu modelo.
+- **Scripts ligar/desligar** — dois cliques para dar acesso, dois
+  cliques para o cortar.
+
+## Instalação
+
+1. Descarrega este repositório (Code → Download ZIP).
+2. Dois cliques em `instalador/INSTALAR-VISAO-PC.bat` e aceita o
+   administrador.
+3. Faz login no Tailscale quando o navegador abrir.
+4. Define a palavra-passe VNC nas definições do UltraVNC Server.
+
+O registo da instalação fica em `instalar-visao-pc.log`.
+
+## Uso diário
+
+- `VISAO-LIGAR-ACESSO.bat` no ambiente de trabalho: liga Tailscale,
+  SSH, UltraVNC, proxy local e UI-TARS.
+- `VISAO-DESLIGAR-ACESSO.bat`: para SSH e UltraVNC e desliga o
+  Tailscale. O assistente deixa de ter acesso até ligares outra vez.
+
+## Cliente VNC
+
+`cliente/vnc.py` é um cliente VNC mínimo em Python (autenticação,
+captura de ecrã, rato e teclado) usado pelo assistente para operar a
+interface gráfica como num navegador: ver, clicar, escrever, confirmar.
+
+## Segurança
+
+- Nada fica exposto à internet: tudo dentro da rede privada Tailscale.
+- Firewall do UltraVNC restrita aos endereços Tailscale.
+- Palavra-passe VNC definida pelo dono do PC.
+- Revogável a qualquer momento: script desligar, parar os serviços
+  `sshd`/`uvnc_service`, ou remover o dispositivo no Tailscale.
+- Regras do assistente: nunca apagar sem lista aprovada, nunca enviar
+  mensagens nem gastar dinheiro sem autorização expressa.
+
+## Licença
+
+MIT. Ver [LICENSE](LICENSE).
