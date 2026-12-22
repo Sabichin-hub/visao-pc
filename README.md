@@ -56,3 +56,11 @@ interface gráfica como num navegador: ver, clicar, escrever, confirmar.
 ## Licença
 
 MIT. Ver [LICENSE](LICENSE).
+
+## Guia completo
+
+[docs/GUIA-COMPLETO.md](docs/GUIA-COMPLETO.md) reproduz passo a
+passo toda a configuração: instalação, chave SSH, palavra-passe
+VNC, operar o PC como no navegador, Gemini CLI, modelo local no
+Unsloth, proxy local, treino de agentes, segurança e problemas
+comuns.
