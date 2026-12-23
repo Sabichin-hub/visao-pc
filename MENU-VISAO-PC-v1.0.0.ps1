@@ -4,32 +4,45 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Visao PC v1.0.0 - Menu de Instalacao'
+$form.Text = 'Visao PC v1.0.0 - Installation Menu'
 $form.Size = New-Object System.Drawing.Size(560,860)
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Segoe UI',10)
 
 $titulo = New-Object System.Windows.Forms.Label
-$titulo.Text = 'Visao PC - dar acesso ao assistente'
+$titulo.Text = 'Visao PC - give the assistant access'
 $titulo.Font = New-Object System.Drawing.Font('Segoe UI',14,[System.Drawing.FontStyle]::Bold)
 $titulo.Location = New-Object System.Drawing.Point(20,15)
 $titulo.AutoSize = $true
 $form.Controls.Add($titulo)
 
 $sub = New-Object System.Windows.Forms.Label
-$sub.Text = 'Escolhe o que queres instalar. Tudo dentro da rede privada Tailscale.'
+$sub.Text = 'Choose what to install. Everything inside the private Tailscale network.'
 $sub.Location = New-Object System.Drawing.Point(20,50)
 $sub.AutoSize = $true
 $form.Controls.Add($sub)
 
+$lang = New-Object System.Windows.Forms.ComboBox
+$lang.Items.AddRange(@('English','Portugues'))
+$lang.SelectedIndex = 0
+$lang.Location = New-Object System.Drawing.Point(420,45)
+$lang.Size = New-Object System.Drawing.Size(100,25)
+$form.Controls.Add($lang)
+$lang.Add_SelectedIndexChanged({
+  if ($lang.SelectedIndex -eq 1) {
+    $form.Text='Visao PC v1.0.0 - Menu de Instalacao'; $titulo.Text='Visao PC - dar acesso ao assistente'; $sub.Text='Escolhe o que queres instalar. Tudo dentro da rede privada Tailscale.'
+  } else {
+    $form.Text='Visao PC v1.0.0 - Installation Menu'; $titulo.Text='Visao PC - give the assistant access'; $sub.Text='Choose what to install. Everything inside the private Tailscale network.'
+  }
+})
 $opcoes = @(
-  @('Tailscale (rede privada)',$true),
-  @('OpenSSH Server (comandos remotos)',$true),
-  @('UltraVNC (ecra, rato e teclado)',$true),
-  @('Gemini CLI (agente local, precisa Node.js)',$true),
-  @('Proxy Gemini local (modelo local Unsloth)',$true),
-  @('Scripts ligar/desligar no ambiente de trabalho',$true),
-  @('UI-TARS Desktop (agente grafico local)',$false)
+  @('Tailscale (private network)',$true),
+  @('OpenSSH Server (remote commands)',$true),
+  @('UltraVNC (screen, mouse and keyboard)',$true),
+  @('Gemini CLI (local agent, needs Node.js)',$true),
+  @('Local Gemini proxy (Unsloth local model)',$true),
+  @('Enable/disable scripts on desktop',$true),
+  @('UI-TARS Desktop (local graphical agent)',$false)
 )
 $checks = @()
 $y = 90
@@ -91,28 +104,28 @@ function Instalar {
     foreach ($f in 'VISAO-ENABLE-ACCESS-v1.0.0.bat','VISAO-DISABLE-ACCESS-v1.0.0.bat','visao-enable-access-v1.0.0.ps1','visao-disable-access-v1.0.0.ps1') {
       Copy-Item (Join-Path $PSScriptRoot $f) $desktop -Force -ErrorAction SilentlyContinue
     }
-    Registar 'Scripts ligar/desligar no ambiente de trabalho.'
+    Registar 'Enable/disable scripts on desktop.'
   }
   if ($checks[6].Checked) { Registar 'UI-TARS: instala a partir do site oficial e o script de ligar acesso abre-o.' }
   Registar '=== FIM === Agora le CONNECT-TO-AI.md para ligar o assistente.'
 }
 
 $btnInstalar = New-Object System.Windows.Forms.Button
-$btnInstalar.Text = 'Instalar o escolhido'
+$btnInstalar.Text = 'Install selected'
 $btnInstalar.Location = New-Object System.Drawing.Point(20,635)
 $btnInstalar.Size = New-Object System.Drawing.Size(200,40)
 $btnInstalar.Add_Click({ Instalar })
 $form.Controls.Add($btnInstalar)
 
 $btnLigar = New-Object System.Windows.Forms.Button
-$btnLigar.Text = 'Ligar acesso'
+$btnLigar.Text = 'Enable access'
 $btnLigar.Location = New-Object System.Drawing.Point(235,635)
 $btnLigar.Size = New-Object System.Drawing.Size(130,40)
 $btnLigar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-ENABLE-ACCESS-v1.0.0.bat') })
 $form.Controls.Add($btnLigar)
 
 $btnDesligar = New-Object System.Windows.Forms.Button
-$btnDesligar.Text = 'Desligar acesso'
+$btnDesligar.Text = 'Disable access'
 $btnDesligar.Location = New-Object System.Drawing.Point(380,635)
 $btnDesligar.Size = New-Object System.Drawing.Size(140,40)
 $btnDesligar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS-v1.0.0.bat') })
@@ -141,29 +154,29 @@ function Verificar {
   Registar 'Verificacao terminada.'
 }
 $btnIniciar = New-Object System.Windows.Forms.Button
-$btnIniciar.Text = 'Iniciar tudo'
+$btnIniciar.Text = 'Start everything'
 $btnIniciar.Location = New-Object System.Drawing.Point(20,685)
 $btnIniciar.Size = New-Object System.Drawing.Size(160,40)
 $btnIniciar.Add_Click({ IniciarTudo })
 $form.Controls.Add($btnIniciar)
 $btnVerificar = New-Object System.Windows.Forms.Button
-$btnVerificar.Text = 'Verificar se esta tudo OK'
+$btnVerificar.Text = 'Check everything is OK'
 $btnVerificar.Location = New-Object System.Drawing.Point(195,685)
 $btnVerificar.Size = New-Object System.Drawing.Size(220,40)
 $btnVerificar.Add_Click({ Verificar })
 $form.Controls.Add($btnVerificar)
 
-# Definicoes de modelos locais
+# Local model settings
 $lblDef = New-Object System.Windows.Forms.Label
-$lblDef.Text = 'Definicoes de modelos locais'
+$lblDef.Text = 'Local model settings'
 $lblDef.Font = New-Object System.Drawing.Font('Segoe UI',11,[System.Drawing.FontStyle]::Bold)
 $lblDef.Location = New-Object System.Drawing.Point(20,320); $lblDef.AutoSize = $true
 $form.Controls.Add($lblDef)
 $camposDef = @(
   @('Unsloth URL','http://127.0.0.1:8888/v1'),
   @('Ollama URL','http://127.0.0.1:11434/v1'),
-  @('Modelo local (fast-chat = carregado)','fast-chat'),
-  @('Modelo Gemini','gemini-3.5-flash-lite')
+  @('Local model (fast-chat = loaded)','fast-chat'),
+  @('Gemini model','gemini-3.5-flash-lite')
 )
 $txtDef = @(); $yd = 350
 foreach ($cd in $camposDef) {
@@ -186,10 +199,10 @@ function TestarModelos {
   }
 }
 $btnGuardar = New-Object System.Windows.Forms.Button
-$btnGuardar.Text = 'Guardar definicoes'; $btnGuardar.Location = New-Object System.Drawing.Point(20,745); $btnGuardar.Size = New-Object System.Drawing.Size(200,40)
+$btnGuardar.Text = 'Save settings'; $btnGuardar.Location = New-Object System.Drawing.Point(20,745); $btnGuardar.Size = New-Object System.Drawing.Size(200,40)
 $btnGuardar.Add_Click({ GuardarDefinicoes }); $form.Controls.Add($btnGuardar)
 $btnTestar = New-Object System.Windows.Forms.Button
-$btnTestar.Text = 'Testar modelos'; $btnTestar.Location = New-Object System.Drawing.Point(235,745); $btnTestar.Size = New-Object System.Drawing.Size(180,40)
+$btnTestar.Text = 'Test models'; $btnTestar.Location = New-Object System.Drawing.Point(235,745); $btnTestar.Size = New-Object System.Drawing.Size(180,40)
 $btnTestar.Add_Click({ TestarModelos }); $form.Controls.Add($btnTestar)
 
 [void]$form.ShowDialog()
