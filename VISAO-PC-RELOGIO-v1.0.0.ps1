@@ -4,7 +4,8 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $icone = New-Object System.Windows.Forms.NotifyIcon
-$icone.Icon = [System.Drawing.SystemIcons]::Shield
+$ficheiroIcone = Join-Path $PSScriptRoot 'VISAO-PC.ico'
+if (Test-Path $ficheiroIcone) { $icone.Icon = New-Object System.Drawing.Icon($ficheiroIcone) } else { $icone.Icon = [System.Drawing.SystemIcons]::Shield }
 $icone.Text = 'Visao PC - acesso do assistente'
 $icone.Visible = $true
 
