@@ -71,3 +71,21 @@ English version: [README_EN.md](README_EN.md).
 
 Copyright (c) 2026 Wagner Guimarães Cilento Junior
 (GitHub: Sabichin-hub).
+
+## Criado e publicado pelo agente
+
+Todo este repositório foi criado, documentado e publicado de forma
+automatizada pelo agente Visão, a pedido do Wagner, na noite de
+22 de dezembro de 2026: o agente operou o PC dele por SSH e VNC,
+criou o repositório na conta dele, carregou os ficheiros, escreveu
+a descrição, os tópicos e este guia, e confirmou o resultado. É a
+prova viva do processo descrito aqui.
+
+## UI-TARS
+
+O UI-TARS Desktop faz parte do processo: é o agente local de
+interface gráfica, lançado pelo script de ligar acesso, para tarefas
+de visão e clique dentro do próprio PC com modelo local. O guia
+completo explica onde entra e os limites: a visão e o clique do
+assistente remoto são feitos pelo cliente VNC e por capturas, e o
+UI-TARS fica como agente gráfico local complementar.

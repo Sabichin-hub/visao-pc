@@ -57,3 +57,21 @@ training builder agents, security and troubleshooting.
 
 Copyright (c) 2026 Wagner Guimarães Cilento Junior
 (GitHub: Sabichin-hub). MIT License. See [LICENSE](LICENSE).
+
+## Created and published by the agent
+
+This entire repository was created, documented and published
+automatically by the Visão agent, at Wagner's request, on the night
+of 22 December 2026: the agent operated his PC over SSH and VNC,
+created the repository on his account, uploaded the files, wrote
+the description, topics and this guide, and verified the result. It
+is living proof of the process described here.
+
+## UI-TARS
+
+UI-TARS Desktop is part of the process: it is the local graphical
+interface agent, launched by the access-on script, for vision and
+clicking tasks inside the PC itself with a local model. The full
+guide explains where it fits and its limits: the remote assistant's
+vision and clicking are done through the VNC client and screenshots,
+and UI-TARS remains a complementary local GUI agent.
