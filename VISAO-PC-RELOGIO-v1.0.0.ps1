@@ -20,7 +20,14 @@ function Ligar {
   & 'C:\Program Files\Tailscale\tailscale.exe' up 2>$null
   Start-Service sshd -ErrorAction SilentlyContinue
   Start-Service uvnc_service -ErrorAction SilentlyContinue
-  Avisar ('Acesso ligado. ' + (Estado))
+  AbrirUITars
+  Avisar ('Acesso ligado, UI-TARS aberto. ' + (Estado))
+}
+function AbrirUITars {
+  if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) {
+    Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue
+  }
+  Avisar 'UI-TARS aberto.'
 }
 function Desligar {
   Stop-Service sshd -ErrorAction SilentlyContinue
@@ -39,6 +46,8 @@ $itemDesligar.Add_Click({ Desligar })
 [void]$menu.Items.Add('-')
 $itemMenu = $menu.Items.Add('Menu de instalacao')
 $itemMenu.Add_Click({ Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'MENU-VISAO-PC-v1.0.0.ps1') })
+$itemTars = $menu.Items.Add('Abrir UI-TARS')
+$itemTars.Add_Click({ AbrirUITars })
 $itemVnc = $menu.Items.Add('Definicoes UltraVNC')
 $itemVnc.Add_Click({ Start-Process 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -ArgumentList '-settings' -Verb RunAs })
 [void]$menu.Items.Add('-')
