@@ -22,7 +22,7 @@ function Ligar {
   Start-Service sshd -ErrorAction SilentlyContinue
   Start-Service uvnc_service -ErrorAction SilentlyContinue
   AbrirUITars
-  Avisar ('Acesso ligado, UI-TARS aberto. ' + (Estado))
+  Avisar ('Access enabled, UI-TARS open. ' + (Estado))
 }
 function AbrirUITars {
   if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) {
@@ -38,23 +38,23 @@ function Desligar {
 }
 
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-$itemEstado = $menu.Items.Add('Estado')
+$itemEstado = $menu.Items.Add('Status')
 $itemEstado.Add_Click({ Avisar (Estado) })
-$itemLigar = $menu.Items.Add('Ligar acesso (SSH + VNC)')
+$itemLigar = $menu.Items.Add('Enable access (SSH + VNC)')
 $itemLigar.Add_Click({ Ligar })
-$itemDesligar = $menu.Items.Add('Desligar acesso')
+$itemDesligar = $menu.Items.Add('Disable access')
 $itemDesligar.Add_Click({ Desligar })
 [void]$menu.Items.Add('-')
-$itemMenu = $menu.Items.Add('Menu de instalacao')
+$itemMenu = $menu.Items.Add('Installation menu')
 $itemMenu.Add_Click({ Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'MENU-VISAO-PC-v1.0.0.ps1') })
-$itemTars = $menu.Items.Add('Abrir UI-TARS')
+$itemTars = $menu.Items.Add('Open UI-TARS')
 $itemTars.Add_Click({ AbrirUITars })
-$itemVnc = $menu.Items.Add('Definicoes UltraVNC')
+$itemVnc = $menu.Items.Add('UltraVNC settings')
 $itemVnc.Add_Click({ Start-Process 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -ArgumentList '-settings' -Verb RunAs })
 [void]$menu.Items.Add('-')
-$itemSair = $menu.Items.Add('Sair')
+$itemSair = $menu.Items.Add('Exit')
 $itemSair.Add_Click({ $icone.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $icone.ContextMenuStrip = $menu
 $icone.Add_DoubleClick({ Start-Process 'wscript.exe' -ArgumentList ('"' + (Join-Path $PSScriptRoot 'MENU-VISAO-PC.vbs') + '"') })
-Avisar ('Visao PC no relogio. ' + (Estado))
+Avisar ('Visao PC in tray. ' + (Estado))
 [System.Windows.Forms.Application]::Run()
