@@ -56,19 +56,19 @@ $form.Controls.Add($log)
 function Registar($m){ $log.AppendText($m + "`r`n") }
 
 function Instalar {
-  Registar 'A instalar o que escolheste...'
+  Registar 'Installing selected...'
   if ($checks[0].Checked) {
     if (-not (Test-Path 'C:\Program Files\Tailscale\tailscale.exe')) {
       winget install --id Tailscale.Tailscale --exact --silent --accept-package-agreements --accept-source-agreements
     }
     & 'C:\Program Files\Tailscale\tailscale.exe' up
-    Registar 'Tailscale ligado. Faz login no navegador se pedir.'
+    Registar 'Tailscale connected. Sign in in the browser if asked.'
   }
   if ($checks[1].Checked) {
     $cap = Get-WindowsCapability -Online -Name 'OpenSSH.Server*' | Select-Object -First 1
     if ($cap.State -ne 'Installed') { Add-WindowsCapability -Online -Name $cap.Name }
     Set-Service sshd -StartupType Automatic; Start-Service sshd
-    Registar 'SSH a correr.'
+    Registar 'SSH running.'
   }
   if ($checks[2].Checked) {
     if (-not (Test-Path 'C:\Program Files\uvnc\UltraVNC\winvnc.exe')) {
@@ -80,17 +80,17 @@ function Instalar {
       $_ | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress '100.64.0.0/10'
     }
     Get-NetFirewallRule -DisplayName 'UltraVNC Viewer*' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
-    Registar 'UltraVNC a correr, firewall so Tailscale. Define a palavra-passe VNC nas definicoes.'
+    Registar 'UltraVNC running, firewall Tailscale only. Set the VNC password in settings.'
   }
   if ($checks[3].Checked) {
     if (Get-Command node -ErrorAction SilentlyContinue) {
       if (-not (Get-Command gemini -ErrorAction SilentlyContinue)) { npm install -g @google/gemini-cli }
       Registar ('Gemini CLI: ' + (gemini --version))
-    } else { Registar 'Node.js nao encontrado. Instala Node 20+ e volta a correr.' }
+    } else { Registar 'Node.js not found. Install Node 20+ and run again.' }
   }
   if ($checks[4].Checked) {
     Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $env:USERPROFILE -Force -ErrorAction SilentlyContinue
-    Registar 'Proxy Gemini local copiado para a tua pasta.'
+    Registar 'Local Gemini proxy copied to your folder.'
   }
   if ($checks[5].Checked) {
     $desktop = [Environment]::GetFolderPath('Desktop')
@@ -99,8 +99,8 @@ function Instalar {
     }
     Registar 'Enable/disable scripts on desktop.'
   }
-  if ($checks[6].Checked) { Registar 'UI-TARS: instala a partir do site oficial e o script de ligar acesso abre-o.' }
-  Registar '=== FIM === Agora le CONNECT-TO-AI.md para ligar o assistente.'
+  if ($checks[6].Checked) { Registar 'UI-TARS: install from the official site; enable-access opens it.' }
+  Registar '=== DONE === Now read CONNECT-TO-AI.md.'
 }
 
 $btnInstalar = New-Object System.Windows.Forms.Button
@@ -128,12 +128,12 @@ function IniciarTudo {
   Registar '=== INICIAR TUDO ==='
   & 'C:\Program Files\Tailscale\tailscale.exe' up 2>$null
   Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
-  Registar 'Tailscale aberto.'
+  Registar 'Tailscale open.'
   foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
   if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) { Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue }
-  Registar 'UI-TARS aberto.'
+  Registar 'UI-TARS open.'
   Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-TRAY-v1.0.0.ps1')
-  Registar 'Icone do relogio iniciado. Tudo ligado.'
+  Registar 'Tray icon started. Everything enabled.'
 }
 function Verificar {
   Registar '=== VERIFICAR ==='
@@ -142,9 +142,9 @@ function Verificar {
     if ($svc) { Registar "$s : $($svc.Status)" } else { Registar "$s : NAO INSTALADO" }
   }
   foreach ($proc in 'tailscale-ipn','UI-TARS','winvnc') {
-    if (Get-Process $proc -ErrorAction SilentlyContinue) { Registar "$proc : aberto" } else { Registar "$proc : fechado" }
+    if (Get-Process $proc -ErrorAction SilentlyContinue) { Registar "$proc : open" } else { Registar "$proc : closed" }
   }
-  Registar 'Verificacao terminada.'
+  Registar 'Check finished.'
 }
 $btnIniciar = New-Object System.Windows.Forms.Button
 $btnIniciar.Text = 'Start everything'

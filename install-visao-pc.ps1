@@ -6,7 +6,7 @@ Registar '=== VISAO PC ==='
 
 # 1. Tailscale
 if (-not (Test-Path 'C:\Program Files\Tailscale\tailscale.exe')) {
-    Registar 'A instalar Tailscale...'
+    Registar 'Installing Tailscale...'
     winget install --id Tailscale.Tailscale --exact --silent --accept-package-agreements --accept-source-agreements
 }
 & 'C:\Program Files\Tailscale\tailscale.exe' up
@@ -15,7 +15,7 @@ Registar 'Tailscale ligado (confirma o login no navegador se pedir)'
 # 2. OpenSSH Server
 $cap = Get-WindowsCapability -Online -Name 'OpenSSH.Server*' | Select-Object -First 1
 if ($cap.State -ne 'Installed') {
-    Registar 'A instalar OpenSSH Server (pode demorar minutos)...'
+    Registar 'Installing OpenSSH Server (may take minutes)...'
     Add-WindowsCapability -Online -Name $cap.Name
 }
 Set-Service sshd -StartupType Automatic
@@ -24,7 +24,7 @@ Registar 'SSH a correr'
 
 # 3. UltraVNC
 if (-not (Test-Path 'C:\Program Files\uvnc\UltraVNC\winvnc.exe')) {
-    Registar 'A instalar UltraVNC...'
+    Registar 'Installing UltraVNC...'
     winget install --id uvncbvba.UltraVNC --exact --silent --accept-package-agreements --accept-source-agreements
 }
 & 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -install
@@ -35,12 +35,12 @@ Get-NetFirewallRule -DisplayName 'UltraVNC Server*' -ErrorAction SilentlyContinu
 }
 Get-NetFirewallRule -DisplayName 'UltraVNC Viewer*' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
 Registar 'UltraVNC a correr, firewall restrita ao Tailscale'
-Registar 'Define a palavra-passe VNC nas definicoes do UltraVNC Server'
+Registar 'Set the VNC password in UltraVNC Server settings'
 
 # 4. Gemini CLI
 if (Get-Command node -ErrorAction SilentlyContinue) {
     if (-not (Get-Command gemini -ErrorAction SilentlyContinue)) {
-        Registar 'A instalar Gemini CLI...'
+        Registar 'Installing Gemini CLI...'
         npm install -g @google/gemini-cli
     }
     Registar ('Gemini CLI: ' + (gemini --version))
@@ -55,5 +55,5 @@ Copy-Item (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS-v1.0.0.bat') $desktop -
 Copy-Item (Join-Path $PSScriptRoot 'visao-enable-access-v1.0.0.ps1') $desktop -Force
 Copy-Item (Join-Path $PSScriptRoot 'visao-disable-access-v1.0.0.ps1') $desktop -Force
 Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $env:USERPROFILE -Force
-Registar 'Scripts de acesso copiados para o ambiente de trabalho'
+Registar 'Access scripts copied to desktop'
 Registar '=== FIM ==='

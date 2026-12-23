@@ -24,11 +24,11 @@ if (-not $proxy) {
 $uitars = Get-Process UI-TARS -ErrorAction SilentlyContinue
 if (-not $uitars) {
     Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe'
-    Write-Host 'UI-TARS: aberto'
+    Write-Host 'UI-TARS: open'
 } else {
-    Write-Host 'UI-TARS: ja estava aberto'
+    Write-Host 'UI-TARS: ja estava open'
 }
 Write-Host ''
 Write-Host 'Acesso do Visao LIGADO. Diz-me no chat o que queres fazer.' -ForegroundColor Green
-Write-Host 'Para desligar, corre VISAO-DISABLE-ACCESS.bat'
+Write-Host 'To disable, run VISAO-DISABLE-ACCESS.bat'
 try { Start-Service uvnc_service -ErrorAction Stop; Write-Host 'UltraVNC: a correr' } catch { Write-Host 'UltraVNC: ja estava a correr ou precisa de administrador' }

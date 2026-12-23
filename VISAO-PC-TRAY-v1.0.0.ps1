@@ -6,7 +6,7 @@ Add-Type -AssemblyName System.Drawing
 $icone = New-Object System.Windows.Forms.NotifyIcon
 $ficheiroIcone = Join-Path $PSScriptRoot 'VISAO-PC.ico'
 if (Test-Path $ficheiroIcone) { $icone.Icon = New-Object System.Drawing.Icon($ficheiroIcone) } else { $icone.Icon = [System.Drawing.SystemIcons]::Shield }
-$icone.Text = 'Visao PC - acesso do assistente'
+$icone.Text = 'Visao PC - assistant access'
 $icone.Visible = $true
 
 function Estado {
@@ -28,7 +28,7 @@ function AbrirUITars {
   if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) {
     Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue
   }
-  Avisar 'UI-TARS aberto.'
+  Avisar 'UI-TARS open.'
 }
 function Desligar {
   Stop-Service sshd -ErrorAction SilentlyContinue
