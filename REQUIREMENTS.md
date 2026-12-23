@@ -1,29 +1,29 @@
-# Requisitos — tudo o que é preciso
+# Requirements
 
-## Sistema
-- Windows 11, conta de administrador, internet.
-- PowerShell 5.1 ou superior (vem com o Windows).
+## System
+- Windows 11, administrator account, internet.
+- PowerShell 5.1 or later (included with Windows).
 
-## Programas instalados pelo menu/instalador
-- Tailscale (rede privada) — login com a tua conta.
-- OpenSSH Server (comandos remotos) — chave pública do assistente.
-- UltraVNC (ecrã, rato, teclado) — palavra-passe definida por ti.
-- Gemini CLI (agente local) — precisa Node.js 20+.
-- UI-TARS Desktop (agente gráfico local) — opcional, site oficial.
-- Unsloth Studio (modelo local) — opcional, para IA local.
+## Installed by the menu/installer
+- Tailscale (private network), login with your account.
+- OpenSSH Server (remote commands), assistant public key.
+- UltraVNC (screen, mouse, keyboard), password set by you.
+- Gemini CLI (local agent), needs Node.js 20+.
+- UI-TARS Desktop (local graphical agent), optional.
+- Unsloth Studio (local model), optional.
 
-## Python (cliente VNC e proxy)
-Ver `requirements.txt`: cryptography e Pillow.
-Instalar: `pip install -r requirements.txt`
+## Python (VNC client and proxy)
+See `requirements.txt`: cryptography and Pillow.
+Install: `pip install -r requirements.txt`
 
-## Ao ligar o acesso, abrir/forçar tudo
-1. Tailscale: serviço + janela/ícone (tailscale-ipn.exe).
-2. SSH: serviço sshd a correr.
-3. UltraVNC: serviço uvnc_service a correr.
-4. UI-TARS: aplicação aberta.
-5. Proxy Gemini local: porta 4000, se usado.
-6. Ícone Visão PC no relógio.
+## When enabling access, start everything
+1. Tailscale service and tray window.
+2. sshd service running.
+3. uvnc_service running.
+4. UI-TARS open.
+5. Local Gemini proxy on port 4000, if used.
+6. Visao PC tray icon.
 
-## Verificar
-Corre `CHECK-REQUIREMENTS-v1.0.0.bat`: mostra o que está
-instalado, a correr, ou em falta, sem alterar nada.
+## Check
+Run `CHECK-REQUIREMENTS-v1.0.0.bat`: shows what is installed,
+running or missing, without changing anything.

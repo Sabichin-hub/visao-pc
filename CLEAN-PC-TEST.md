@@ -1,29 +1,25 @@
-# Teste em PC limpo — lista de verificação
+# Clean PC test checklist
 
-Para testar amanhã num PC sem nada instalado. Marca cada passo.
+## Before
+- [ ] Windows 11 PC, administrator account, internet.
+- [ ] Tailscale account ready.
+- [ ] Download the repository ZIP and extract it.
 
-## Antes
-- [ ] PC Windows 11, conta de administrador, internet ligada.
-- [ ] Conta Tailscale pronta para login.
-- [ ] Descarregar o repositório: Code → Download ZIP e extrair.
+## Install
+- [ ] Double-click INSTALL-VISAO-PC.bat, accept administrator.
+- [ ] Log in to Tailscale when the browser opens.
+- [ ] Wait for the end: install-visao-pc.log with no errors.
+- [ ] Confirm sshd and uvnc_service are running.
+- [ ] Set the VNC password in UltraVNC Server settings.
+- [ ] Enable/disable scripts on the desktop.
 
-## Instalação
-- [ ] Dois cliques em INSTALL-VISAO-PC.bat, aceitar administrador.
-- [ ] Login no Tailscale quando o navegador abrir.
-- [ ] Esperar o fim: registo em install-visao-pc.log sem erros.
-- [ ] Confirmar serviços a correr: sshd e uvnc_service.
-- [ ] Definir palavra-passe VNC nas definições do UltraVNC Server.
-- [ ] Scripts ligar/desligar no ambiente de trabalho.
+## Verify
+- [ ] Double-click VISAO-ENABLE-ACCESS-v1.0.0.bat.
+- [ ] Assistant connects by SSH key, no password.
+- [ ] Assistant sees the screen by VNC and clicks as agreed.
+- [ ] Gemini CLI answers: gemini --version.
+- [ ] Double-click VISAO-DISABLE-ACCESS-v1.0.0.bat.
+- [ ] Assistant confirms it can no longer connect.
 
-## Verificação
-- [ ] Dois cliques em VISAO-ENABLE-ACCESS-v1.0.0.bat: tudo ligado.
-- [ ] Assistente entra por SSH com chave, sem palavra-passe.
-- [ ] Assistente vê o ecrã por VNC e clica num sítio combinado.
-- [ ] Gemini CLI responde: gemini --version.
-- [ ] Dois cliques em VISAO-DISABLE-ACCESS-v1.0.0.bat: acesso cortado.
-- [ ] Assistente confirma que já não entra.
-
-## Anotar
-- Tempo total de instalação.
-- Erros ou pedidos inesperados, com captura.
-- O que faltou para replicar exatamente.
+## Record
+- Total install time, errors with screenshots, missing pieces.

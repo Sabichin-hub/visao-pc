@@ -1,42 +1,29 @@
-# Como conectar a IA ao PC novo
+# Connect the AI to a new PC
 
-Sim, mesmo sendo amador: o instalador faz a parte técnica. Só há
-quatro coisas que nenhuma automação pode fazer por ti, porque são
-as tuas contas e as tuas chaves.
+The installer does the technical part. Only four things are yours,
+because they are your accounts and your keys.
 
-## O que o instalador faz sozinho
+## What the installer does
+Installs and configures Tailscale, OpenSSH Server, UltraVNC with a
+restricted firewall, Gemini CLI if Node.js is present, and puts the
+enable/disable scripts on the desktop.
 
-Instala e configura Tailscale, OpenSSH Server, UltraVNC com
-firewall restrita, Gemini CLI se houver Node.js, e põe os scripts
-ligar/desligar no ambiente de trabalho.
+## What only you can do (5 minutes)
+1. Log in to Tailscale when the browser opens.
+2. Invite the assistant to your Tailscale network.
+3. Paste the assistant public SSH key into
+   `C:\ProgramData\ssh\administrators_authorized_keys`.
+4. Set the VNC password in UltraVNC Server settings and share it
+   through a secure channel. Never put it in project files.
 
-## O que só tu podes fazer (5 minutos)
+## After that
+- Double-click `VISAO-ENABLE-ACCESS-v1.0.0.bat`: SSH for commands,
+  VNC to see the screen, click and type.
+- Double-click `VISAO-DISABLE-ACCESS-v1.0.0.bat`: access cut.
+- Local Gemini CLI: `gemini` in a terminal, authenticate with your
+  AI Studio API key in its own field.
 
-1. **Login no Tailscale** quando o navegador abrir, com a tua conta.
-   O PC entra na tua rede privada.
-2. **Convidar o assistente para a rede**: no painel do Tailscale,
-   partilha o dispositivo ou convida o utilizador do assistente.
-   Sem isto, ele não vê o PC.
-3. **Chave SSH do assistente**: ele dá-te uma linha de chave pública.
-   Cola-a em `C:\ProgramData\ssh\administrators_authorized_keys`
-   (o instalador cria a pasta). É a “fechadura” que só a chave dele
-   abre, sem palavra-passe.
-4. **Palavra-passe VNC**: define-a nas definições do UltraVNC Server
-   e diz-la ao assistente por um canal seguro. Nunca a ponhas em
-   ficheiros do projeto.
-
-## Depois disso
-
-- Dois cliques em `VISAO-ENABLE-ACCESS-v1.0.0.bat`: o assistente
-  entra por SSH para comandos e por VNC para ver o ecrã, clicar e
-  escrever, como num navegador.
-- Dois cliques em `VISAO-DISABLE-ACCESS-v1.0.0.bat`: acesso cortado.
-- Gemini CLI local: `gemini` no terminal, autentica com a tua chave
-  API do AI Studio colada no campo dele.
-
-## Requisitos honestos
-
-- Windows 11 e conta de administrador.
-- Node.js 20+ só para o Gemini CLI; sem Node, o resto funciona.
-- UI-TARS e Unsloth são opcionais e instalam-se à parte; o guia
-  completo explica onde entram.
+## Honest requirements
+- Windows 11 and an administrator account.
+- Node.js 20+ only for Gemini CLI.
+- UI-TARS and Unsloth are optional.

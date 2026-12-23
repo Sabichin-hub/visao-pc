@@ -1,21 +1,16 @@
+# Complete guide
 
-## 12. UI-TARS em detalhe
+## UI-TARS
+- UI-TARS Desktop is a local graphical agent, launched by the
+  enable-access script if not already open.
+- Remote operation is SSH for commands, screenshots to see, and a
+  VNC client for mouse and keyboard. UI-TARS is complementary.
+- It works well only in its native Thought/Action format.
+- Same safety rules: confirm the foreground window before clicking,
+  one window at a time, delete only from an approved list.
 
-- UI-TARS Desktop instalado no PC, lançado pelo script de ligar
-  acesso se ainda não estiver aberto.
-- Papel: agente gráfico local, com modelo local de visão, para
-  tarefas de ver e clicar dentro do próprio PC.
-- Limites honestos: a operação remota do assistente é feita por SSH
-  para comandos, capturas para ver e cliente VNC para rato e
-  teclado. O UI-TARS não é a via de visão remota; é complementar.
-- Formato: em chat simples o modelo UI-TARS degenera; só funciona
-  bem no formato nativo Thought/Action da aplicação.
-- Segurança: mesmas regras, confirmar janela antes de clicar, uma
-  janela de cada vez, apagar só com lista aprovada.
-
-## 13. Publicação automatizada
-
-Este repositório foi criado e publicado pelo próprio agente, a
-pedido do dono, operando o PC por SSH e VNC e o navegador com a
-sessão dele: criação do repositório, upload dos ficheiros,
-descrição, tópicos, guia e verificação final pela API do GitHub.
+## Automated publishing
+This repository was created and published by the agent itself, at
+the owner request, operating the PC by SSH and VNC and the browser
+with his session: repository creation, file uploads, description,
+topics, guide and final verification through the GitHub API.
