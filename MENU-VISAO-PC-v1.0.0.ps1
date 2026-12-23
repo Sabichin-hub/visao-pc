@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Visao PC v1.0.0 - Menu de Instalacao'
-$form.Size = New-Object System.Drawing.Size(560,640)
+$form.Size = New-Object System.Drawing.Size(560,860)
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Segoe UI',10)
 
@@ -44,8 +44,8 @@ foreach ($o in $opcoes) {
 $log = New-Object System.Windows.Forms.TextBox
 $log.Multiline = $true; $log.ReadOnly = $true
 $log.ScrollBars = 'Vertical'
-$log.Location = New-Object System.Drawing.Point(20,330)
-$log.Size = New-Object System.Drawing.Size(500,180)
+$log.Location = New-Object System.Drawing.Point(20,490)
+$log.Size = New-Object System.Drawing.Size(500,130)
 $form.Controls.Add($log)
 function Registar($m){ $log.AppendText($m + "`r`n") }
 
@@ -99,23 +99,97 @@ function Instalar {
 
 $btnInstalar = New-Object System.Windows.Forms.Button
 $btnInstalar.Text = 'Instalar o escolhido'
-$btnInstalar.Location = New-Object System.Drawing.Point(20,525)
+$btnInstalar.Location = New-Object System.Drawing.Point(20,635)
 $btnInstalar.Size = New-Object System.Drawing.Size(200,40)
 $btnInstalar.Add_Click({ Instalar })
 $form.Controls.Add($btnInstalar)
 
 $btnLigar = New-Object System.Windows.Forms.Button
 $btnLigar.Text = 'Ligar acesso'
-$btnLigar.Location = New-Object System.Drawing.Point(235,525)
+$btnLigar.Location = New-Object System.Drawing.Point(235,635)
 $btnLigar.Size = New-Object System.Drawing.Size(130,40)
 $btnLigar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-LIGAR-ACESSO-v1.0.0.bat') })
 $form.Controls.Add($btnLigar)
 
 $btnDesligar = New-Object System.Windows.Forms.Button
 $btnDesligar.Text = 'Desligar acesso'
-$btnDesligar.Location = New-Object System.Drawing.Point(380,525)
+$btnDesligar.Location = New-Object System.Drawing.Point(380,635)
 $btnDesligar.Size = New-Object System.Drawing.Size(140,40)
 $btnDesligar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-DESLIGAR-ACESSO-v1.0.0.bat') })
 $form.Controls.Add($btnDesligar)
+
+function IniciarTudo {
+  Registar '=== INICIAR TUDO ==='
+  & 'C:\Program Files\Tailscale\tailscale.exe' up 2>$null
+  Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
+  Registar 'Tailscale aberto.'
+  foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
+  if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) { Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue }
+  Registar 'UI-TARS aberto.'
+  Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-RELOGIO-v1.0.0.ps1')
+  Registar 'Icone do relogio iniciado. Tudo ligado.'
+}
+function Verificar {
+  Registar '=== VERIFICAR ==='
+  foreach ($s in 'Tailscale','sshd','uvnc_service') {
+    $svc = Get-Service $s -ErrorAction SilentlyContinue
+    if ($svc) { Registar "$s : $($svc.Status)" } else { Registar "$s : NAO INSTALADO" }
+  }
+  foreach ($proc in 'tailscale-ipn','UI-TARS','winvnc') {
+    if (Get-Process $proc -ErrorAction SilentlyContinue) { Registar "$proc : aberto" } else { Registar "$proc : fechado" }
+  }
+  Registar 'Verificacao terminada.'
+}
+$btnIniciar = New-Object System.Windows.Forms.Button
+$btnIniciar.Text = 'Iniciar tudo'
+$btnIniciar.Location = New-Object System.Drawing.Point(20,685)
+$btnIniciar.Size = New-Object System.Drawing.Size(160,40)
+$btnIniciar.Add_Click({ IniciarTudo })
+$form.Controls.Add($btnIniciar)
+$btnVerificar = New-Object System.Windows.Forms.Button
+$btnVerificar.Text = 'Verificar se esta tudo OK'
+$btnVerificar.Location = New-Object System.Drawing.Point(195,685)
+$btnVerificar.Size = New-Object System.Drawing.Size(220,40)
+$btnVerificar.Add_Click({ Verificar })
+$form.Controls.Add($btnVerificar)
+
+# Definicoes de modelos locais
+$lblDef = New-Object System.Windows.Forms.Label
+$lblDef.Text = 'Definicoes de modelos locais'
+$lblDef.Font = New-Object System.Drawing.Font('Segoe UI',11,[System.Drawing.FontStyle]::Bold)
+$lblDef.Location = New-Object System.Drawing.Point(20,320); $lblDef.AutoSize = $true
+$form.Controls.Add($lblDef)
+$camposDef = @(
+  @('Unsloth URL','http://127.0.0.1:8888/v1'),
+  @('Ollama URL','http://127.0.0.1:11434/v1'),
+  @('Modelo local (fast-chat = carregado)','fast-chat'),
+  @('Modelo Gemini','gemini-3.5-flash-lite')
+)
+$txtDef = @(); $yd = 350
+foreach ($cd in $camposDef) {
+  $l = New-Object System.Windows.Forms.Label
+  $l.Text = $cd[0]; $l.Location = New-Object System.Drawing.Point(20,$yd); $l.AutoSize = $true
+  $form.Controls.Add($l)
+  $t = New-Object System.Windows.Forms.TextBox
+  $t.Text = $cd[1]; $t.Location = New-Object System.Drawing.Point(250,$yd); $t.Size = New-Object System.Drawing.Size(270,25)
+  $form.Controls.Add($t); $txtDef += $t; $yd += 32
+}
+function GuardarDefinicoes {
+  $cfg = @{ unsloth_url=$txtDef[0].Text; ollama_url=$txtDef[1].Text; modelo_local=$txtDef[2].Text; modelo_gemini=$txtDef[3].Text }
+  $cfg | ConvertTo-Json | Set-Content (Join-Path $PSScriptRoot 'visao-pc-config.json') -Encoding UTF8
+  Registar 'Definicoes guardadas em visao-pc-config.json'
+}
+function TestarModelos {
+  foreach ($u in $txtDef[0].Text,$txtDef[1].Text) {
+    try { $r = Invoke-WebRequest ($u.TrimEnd('/') + '/models') -TimeoutSec 5 -UseBasicParsing; Registar "$u : OK ($($r.StatusCode))" }
+    catch { Registar "$u : sem resposta" }
+  }
+}
+$btnGuardar = New-Object System.Windows.Forms.Button
+$btnGuardar.Text = 'Guardar definicoes'; $btnGuardar.Location = New-Object System.Drawing.Point(20,745); $btnGuardar.Size = New-Object System.Drawing.Size(200,40)
+$btnGuardar.Add_Click({ GuardarDefinicoes }); $form.Controls.Add($btnGuardar)
+$btnTestar = New-Object System.Windows.Forms.Button
+$btnTestar.Text = 'Testar modelos'; $btnTestar.Location = New-Object System.Drawing.Point(235,745); $btnTestar.Size = New-Object System.Drawing.Size(180,40)
+$btnTestar.Add_Click({ TestarModelos }); $form.Controls.Add($btnTestar)
 
 [void]$form.ShowDialog()

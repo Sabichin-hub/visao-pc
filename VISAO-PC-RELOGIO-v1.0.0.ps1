@@ -55,6 +55,6 @@ $itemVnc.Add_Click({ Start-Process 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -
 $itemSair = $menu.Items.Add('Sair')
 $itemSair.Add_Click({ $icone.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $icone.ContextMenuStrip = $menu
-$icone.Add_DoubleClick({ Ligar })
+$icone.Add_DoubleClick({ Start-Process 'wscript.exe' -ArgumentList ('"' + (Join-Path $PSScriptRoot 'MENU-VISAO-PC.vbs') + '"') })
 Avisar ('Visao PC no relogio. ' + (Estado))
 [System.Windows.Forms.Application]::Run()
