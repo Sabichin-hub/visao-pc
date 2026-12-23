@@ -1,100 +1,79 @@
-# Visão PC
+# Visao PC
 
-Dar a um assistente de IA acesso completo e revogável a um PC Windows,
-replicável com um único instalador.
+[Portugues](README_PT.md) | English
 
-## O que faz
+Give an AI assistant complete, revocable access to a Windows PC,
+replicable with a single installer.
 
-Com dois cliques num instalador, o PC fica preparado para ser operado
-remotamente por um assistente:
+## What it does
 
-- **Tailscale** — rede privada entre o assistente e o PC, sem expor
-  portas à internet.
-- **OpenSSH Server** — comandos remotos com chave, sem palavra-passe.
-- **UltraVNC** — ver o ecrã, mover o rato e escrever, com a firewall
-  restrita à rede Tailscale.
-- **Gemini CLI** — agente de código local no PC.
-- **Proxy Gemini local** — traduz o formato da API do Google para um
-  modelo local compatível com OpenAI (ex.: Unsloth), para o Gemini CLI
-  trabalhar offline com o teu modelo.
-- **Scripts ligar/desligar** — dois cliques para dar acesso, dois
-  cliques para o cortar.
+With two clicks on one installer, the PC is ready to be operated
+remotely by an assistant:
 
-## Instalação
+- **Tailscale** — private network between the assistant and the PC,
+  with no ports exposed to the internet.
+- **OpenSSH Server** — remote commands with key authentication.
+- **UltraVNC** — see the screen, move the mouse and type, with the
+  firewall restricted to the Tailscale network.
+- **Gemini CLI** — local coding agent on the PC.
+- **Local Gemini proxy** — translates Google API format to a local
+  OpenAI-compatible model (e.g. Unsloth), so Gemini CLI can work
+  offline with your own model.
+- **On/off scripts** — two clicks to grant access, two clicks to
+  cut it.
 
-1. Descarrega este repositório (Code → Download ZIP).
-2. Dois cliques em `INSTALAR-VISAO-PC.bat` e aceita o
-   administrador.
-3. Faz login no Tailscale quando o navegador abrir.
-4. Define a palavra-passe VNC nas definições do UltraVNC Server.
+## Installation
 
-O registo da instalação fica em `instalar-visao-pc.log`.
+1. Download this repository (Code → Download ZIP).
+2. Double-click `INSTALAR-VISAO-PC.bat` and accept administrator.
+3. Sign in to Tailscale when the browser opens.
+4. Set the VNC password in the UltraVNC Server settings.
 
-## Uso diário
+## Daily use
 
-- `VISAO-LIGAR-ACESSO.bat` no ambiente de trabalho: liga Tailscale,
-  SSH, UltraVNC, proxy local e UI-TARS.
-- `VISAO-DESLIGAR-ACESSO.bat`: para SSH e UltraVNC e desliga o
-  Tailscale. O assistente deixa de ter acesso até ligares outra vez.
+- `VISAO-LIGAR-ACESSO-v1.0.0.bat` on the desktop: starts Tailscale,
+  SSH, UltraVNC, the local proxy and UI-TARS.
+- `VISAO-DESLIGAR-ACESSO-v1.0.0.bat`: stops SSH and UltraVNC and
+  disconnects Tailscale. The assistant loses access until you turn
+  it on again.
 
-## Cliente VNC
+## Full guide
 
-`vnc.py` é um cliente VNC mínimo em Python (autenticação,
-captura de ecrã, rato e teclado) usado pelo assistente para operar a
-interface gráfica como num navegador: ver, clicar, escrever, confirmar.
+`GUIA-COMPLETO.md` reproduces the whole setup step by step
+(Portuguese): installation, SSH key, VNC password, operating the PC
+like a browser, Gemini CLI, local model in Unsloth, local proxy,
+training builder agents, security and troubleshooting.
 
-## Segurança
+## Security
 
-- Nada fica exposto à internet: tudo dentro da rede privada Tailscale.
-- Firewall do UltraVNC restrita aos endereços Tailscale.
-- Palavra-passe VNC definida pelo dono do PC.
-- Revogável a qualquer momento: script desligar, parar os serviços
-  `sshd`/`uvnc_service`, ou remover o dispositivo no Tailscale.
-- Regras do assistente: nunca apagar sem lista aprovada, nunca enviar
-  mensagens nem gastar dinheiro sem autorização expressa.
+- Everything inside the private Tailscale network; nothing exposed
+  to the internet.
+- VNC firewall restricted to Tailscale addresses.
+- VNC password set by the PC owner.
+- Revocable at any time: off script, stopping services, or removing
+  the device from Tailscale.
+- Assistant rules: never delete without an approved list, never send
+  messages or spend money without express authorization.
 
-## Licença
-
-MIT. Ver [LICENSE](LICENSE).
-
-## Guia completo
-
-[GUIA-COMPLETO.md](docs/GUIA-COMPLETO.md) reproduz passo a
-passo toda a configuração: instalação, chave SSH, palavra-passe
-VNC, operar o PC como no navegador, Gemini CLI, modelo local no
-Unsloth, proxy local, treino de agentes, segurança e problemas
-comuns.
-
-## English
-
-English version: [README_EN.md](README_EN.md).
+## Copyright and license
 
 Copyright (c) 2026 Wagner Guimarães Cilento Junior
-(GitHub: Sabichin-hub).
+(GitHub: Sabichin-hub). MIT License. See [LICENSE](LICENSE).
 
-## Criado e publicado pelo agente
+## Created and published by the agent
 
-Todo este repositório foi criado, documentado e publicado de forma
-automatizada pelo agente Visão, a pedido do Wagner, na noite de
-22 de dezembro de 2026: o agente operou o PC dele por SSH e VNC,
-criou o repositório na conta dele, carregou os ficheiros, escreveu
-a descrição, os tópicos e este guia, e confirmou o resultado. É a
-prova viva do processo descrito aqui.
+This entire repository was created, documented and published
+automatically by the Visão agent, at Wagner's request, on the night
+of 22 December 2026: the agent operated his PC over SSH and VNC,
+created the repository on his account, uploaded the files, wrote
+the description, topics and this guide, and verified the result. It
+is living proof of the process described here.
 
 ## UI-TARS
 
-O UI-TARS Desktop faz parte do processo: é o agente local de
-interface gráfica, lançado pelo script de ligar acesso, para tarefas
-de visão e clique dentro do próprio PC com modelo local. O guia
-completo explica onde entra e os limites: a visão e o clique do
-assistente remoto são feitos pelo cliente VNC e por capturas, e o
-UI-TARS fica como agente gráfico local complementar.
-
-## Para amadores: começar aqui
-
-Não precisas de saber nada técnico. Descarrega o projeto, abre a
-pasta e faz dois cliques em **COMECAR-AQUI.bat**. O assistente de
-instalação mostra opções simples, instala o que marcares e explica
-cada passo. Depois, o ícone do olho junto ao relógio liga e desliga
-o acesso. Se algo faltar, corre **VERIFICAR-REQUISITOS-v1.0.0.bat**
-e ele diz o que falta, em linguagem simples.
+UI-TARS Desktop is part of the process: it is the local graphical
+interface agent, launched by the access-on script, for vision and
+clicking tasks inside the PC itself with a local model. The full
+guide explains where it fits and its limits: the remote assistant's
+vision and clicking are done through the VNC client and screenshots,
+and UI-TARS remains a complementary local GUI agent.
