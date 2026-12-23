@@ -23,7 +23,7 @@ remotamente por um assistente:
 ## Instalação
 
 1. Descarrega este repositório (Code → Download ZIP).
-2. Dois cliques em `instalador/INSTALAR-VISAO-PC.bat` e aceita o
+2. Dois cliques em `INSTALAR-VISAO-PC.bat` e aceita o
    administrador.
 3. Faz login no Tailscale quando o navegador abrir.
 4. Define a palavra-passe VNC nas definições do UltraVNC Server.
@@ -39,7 +39,7 @@ O registo da instalação fica em `instalar-visao-pc.log`.
 
 ## Cliente VNC
 
-`cliente/vnc.py` é um cliente VNC mínimo em Python (autenticação,
+`vnc.py` é um cliente VNC mínimo em Python (autenticação,
 captura de ecrã, rato e teclado) usado pelo assistente para operar a
 interface gráfica como num navegador: ver, clicar, escrever, confirmar.
 
@@ -59,7 +59,7 @@ MIT. Ver [LICENSE](LICENSE).
 
 ## Guia completo
 
-[docs/GUIA-COMPLETO.md](docs/GUIA-COMPLETO.md) reproduz passo a
+[GUIA-COMPLETO.md](docs/GUIA-COMPLETO.md) reproduz passo a
 passo toda a configuração: instalação, chave SSH, palavra-passe
 VNC, operar o PC como no navegador, Gemini CLI, modelo local no
 Unsloth, proxy local, treino de agentes, segurança e problemas
