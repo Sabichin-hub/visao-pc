@@ -89,3 +89,12 @@ de visão e clique dentro do próprio PC com modelo local. O guia
 completo explica onde entra e os limites: a visão e o clique do
 assistente remoto são feitos pelo cliente VNC e por capturas, e o
 UI-TARS fica como agente gráfico local complementar.
+
+## Para amadores: começar aqui
+
+Não precisas de saber nada técnico. Descarrega o projeto, abre a
+pasta e faz dois cliques em **COMECAR-AQUI.bat**. O assistente de
+instalação mostra opções simples, instala o que marcares e explica
+cada passo. Depois, o ícone do olho junto ao relógio liga e desliga
+o acesso. Se algo faltar, corre **VERIFICAR-REQUISITOS-v1.0.0.bat**
+e ele diz o que falta, em linguagem simples.
