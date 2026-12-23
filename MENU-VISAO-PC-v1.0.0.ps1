@@ -25,16 +25,9 @@ $form.Controls.Add($sub)
 $lang = New-Object System.Windows.Forms.ComboBox
 $lang.Items.AddRange(@('English','Portugues'))
 $lang.SelectedIndex = 0
-$lang.Location = New-Object System.Drawing.Point(420,45)
+$lang.Location = New-Object System.Drawing.Point(430,10)
 $lang.Size = New-Object System.Drawing.Size(100,25)
 $form.Controls.Add($lang)
-$lang.Add_SelectedIndexChanged({
-  if ($lang.SelectedIndex -eq 1) {
-    $form.Text='Visao PC v1.0.0 - Menu de Instalacao'; $titulo.Text='Visao PC - dar acesso ao assistente'; $sub.Text='Escolhe o que queres instalar. Tudo dentro da rede privada Tailscale.'
-  } else {
-    $form.Text='Visao PC v1.0.0 - Installation Menu'; $titulo.Text='Visao PC - give the assistant access'; $sub.Text='Choose what to install. Everything inside the private Tailscale network.'
-  }
-})
 $opcoes = @(
   @('Tailscale (private network)',$true),
   @('OpenSSH Server (remote commands)',$true),
@@ -205,4 +198,16 @@ $btnTestar = New-Object System.Windows.Forms.Button
 $btnTestar.Text = 'Test models'; $btnTestar.Location = New-Object System.Drawing.Point(235,745); $btnTestar.Size = New-Object System.Drawing.Size(180,40)
 $btnTestar.Add_Click({ TestarModelos }); $form.Controls.Add($btnTestar)
 
+
+$lang.Add_SelectedIndexChanged({
+  if ($lang.SelectedIndex -eq 1) {
+    $form.Text='Visao PC v1.0.0 - Menu de Instalacao'; $titulo.Text='Visao PC - dar acesso ao assistente'; $sub.Text='Escolhe o que queres instalar.'
+    $checks[0].Text='Tailscale (rede privada)'; $checks[1].Text='OpenSSH Server (comandos remotos)'; $checks[2].Text='UltraVNC (ecra, rato e teclado)'; $checks[3].Text='Gemini CLI (agente local, precisa Node.js)'; $checks[4].Text='Proxy Gemini local (modelo local Unsloth)'; $checks[5].Text='Scripts ligar/desligar no ambiente de trabalho'; $checks[6].Text='UI-TARS Desktop (agente grafico local)'
+    $btnInstalar.Text='Instalar o escolhido'; $btnLigar.Text='Ligar acesso'; $btnDesligar.Text='Desligar acesso'; $btnIniciar.Text='Iniciar tudo'; $btnVerificar.Text='Verificar se esta tudo OK'; $btnGuardar.Text='Guardar definicoes'; $btnTestar.Text='Testar modelos'; $lblDef.Text='Definicoes de modelos locais'
+  } else {
+    $form.Text='Visao PC v1.0.0 - Installation Menu'; $titulo.Text='Visao PC - give the assistant access'; $sub.Text='Choose what to install.'
+    $checks[0].Text='Tailscale (private network)'; $checks[1].Text='OpenSSH Server (remote commands)'; $checks[2].Text='UltraVNC (screen, mouse and keyboard)'; $checks[3].Text='Gemini CLI (local agent, needs Node.js)'; $checks[4].Text='Local Gemini proxy (Unsloth local model)'; $checks[5].Text='Enable/disable scripts on desktop'; $checks[6].Text='UI-TARS Desktop (local graphical agent)'
+    $btnInstalar.Text='Install selected'; $btnLigar.Text='Enable access'; $btnDesligar.Text='Disable access'; $btnIniciar.Text='Start everything'; $btnVerificar.Text='Check everything is OK'; $btnGuardar.Text='Save settings'; $btnTestar.Text='Test models'; $lblDef.Text='Local model settings'
+  }
+})
 [void]$form.ShowDialog()
