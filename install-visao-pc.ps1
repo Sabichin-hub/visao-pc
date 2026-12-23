@@ -1,6 +1,6 @@
 # VISAO PC - instala tudo o que o Visao precisa para operar este PC
 $ErrorActionPreference = 'Continue'
-$log = Join-Path $PSScriptRoot 'instalar-visao-pc.log'
+$log = Join-Path $PSScriptRoot 'install-visao-pc.log'
 function Registar($m){ $linha = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m; Write-Host $linha; Add-Content $log $linha }
 Registar '=== VISAO PC ==='
 
@@ -50,10 +50,10 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
 
 # 5. Scripts ligar/desligar no ambiente de trabalho
 $desktop = [Environment]::GetFolderPath('Desktop')
-Copy-Item (Join-Path $PSScriptRoot 'VISAO-LIGAR-ACESSO-v1.0.0.bat') $desktop -Force
-Copy-Item (Join-Path $PSScriptRoot 'VISAO-DESLIGAR-ACESSO-v1.0.0.bat') $desktop -Force
-Copy-Item (Join-Path $PSScriptRoot 'visao-ligar-acesso-v1.0.0.ps1') $desktop -Force
-Copy-Item (Join-Path $PSScriptRoot 'visao-desligar-acesso-v1.0.0.ps1') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'VISAO-ENABLE-ACCESS-v1.0.0.bat') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS-v1.0.0.bat') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'visao-enable-access-v1.0.0.ps1') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'visao-disable-access-v1.0.0.ps1') $desktop -Force
 Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $env:USERPROFILE -Force
 Registar 'Scripts de acesso copiados para o ambiente de trabalho'
 Registar '=== FIM ==='

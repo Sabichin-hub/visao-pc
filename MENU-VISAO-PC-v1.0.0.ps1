@@ -88,13 +88,13 @@ function Instalar {
   }
   if ($checks[5].Checked) {
     $desktop = [Environment]::GetFolderPath('Desktop')
-    foreach ($f in 'VISAO-LIGAR-ACESSO-v1.0.0.bat','VISAO-DESLIGAR-ACESSO-v1.0.0.bat','visao-ligar-acesso-v1.0.0.ps1','visao-desligar-acesso-v1.0.0.ps1') {
+    foreach ($f in 'VISAO-ENABLE-ACCESS-v1.0.0.bat','VISAO-DISABLE-ACCESS-v1.0.0.bat','visao-enable-access-v1.0.0.ps1','visao-disable-access-v1.0.0.ps1') {
       Copy-Item (Join-Path $PSScriptRoot $f) $desktop -Force -ErrorAction SilentlyContinue
     }
     Registar 'Scripts ligar/desligar no ambiente de trabalho.'
   }
   if ($checks[6].Checked) { Registar 'UI-TARS: instala a partir do site oficial e o script de ligar acesso abre-o.' }
-  Registar '=== FIM === Agora le CONECTAR-A-IA.md para ligar o assistente.'
+  Registar '=== FIM === Agora le CONNECT-TO-AI.md para ligar o assistente.'
 }
 
 $btnInstalar = New-Object System.Windows.Forms.Button
@@ -108,14 +108,14 @@ $btnLigar = New-Object System.Windows.Forms.Button
 $btnLigar.Text = 'Ligar acesso'
 $btnLigar.Location = New-Object System.Drawing.Point(235,635)
 $btnLigar.Size = New-Object System.Drawing.Size(130,40)
-$btnLigar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-LIGAR-ACESSO-v1.0.0.bat') })
+$btnLigar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-ENABLE-ACCESS-v1.0.0.bat') })
 $form.Controls.Add($btnLigar)
 
 $btnDesligar = New-Object System.Windows.Forms.Button
 $btnDesligar.Text = 'Desligar acesso'
 $btnDesligar.Location = New-Object System.Drawing.Point(380,635)
 $btnDesligar.Size = New-Object System.Drawing.Size(140,40)
-$btnDesligar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-DESLIGAR-ACESSO-v1.0.0.bat') })
+$btnDesligar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS-v1.0.0.bat') })
 $form.Controls.Add($btnDesligar)
 
 function IniciarTudo {
@@ -126,7 +126,7 @@ function IniciarTudo {
   foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
   if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) { Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue }
   Registar 'UI-TARS aberto.'
-  Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-RELOGIO-v1.0.0.ps1')
+  Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-TRAY-v1.0.0.ps1')
   Registar 'Icone do relogio iniciado. Tudo ligado.'
 }
 function Verificar {

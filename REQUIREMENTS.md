@@ -25,5 +25,5 @@ Instalar: `pip install -r requirements.txt`
 6. Ícone Visão PC no relógio.
 
 ## Verificar
-Corre `VERIFICAR-REQUISITOS-v1.0.0.bat`: mostra o que está
+Corre `CHECK-REQUIREMENTS-v1.0.0.bat`: mostra o que está
 instalado, a correr, ou em falta, sem alterar nada.

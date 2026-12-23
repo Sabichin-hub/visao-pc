@@ -25,21 +25,21 @@ remotely by an assistant:
 ## Installation
 
 1. Download this repository (Code → Download ZIP).
-2. Double-click `INSTALAR-VISAO-PC.bat` and accept administrator.
+2. Double-click `INSTALL-VISAO-PC.bat` and accept administrator.
 3. Sign in to Tailscale when the browser opens.
 4. Set the VNC password in the UltraVNC Server settings.
 
 ## Daily use
 
-- `VISAO-LIGAR-ACESSO-v1.0.0.bat` on the desktop: starts Tailscale,
+- `VISAO-ENABLE-ACCESS-v1.0.0.bat` on the desktop: starts Tailscale,
   SSH, UltraVNC, the local proxy and UI-TARS.
-- `VISAO-DESLIGAR-ACESSO-v1.0.0.bat`: stops SSH and UltraVNC and
+- `VISAO-DISABLE-ACCESS-v1.0.0.bat`: stops SSH and UltraVNC and
   disconnects Tailscale. The assistant loses access until you turn
   it on again.
 
 ## Full guide
 
-`GUIA-COMPLETO.md` reproduces the whole setup step by step
+`COMPLETE-GUIDE.md` reproduces the whole setup step by step
 (Portuguese): installation, SSH key, VNC password, operating the PC
 like a browser, Gemini CLI, local model in Unsloth, local proxy,
 training builder agents, security and troubleshooting.
