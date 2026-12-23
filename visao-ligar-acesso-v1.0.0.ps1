@@ -2,6 +2,7 @@ Write-Host '=== VISAO - LIGAR ACESSO ===' -ForegroundColor Cyan
 $ts = 'C:\Program Files\Tailscale\tailscale.exe'
 if (Test-Path $ts) {
     & $ts up
+    Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
     Write-Host 'Tailscale: ligado'
 } else {
     Write-Host 'Tailscale nao encontrado' -ForegroundColor Yellow

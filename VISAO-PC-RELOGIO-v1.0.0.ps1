@@ -17,7 +17,8 @@ function Estado {
 }
 function Avisar($m){ $icone.ShowBalloonTip(4000,'Visao PC',$m,[System.Windows.Forms.ToolTipIcon]::Info) }
 function Ligar {
-  & 'C:\Program Files\Tailscale\tailscale.exe' up 2>$null
+  & 'C:\Program Files\Tailscale\tailscale.exe' up
+  Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue 2>$null
   Start-Service sshd -ErrorAction SilentlyContinue
   Start-Service uvnc_service -ErrorAction SilentlyContinue
   AbrirUITars
