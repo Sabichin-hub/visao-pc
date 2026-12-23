@@ -25,18 +25,18 @@ remotamente por um assistente:
 ## Instalação
 
 1. Descarrega este repositório (Code → Download ZIP).
-2. Dois cliques em `INSTALAR-VISAO-PC.bat` e aceita o
+2. Dois cliques em `INSTALL-VISAO-PC.bat` e aceita o
    administrador.
 3. Faz login no Tailscale quando o navegador abrir.
 4. Define a palavra-passe VNC nas definições do UltraVNC Server.
 
-O registo da instalação fica em `instalar-visao-pc.log`.
+O registo da instalação fica em `install-visao-pc.log`.
 
 ## Uso diário
 
-- `VISAO-LIGAR-ACESSO.bat` no ambiente de trabalho: liga Tailscale,
+- `VISAO-ENABLE-ACCESS-v1.0.0.bat` no ambiente de trabalho: liga Tailscale,
   SSH, UltraVNC, proxy local e UI-TARS.
-- `VISAO-DESLIGAR-ACESSO.bat`: para SSH e UltraVNC e desliga o
+- `VISAO-DISABLE-ACCESS-v1.0.0.bat`: para SSH e UltraVNC e desliga o
   Tailscale. O assistente deixa de ter acesso até ligares outra vez.
 
 ## Cliente VNC
@@ -61,7 +61,7 @@ MIT. Ver [LICENSE](LICENSE).
 
 ## Guia completo
 
-[GUIA-COMPLETO.md](docs/GUIA-COMPLETO.md) reproduz passo a
+[COMPLETE-GUIDE_PT.md](docs/pt/COMPLETE-GUIDE_PT.md) reproduz passo a
 passo toda a configuração: instalação, chave SSH, palavra-passe
 VNC, operar o PC como no navegador, Gemini CLI, modelo local no
 Unsloth, proxy local, treino de agentes, segurança e problemas
@@ -69,7 +69,7 @@ comuns.
 
 ## English
 
-English version: [README_EN.md](README_EN.md).
+English version: [README.md](README.md).
 
 Copyright (c) 2026 Wagner Guimarães Cilento Junior
 (GitHub: Sabichin-hub).
@@ -95,8 +95,8 @@ UI-TARS fica como agente gráfico local complementar.
 ## Para amadores: começar aqui
 
 Não precisas de saber nada técnico. Descarrega o projeto, abre a
-pasta e faz dois cliques em **COMECAR-AQUI.bat**. O assistente de
+pasta e faz dois cliques em **START-HERE.bat**. O assistente de
 instalação mostra opções simples, instala o que marcares e explica
 cada passo. Depois, o ícone do olho junto ao relógio liga e desliga
-o acesso. Se algo faltar, corre **VERIFICAR-REQUISITOS-v1.0.0.bat**
+o acesso. Se algo faltar, corre **CHECK-REQUIREMENTS-v1.0.0.bat**
 e ele diz o que falta, em linguagem simples.
