@@ -64,3 +64,10 @@ passo toda a configuração: instalação, chave SSH, palavra-passe
 VNC, operar o PC como no navegador, Gemini CLI, modelo local no
 Unsloth, proxy local, treino de agentes, segurança e problemas
 comuns.
+
+## English
+
+English version: [README_EN.md](README_EN.md).
+
+Copyright (c) 2026 Wagner Guimarães Cilento Junior
+(GitHub: Sabichin-hub).
