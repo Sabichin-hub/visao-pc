@@ -428,15 +428,106 @@ function MostrarLigacaoAssistente {
   $btnQr.Text = if ($pt) { 'Atualizar QR' } else { 'Refresh QR' }
   $btnQr.Location = New-Object System.Drawing.Point(560,315); $btnQr.Size = New-Object System.Drawing.Size(170,40)
   $f2.Controls.Add($btnQr)
+  $script:qrBusy = $false
+  function TestarPythonReal($exe, $argsExtra) {
+    # The Microsoft Store alias (WindowsApps\python.exe) is only a stub: running it
+    # prints "Python was not found" and opens the Store. Never run it.
+    if (-not $exe) { return $null }
+    if ($exe -like '*\Microsoft\WindowsApps\*') { return $null }
+    if (-not (Test-Path $exe)) { return $null }
+    try {
+      $v = & $exe @argsExtra --version 2>$null
+      if ($LASTEXITCODE -eq 0 -and "$v" -match 'Python 3') {
+        return @{ Exe = $exe; Args = @($argsExtra); Versao = "$v".Trim() }
+      }
+    } catch { }
+    return $null
+  }
+  function ObterPythonReal {
+    $candidatos = @()
+    # Registry (official python.org installs, user and machine)
+    foreach ($raiz in 'HKCU:\Software\Python\PythonCore','HKLM:\Software\Python\PythonCore','HKLM:\Software\WOW6432Node\Python\PythonCore') {
+      try {
+        foreach ($k in (Get-ChildItem $raiz -ErrorAction SilentlyContinue)) {
+          $ip = (Get-ItemProperty (Join-Path $k.PSPath 'InstallPath') -ErrorAction SilentlyContinue).'(default)'
+          if ($ip) { $candidatos += @{ Exe = (Join-Path $ip 'python.exe'); Args = @() } }
+        }
+      } catch { }
+    }
+    # Known install folders
+    foreach ($v in '313','312','311','310','39') {
+      $candidatos += @{ Exe = "$env:LOCALAPPDATA\Programs\Python\Python$v\python.exe"; Args = @() }
+      $candidatos += @{ Exe = "C:\Program Files\Python$v\python.exe"; Args = @() }
+    }
+    # PATH (Store stubs are filtered out in TestarPythonReal)
+    foreach ($nome in 'python','python3') {
+      foreach ($c in @(Get-Command $nome -All -ErrorAction SilentlyContinue)) {
+        $candidatos += @{ Exe = $c.Source; Args = @() }
+      }
+    }
+    # py launcher
+    foreach ($c in @(Get-Command py -All -ErrorAction SilentlyContinue)) {
+      $candidatos += @{ Exe = $c.Source; Args = @('-3') }
+    }
+    $vistos = @{}
+    foreach ($cand in $candidatos) {
+      $chave = "$($cand.Exe)|$($cand.Args -join ' ')"
+      if ($vistos.ContainsKey($chave)) { continue }
+      $vistos[$chave] = $true
+      $ok = TestarPythonReal $cand.Exe $cand.Args
+      if ($ok) { return $ok }
+    }
+    return $null
+  }
+  function InstalarPythonQr($dirQr) {
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+      Dizer $(if ($pt) { 'QR: este PC nao tem Python real nem winget para o instalar sozinho. Usa Copiar resumo e envia ao assistente.' } else { 'QR: this PC has no real Python and no winget to install it automatically. Use Copy summary and send it to the assistant.' })
+      return $null
+    }
+    Dizer $(if ($pt) { 'QR: Python real nao encontrado neste PC (so o atalho da Microsoft Store). A instalar o Python 3.12 oficial pelo winget, numa janela visivel. Pode demorar alguns minutos, nao feches essa janela.' } else { 'QR: no real Python found on this PC (only the Microsoft Store shortcut). Installing official Python 3.12 with winget, in a visible window. It can take a few minutes, do not close that window.' })
+    $info.Refresh(); [System.Windows.Forms.Application]::DoEvents()
+    $logPy = Join-Path $dirQr 'python-install.log'
+    $scriptPy = Join-Path $dirQr 'install-python.ps1'
+    $msgPy = if ($pt) { 'A instalar Python 3.12 oficial (winget). Nao feches esta janela.' } else { 'Installing official Python 3.12 (winget). Do not close this window.' }
+    $conteudoPy = @"
+`$Host.UI.RawUI.WindowTitle = 'Visao PC - Python'
+Start-Transcript -Path '$logPy' -Force | Out-Null
+Write-Host '$msgPy'
+winget install --id Python.Python.3.12 --exact --silent --scope user --accept-package-agreements --accept-source-agreements
+Write-Host "winget exit code: `$LASTEXITCODE"
+Stop-Transcript | Out-Null
+"@
+    Set-Content -Path $scriptPy -Value $conteudoPy -Encoding ASCII
+    try {
+      Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$scriptPy`"" -Wait
+    } catch {
+      Dizer $(if ($pt) { 'QR: nao consegui abrir a janela de instalacao do Python. Usa Copiar resumo e envia ao assistente.' } else { 'QR: could not open the Python install window. Use Copy summary and send it to the assistant.' })
+      return $null
+    }
+    # Refresh PATH from the registry so the new install is visible
+    try { $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') } catch { }
+    $py = ObterPythonReal
+    if ($py) {
+      Dizer "$(if ($pt) { 'Python instalado e verificado' } else { 'Python installed and verified' }): $($py.Versao)"
+      return $py
+    }
+    Dizer "$(if ($pt) { 'QR: a instalacao do Python nao terminou bem. Usa Copiar resumo e envia ao assistente. Detalhe guardado em' } else { 'QR: Python installation did not finish well. Use Copy summary and send it to the assistant. Details saved in' }) $logPy"
+    return $null
+  }
   function AtualizarQr {
     if (-not $script:resumoAssistente) { return }
-    $instrucoes = if ($pt) { 'Assistente: liga por SSH via Tailscale ao utilizador e endereco acima. Envia a tua chave publica ao dono para colar em Guardar chave. Nunca pecas palavras-passe nem chaves privadas.' } else { 'Assistant: connect by SSH over Tailscale to the user and address above. Send your public key to the owner to paste in Save key. Never ask for passwords or private keys.' }
-    $conteudo = $script:resumoAssistente + "`n" + $instrucoes
-    $dirQr = Join-Path $env:TEMP 'visao-qr'
-    if (-not (Test-Path $dirQr)) { New-Item -ItemType Directory -Path $dirQr -Force | Out-Null }
-    $txtQr = Join-Path $dirQr 'qr.txt'; $pngQr = Join-Path $dirQr 'qr.png'; $pyQr = Join-Path $dirQr 'qr_gen.py'
-    Set-Content -Path $txtQr -Value $conteudo -Encoding UTF8
-    $codigo = @'
+    if ($script:qrBusy) { return }
+    $script:qrBusy = $true
+    $btnQr.Enabled = $false
+    try {
+      $instrucoes = if ($pt) { 'Assistente: liga por SSH via Tailscale ao utilizador e endereco acima. Envia a tua chave publica ao dono para colar em Guardar chave. Nunca pecas palavras-passe nem chaves privadas.' } else { 'Assistant: connect by SSH over Tailscale to the user and address above. Send your public key to the owner to paste in Save key. Never ask for passwords or private keys.' }
+      $conteudo = $script:resumoAssistente + "`n" + $instrucoes
+      $dirQr = Join-Path $env:TEMP 'visao-qr'
+      if (-not (Test-Path $dirQr)) { New-Item -ItemType Directory -Path $dirQr -Force | Out-Null }
+      $txtQr = Join-Path $dirQr 'qr.txt'; $pngQr = Join-Path $dirQr 'qr.png'; $pyQr = Join-Path $dirQr 'qr_gen.py'; $logQr = Join-Path $dirQr 'qr.log'
+      Set-Content -Path $txtQr -Value $conteudo -Encoding UTF8
+      $codigo = @'
 import sys, subprocess
 try:
     import segno
@@ -446,22 +537,29 @@ except ImportError:
 texto = open(sys.argv[1], encoding="utf-8-sig").read()
 segno.make(texto, error="m").save(sys.argv[2], scale=8, border=2)
 '@
-    Set-Content -Path $pyQr -Value $codigo -Encoding ASCII
-    $python = Get-Command python -ErrorAction SilentlyContinue
-    if (-not $python) { $python = Get-Command py -ErrorAction SilentlyContinue }
-    if (-not $python) {
-      Dizer $(if ($pt) { 'QR: Python nao encontrado neste PC. Usa Copiar resumo, ou instala Python e carrega Atualizar QR.' } else { 'QR: Python not found on this PC. Use Copy summary, or install Python and press Refresh QR.' })
-      return
-    }
-    Dizer $(if ($pt) { 'A gerar QR localmente...' } else { 'Generating QR locally...' })
-    $saida = & $python.Source $pyQr $txtQr $pngQr 2>&1
-    if ((Test-Path $pngQr) -and ((Get-Item $pngQr).Length -gt 0)) {
-      $bytes = [System.IO.File]::ReadAllBytes($pngQr)
-      $ms = New-Object System.IO.MemoryStream(,$bytes)
-      $picQr.Image = [System.Drawing.Image]::FromStream($ms)
-      Dizer $(if ($pt) { 'QR pronto. Mostra ao assistente ou fotografa com o telemovel.' } else { 'QR ready. Show it to the assistant or photograph it with the phone.' })
-    } else {
-      Dizer "$(if ($pt) { 'QR falhou' } else { 'QR failed' }): $saida"
+      Set-Content -Path $pyQr -Value $codigo -Encoding ASCII
+      if (Test-Path $pngQr) { Remove-Item $pngQr -Force -ErrorAction SilentlyContinue }
+      $python = ObterPythonReal
+      if (-not $python) { $python = InstalarPythonQr $dirQr }
+      if (-not $python) { return }
+      Dizer $(if ($pt) { 'A gerar QR localmente...' } else { 'Generating QR locally...' })
+      $info.Refresh(); [System.Windows.Forms.Application]::DoEvents()
+      $saida = & $python.Exe @($python.Args) $pyQr $txtQr $pngQr 2>&1
+      $codigoSaida = $LASTEXITCODE
+      Set-Content -Path $logQr -Value ($saida | Out-String) -Encoding UTF8
+      if ($codigoSaida -eq 0 -and (Test-Path $pngQr) -and ((Get-Item $pngQr).Length -gt 0)) {
+        $bytes = [System.IO.File]::ReadAllBytes($pngQr)
+        $ms = New-Object System.IO.MemoryStream(,$bytes)
+        $picQr.Image = [System.Drawing.Image]::FromStream($ms)
+        Dizer $(if ($pt) { 'QR pronto. Mostra ao assistente ou fotografa com o telemovel.' } else { 'QR ready. Show it to the assistant or photograph it with the phone.' })
+      } else {
+        Dizer "$(if ($pt) { 'QR nao foi gerado desta vez. Carrega Atualizar QR outra vez, ou usa Copiar resumo. Detalhe guardado em' } else { 'QR was not generated this time. Press Refresh QR again, or use Copy summary. Details saved in' }) $logQr"
+      }
+    } catch {
+      Dizer $(if ($pt) { 'QR nao foi gerado desta vez. Carrega Atualizar QR outra vez, ou usa Copiar resumo e envia ao assistente.' } else { 'QR was not generated this time. Press Refresh QR again, or use Copy summary and send it to the assistant.' })
+    } finally {
+      $script:qrBusy = $false
+      $btnQr.Enabled = $true
     }
   }
   $btnQr.Add_Click({ AtualizarQr })
