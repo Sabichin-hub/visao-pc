@@ -428,6 +428,11 @@ function MostrarLigacaoAssistente {
   $btnQr.Text = if ($pt) { 'Atualizar QR' } else { 'Refresh QR' }
   $btnQr.Location = New-Object System.Drawing.Point(560,315); $btnQr.Size = New-Object System.Drawing.Size(170,40)
   $f2.Controls.Add($btnQr)
+  $btnTailscale = New-Object System.Windows.Forms.Button
+  $btnTailscale.Text = if ($pt) { 'Aprovar no Tailscale' } else { 'Approve in Tailscale' }
+  $btnTailscale.Location = New-Object System.Drawing.Point(560,365); $btnTailscale.Size = New-Object System.Drawing.Size(260,40)
+  $btnTailscale.Add_Click({ Start-Process 'https://login.tailscale.com/admin/machines' })
+  $f2.Controls.Add($btnTailscale)
   $script:qrBusy = $false
   function TestarPythonReal($exe, $argsExtra) {
     # The Microsoft Store alias (WindowsApps\python.exe) is only a stub: running it
