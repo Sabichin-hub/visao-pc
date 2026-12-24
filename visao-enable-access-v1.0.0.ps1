@@ -16,14 +16,14 @@ try {
 }
 $proxy = Get-NetTCPConnection -State Listen -LocalPort 4000 -ErrorAction SilentlyContinue
 if (-not $proxy) {
-    Start-Process python -ArgumentList 'C:\Users\allse\proxy-gemini-unsloth.py' -WindowStyle Hidden
+    Start-Process python -ArgumentList (Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py') -WindowStyle Hidden
     Write-Host 'Proxy Gemini local: arrancado na porta 4000'
 } else {
     Write-Host 'Proxy Gemini local: ja estava a correr'
 }
 $uitars = Get-Process UI-TARS -ErrorAction SilentlyContinue
 if (-not $uitars) {
-    Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe'
+    $uitars = Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe'; if (Test-Path $uitars) { Start-Process $uitars } else { Write-Host 'UI-TARS not installed yet, skipping.' }
     Write-Host 'UI-TARS: open'
 } else {
     Write-Host 'UI-TARS: ja estava open'

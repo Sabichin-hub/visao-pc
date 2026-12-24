@@ -135,7 +135,7 @@ function IniciarTudo {
   Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
   Registar 'Tailscale open.'
   foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
-  if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) { Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue }
+  if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) { Start-Process (Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe') -ErrorAction SilentlyContinue }
   Registar 'UI-TARS open.'
   Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-TRAY-v1.0.0.ps1')
   Registar 'Tray icon started.'
@@ -308,11 +308,11 @@ function IniciarServicosIA {
   }
   if ($checksIA[1].Checked) {
     if (PortaAberta 8188) { Registar 'ComfyUI already running.' }
-    elseif (Test-Path 'C:\Users\allse\visao-local\ComfyUI.bat') { Start-Process 'C:\Users\allse\visao-local\ComfyUI.bat' -WindowStyle Hidden; Registar 'ComfyUI started.' }
+    elseif (Test-Path (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat')) { Start-Process (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat') -WindowStyle Hidden; Registar 'ComfyUI started.' }
     else { Registar 'ComfyUI.bat not found.' }
   }
   if ($checksIA[2].Checked) {
-    if (Test-Path 'C:\Users\allse\visao-local\OpenJarvis.bat') { Start-Process 'C:\Users\allse\visao-local\OpenJarvis.bat'; Registar 'OpenJarvis started.' }
+    if (Test-Path (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat')) { Start-Process (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'); Registar 'OpenJarvis started.' }
     else { Registar 'OpenJarvis.bat not found.' }
   }
   if ($checksIA[3].Checked) {

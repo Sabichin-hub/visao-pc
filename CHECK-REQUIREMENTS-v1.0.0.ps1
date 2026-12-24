@@ -5,7 +5,7 @@ foreach ($s in 'Tailscale','sshd','uvnc_service') {
   $svc = Get-Service $s -ErrorAction SilentlyContinue
   if ($svc) { Write-Host "$s : $($svc.Status)" } else { Write-Host "$s : NAO INSTALADO" -ForegroundColor Yellow }
 }
-foreach ($p in 'C:\Program Files\Tailscale\tailscale.exe','C:\Program Files\Tailscale\tailscale-ipn.exe','C:\Program Files\uvnc\UltraVNC\winvnc.exe','C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe') {
+foreach ($p in 'C:\Program Files\Tailscale\tailscale.exe','C:\Program Files\Tailscale\tailscale-ipn.exe','C:\Program Files\uvnc\UltraVNC\winvnc.exe',(Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe')) {
   if (Test-Path $p) { Write-Host "OK  $p" } else { Write-Host "FALTA  $p" -ForegroundColor Yellow }
 }
 foreach ($c in 'node','npm','gemini','python','git') {

@@ -26,7 +26,7 @@ function Ligar {
 }
 function AbrirUITars {
   if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) {
-    Start-Process 'C:\Users\allse\AppData\Local\UiTars\UI-TARS.exe' -ErrorAction SilentlyContinue
+    Start-Process (Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe') -ErrorAction SilentlyContinue
   }
   Avisar 'UI-TARS open.'
 }
