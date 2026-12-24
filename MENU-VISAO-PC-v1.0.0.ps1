@@ -115,12 +115,33 @@ function Instalar {
     if (Test-Path $uitars) { Registar 'UI-TARS installed.' } else { Registar 'UI-TARS install did not finish. Check winget and try again.' }
   }
   if ($checks[7].Checked) {
-    if (PortaAberta 8888) { Registar 'Unsloth already running.' }
+    if (PortaAberta 8888) { Registar 'Unsloth already running on port 8888.' }
     else {
-      Registar 'Installing Unsloth Studio (official installer, this can take a while)...'
+      $unslothLog = Join-Path $PSScriptRoot 'unsloth-install.log'
+      Registar 'Installing Unsloth Studio in a separate visible window (official installer, this can take a while)...'
+      Registar "Unsloth install log: $unslothLog"
       $log.Refresh()
-      irm https://unsloth.ai/install.ps1 | iex
-      Registar 'Unsloth Studio installed. Open it and load a model.'
+      $runUnsloth = Join-Path $PSScriptRoot 'unsloth-install-run.ps1'
+      @"
+Start-Transcript -Path '$unslothLog' -Force
+try { irm https://unsloth.ai/install.ps1 | iex } catch { Write-Host ('ERROR: ' + `$_.Exception.Message) }
+Write-Host ''
+Write-Host 'Unsloth installer finished. You can close this window.'
+Stop-Transcript
+pause
+"@ | Set-Content $runUnsloth -Encoding UTF8
+      $procUnsloth = Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',$runUnsloth -PassThru
+      while (-not $procUnsloth.HasExited) {
+        Start-Sleep -Seconds 5
+        [System.Windows.Forms.Application]::DoEvents()
+        if (PortaAberta 8888) { break }
+      }
+      Start-Sleep -Seconds 3
+      $unslothExe = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') -Recurse -Filter '*unsloth*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if (PortaAberta 8888) { Registar 'Unsloth Studio installed and running on port 8888. Open it and load a model.' }
+      elseif ($unslothExe) { Registar "Unsloth Studio installed ($($unslothExe.FullName)). Open it and load a model." }
+      else { Registar "Unsloth Studio did NOT install. Open the log $unslothLog and send the last lines to the assistant." }
+      if (Test-Path $unslothLog) { Get-Content $unslothLog -Tail 5 -ErrorAction SilentlyContinue | ForEach-Object { Registar "  log: $_" } }
     }
   }
   Registar '=== DONE === Now read CONNECT-TO-AI.md.'
@@ -361,15 +382,145 @@ $btnTestar.Text = 'Test models'; $btnTestar.Location = New-Object System.Drawing
 $btnTestar.Add_Click({ TestarModelos }); $form.Controls.Add($btnTestar)
 
 
+# Assistant connection module: autonomous check + summary to send the assistant
+$script:resumoAssistente = ''
+function EhAdmin {
+  $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+  return (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+function CaminhoChave {
+  if (EhAdmin) { return 'C:\ProgramData\ssh\administrators_authorized_keys' }
+  return (Join-Path $env:USERPROFILE '.ssh\authorized_keys')
+}
+function MostrarLigacaoAssistente {
+  $pt = ($lang.SelectedIndex -eq 1)
+  $f2 = New-Object System.Windows.Forms.Form
+  $f2.Text = if ($pt) { 'Ligacao do assistente' } else { 'Assistant connection' }
+  $f2.Size = New-Object System.Drawing.Size(580,720)
+  $f2.StartPosition = 'CenterScreen'
+  $f2.Font = New-Object System.Drawing.Font('Segoe UI',10)
+  $info = New-Object System.Windows.Forms.TextBox
+  $info.Multiline = $true; $info.ReadOnly = $true; $info.ScrollBars = 'Vertical'
+  $info.Location = New-Object System.Drawing.Point(20,20); $info.Size = New-Object System.Drawing.Size(520,300)
+  $f2.Controls.Add($info)
+  function Dizer($m){ $info.AppendText($m + "`r`n"); $info.Refresh() }
+  $lblChave = New-Object System.Windows.Forms.Label
+  $lblChave.Text = if ($pt) { 'Chave publica do assistente (cola aqui):' } else { 'Assistant public key (paste here):' }
+  $lblChave.Location = New-Object System.Drawing.Point(20,335); $lblChave.AutoSize = $true
+  $f2.Controls.Add($lblChave)
+  $txtChave = New-Object System.Windows.Forms.TextBox
+  $txtChave.Multiline = $true; $txtChave.ScrollBars = 'Vertical'
+  $txtChave.Location = New-Object System.Drawing.Point(20,360); $txtChave.Size = New-Object System.Drawing.Size(520,70)
+  $f2.Controls.Add($txtChave)
+  $resumo = New-Object System.Windows.Forms.TextBox
+  $resumo.Multiline = $true; $resumo.ReadOnly = $true; $resumo.ScrollBars = 'Vertical'
+  $resumo.Location = New-Object System.Drawing.Point(20,510); $resumo.Size = New-Object System.Drawing.Size(520,110)
+  $f2.Controls.Add($resumo)
+  function VerificarLigacao {
+    $info.Clear(); $resumo.Clear()
+    $admin = EhAdmin
+    $tipoUser = if ($admin) { if ($pt) {'administrador'} else {'administrator'} } else { if ($pt) {'normal'} else {'standard'} }
+    Dizer "$(if ($pt) {'PC'} else {'PC name'}): $env:COMPUTERNAME"
+    Dizer "$(if ($pt) {'Utilizador Windows'} else {'Windows user'}): $env:USERNAME ($tipoUser)"
+    $tsExe = 'C:\Program Files\Tailscale\tailscale.exe'
+    $tsIp = ''; $tsEstado = ''
+    if (-not (Test-Path $tsExe)) {
+      Dizer $(if ($pt) { 'Tailscale: NAO INSTALADO. Marca a caixa Tailscale e carrega Instalar o escolhido.' } else { 'Tailscale: NOT INSTALLED. Tick the Tailscale box and press Install selected.' })
+      $tsEstado = 'not installed'
+    } else {
+      try {
+        $st = (& $tsExe status --json 2>$null | ConvertFrom-Json)
+        $tsEstado = $st.BackendState
+        if ($st.Self.TailscaleIPs) { $tsIp = $st.Self.TailscaleIPs[0] }
+      } catch { $tsEstado = 'unknown' }
+      Dizer "Tailscale: $tsEstado"
+      if ($tsIp) { Dizer "$(if ($pt) {'Endereco Tailscale'} else {'Tailscale address'}): $tsIp" }
+      if ($tsEstado -ne 'Running' -or -not $tsIp) {
+        Dizer $(if ($pt) { 'A abrir o login/aprovacao do Tailscale no navegador. Termina o login e aprova este aparelho, depois carrega Verificar outra vez.' } else { 'Opening Tailscale sign-in/approval in the browser. Finish sign-in and approve this device, then press Check again.' })
+        Start-Process 'https://login.tailscale.com/admin/machines'
+        $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }
+        if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job }
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+      }
+    }
+    $sshd = Get-Service sshd -ErrorAction SilentlyContinue
+    if ($sshd) { Dizer "SSH (sshd): $($sshd.Status)" } else { Dizer $(if ($pt) { 'SSH: NAO INSTALADO. Marca OpenSSH Server e carrega Instalar o escolhido.' } else { 'SSH: NOT INSTALLED. Tick OpenSSH Server and press Install selected.' }) }
+    $kp = CaminhoChave
+    Dizer "$(if ($pt) {'Ficheiro da chave'} else {'Key file'}): $kp"
+    $temChave = $false
+    if (Test-Path $kp) {
+      $linhas = @(Get-Content $kp -ErrorAction SilentlyContinue | Where-Object { $_ -match '^(ssh-|ecdsa-)' })
+      $temChave = ($linhas.Count -gt 0)
+      Dizer "$(if ($pt) {'Chaves publicas guardadas'} else {'Public keys saved'}): $($linhas.Count)"
+    } else { Dizer $(if ($pt) { 'Chaves publicas guardadas: 0 (ficheiro ainda nao existe)' } else { 'Public keys saved: 0 (file does not exist yet)' }) }
+    $script:resumoAssistente = @"
+$(if ($pt) {'Ligacao do assistente'} else {'Assistant connection'})
+PC: $env:COMPUTERNAME
+$(if ($pt) {'Utilizador Windows'} else {'Windows user'}): $env:USERNAME ($tipoUser)
+Tailscale: $tsEstado
+$(if ($pt) {'Endereco Tailscale'} else {'Tailscale address'}): $(if ($tsIp) {$tsIp} else {'?'})
+SSH: $(if ($sshd) {$sshd.Status} else {'not installed'})
+$(if ($pt) {'Chave do assistente guardada'} else {'Assistant key saved'}): $(if ($temChave) {'yes'} else {'no'})
+"@
+    $resumo.Text = ($script:resumoAssistente -replace "`n","`r`n")
+    Dizer $(if ($pt) { 'Resumo pronto abaixo. Carrega Copiar resumo e envia ao assistente. Nunca envies palavras-passe nem chaves privadas.' } else { 'Summary ready below. Press Copy summary and send it to the assistant. Never send passwords or private keys.' })
+  }
+  function AdicionarChave {
+    $chave = $txtChave.Text.Trim()
+    if ($chave -notmatch '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-\S+)\s+\S+') {
+      Dizer $(if ($pt) { 'Isso nao parece uma chave publica. Cola a linha completa que comeca por ssh-ed25519.' } else { 'That does not look like a public key. Paste the full line starting with ssh-ed25519.' })
+      return
+    }
+    $kp = CaminhoChave
+    $dir = Split-Path $kp
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $existentes = @()
+    if (Test-Path $kp) { $existentes = @(Get-Content $kp -ErrorAction SilentlyContinue) }
+    $material = ($chave -split '\s+')[1]
+    if ($existentes | Where-Object { $_ -like "*$material*" }) {
+      Dizer $(if ($pt) { 'Essa chave ja estava guardada, nao dupliquei.' } else { 'That key was already saved, not duplicated.' })
+    } else {
+      Add-Content -Path $kp -Value $chave -Encoding ASCII
+      Dizer $(if ($pt) { 'Chave guardada.' } else { 'Key saved.' })
+    }
+    if (EhAdmin) { icacls $kp /inheritance:r /grant 'Administrators:F' /grant 'SYSTEM:F' | Out-Null }
+    else { icacls $kp /inheritance:r /grant "${env:USERNAME}:F" | Out-Null }
+    Dizer $(if ($pt) { 'Permissoes do ficheiro corrigidas. A verificar outra vez...' } else { 'File permissions fixed. Checking again...' })
+    VerificarLigacao
+  }
+  $btnVer = New-Object System.Windows.Forms.Button
+  $btnVer.Text = if ($pt) { 'Verificar' } else { 'Check' }
+  $btnVer.Location = New-Object System.Drawing.Point(20,445); $btnVer.Size = New-Object System.Drawing.Size(150,40)
+  $btnVer.Add_Click({ VerificarLigacao }); $f2.Controls.Add($btnVer)
+  $btnChave = New-Object System.Windows.Forms.Button
+  $btnChave.Text = if ($pt) { 'Guardar chave' } else { 'Save key' }
+  $btnChave.Location = New-Object System.Drawing.Point(185,445); $btnChave.Size = New-Object System.Drawing.Size(170,40)
+  $btnChave.Add_Click({ AdicionarChave }); $f2.Controls.Add($btnChave)
+  $btnCopiar = New-Object System.Windows.Forms.Button
+  $btnCopiar.Text = if ($pt) { 'Copiar resumo' } else { 'Copy summary' }
+  $btnCopiar.Location = New-Object System.Drawing.Point(370,445); $btnCopiar.Size = New-Object System.Drawing.Size(170,40)
+  $btnCopiar.Add_Click({ if ($script:resumoAssistente) { [System.Windows.Forms.Clipboard]::SetText($script:resumoAssistente); Dizer $(if ($pt) { 'Resumo copiado.' } else { 'Summary copied.' }) } })
+  $f2.Controls.Add($btnCopiar)
+  $f2.Add_Shown({ VerificarLigacao })
+  [void]$f2.ShowDialog()
+}
+$btnLigacao = New-Object System.Windows.Forms.Button
+$btnLigacao.Text = 'Assistant connection'
+$btnLigacao.Location = New-Object System.Drawing.Point(430,845)
+$btnLigacao.Size = New-Object System.Drawing.Size(110,40)
+$btnLigacao.Add_Click({ MostrarLigacaoAssistente })
+$form.Controls.Add($btnLigacao)
+
+
 $lang.Add_SelectedIndexChanged({
   if ($lang.SelectedIndex -eq 1) {
     $form.Text='Visao PC v1.0.0 - Menu de Instalacao'; $titulo.Text='Visao PC - dar acesso ao assistente'; $sub.Text='Escolhe o que queres instalar.'
     $checks[0].Text='Tailscale (rede privada)'; $checks[1].Text='OpenSSH Server (comandos remotos)'; $checks[2].Text='UltraVNC (ecra, rato e teclado)'; $checks[3].Text='Gemini CLI (agente local, precisa Node.js)'; $checks[4].Text='Proxy Gemini local (modelo local Unsloth)'; $checks[5].Text='Scripts ligar/desligar no ambiente de trabalho'; $checks[6].Text='UI-TARS Desktop (agente grafico local)'; $checks[7].Text='Unsloth Studio (modelos locais)'
-    $btnInstalar.Text='Instalar o escolhido'; $btnLigar.Text='Ligar acesso'; $btnDesligar.Text='Desligar acesso'; $btnIniciar.Text='Iniciar tudo'; $btnParar.Text='Parar tudo'; $btnVerificar.Text='Verificar se esta tudo OK'; $btnGuardar.Text='Guardar definicoes'; $btnTestar.Text='Testar modelos'; $lblDef.Text='Definicoes de modelos locais'; $lblIA.Text='Servicos de IA local (Iniciar/Parar/Verificar)'
+    $btnInstalar.Text='Instalar o escolhido'; $btnLigar.Text='Ligar acesso'; $btnDesligar.Text='Desligar acesso'; $btnIniciar.Text='Iniciar tudo'; $btnParar.Text='Parar tudo'; $btnVerificar.Text='Verificar se esta tudo OK'; $btnGuardar.Text='Guardar definicoes'; $btnTestar.Text='Testar modelos'; $btnLigacao.Text='Ligacao do assistente'; $lblDef.Text='Definicoes de modelos locais'; $lblIA.Text='Servicos de IA local (Iniciar/Parar/Verificar)'
   } else {
     $form.Text='Visao PC v1.0.0 - Installation Menu'; $titulo.Text='Visao PC - give the assistant access'; $sub.Text='Choose what to install.'
     $checks[0].Text='Tailscale (private network)'; $checks[1].Text='OpenSSH Server (remote commands)'; $checks[2].Text='UltraVNC (screen, mouse and keyboard)'; $checks[3].Text='Gemini CLI (local agent, needs Node.js)'; $checks[4].Text='Local Gemini proxy (Unsloth local model)'; $checks[5].Text='Enable/disable scripts on desktop'; $checks[6].Text='UI-TARS Desktop (local graphical agent)'; $checks[7].Text='Unsloth Studio (local models)'
-    $btnInstalar.Text='Install selected'; $btnLigar.Text='Enable access'; $btnDesligar.Text='Disable access'; $btnIniciar.Text='Start everything'; $btnParar.Text='Stop everything'; $btnVerificar.Text='Check everything is OK'; $btnGuardar.Text='Save settings'; $btnTestar.Text='Test models'; $lblDef.Text='Local model settings'; $lblIA.Text='Local AI services (Start/Stop/Check)'
+    $btnInstalar.Text='Install selected'; $btnLigar.Text='Enable access'; $btnDesligar.Text='Disable access'; $btnIniciar.Text='Start everything'; $btnParar.Text='Stop everything'; $btnVerificar.Text='Check everything is OK'; $btnGuardar.Text='Save settings'; $btnTestar.Text='Test models'; $btnLigacao.Text='Assistant connection'; $lblDef.Text='Local model settings'; $lblIA.Text='Local AI services (Start/Stop/Check)'
   }
 })
 [void]$form.ShowDialog()
