@@ -35,7 +35,7 @@ $opcoes = @(
   @('Gemini CLI (local agent, needs Node.js)',$true),
   @('Local Gemini proxy (Unsloth local model)',$true),
   @('Enable/disable scripts on desktop',$true),
-  @('UI-TARS Desktop (local graphical agent)',$false)
+  @('UI-TARS Desktop (local graphical agent)',$true)
 )
 $checks = @()
 $y = 90
@@ -104,7 +104,15 @@ function Instalar {
     }
     Registar 'Enable/disable scripts on desktop.'
   }
-  if ($checks[6].Checked) { Registar 'UI-TARS: install from the official site; enable-access opens it.' }
+  if ($checks[6].Checked) {
+    $uitars = Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe'
+    if (-not (Test-Path $uitars)) {
+      Registar 'Installing UI-TARS Desktop...'
+      $log.Refresh()
+      winget install --id ByteDance.UI-TARS --exact --silent --accept-package-agreements --accept-source-agreements
+    }
+    if (Test-Path $uitars) { Registar 'UI-TARS installed.' } else { Registar 'UI-TARS install did not finish. Check winget and try again.' }
+  }
   Registar '=== DONE === Now read CONNECT-TO-AI.md.'
 }
 
