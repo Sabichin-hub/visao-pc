@@ -35,7 +35,8 @@ $opcoes = @(
   @('Gemini CLI (local agent, needs Node.js)',$true),
   @('Local Gemini proxy (Unsloth local model)',$true),
   @('Enable/disable scripts on desktop',$true),
-  @('UI-TARS Desktop (local graphical agent)',$true)
+  @('UI-TARS Desktop (local graphical agent)',$true),
+  @('Unsloth Studio (local models)',$true)
 )
 $checks = @()
 $y = 90
@@ -112,6 +113,15 @@ function Instalar {
       winget install --id ByteDance.UI-TARS --exact --silent --accept-package-agreements --accept-source-agreements
     }
     if (Test-Path $uitars) { Registar 'UI-TARS installed.' } else { Registar 'UI-TARS install did not finish. Check winget and try again.' }
+  }
+  if ($checks[7].Checked) {
+    if (PortaAberta 8888) { Registar 'Unsloth already running.' }
+    else {
+      Registar 'Installing Unsloth Studio (official installer, this can take a while)...'
+      $log.Refresh()
+      irm https://unsloth.ai/install.ps1 | iex
+      Registar 'Unsloth Studio installed. Open it and load a model.'
+    }
   }
   Registar '=== DONE === Now read CONNECT-TO-AI.md.'
 }
@@ -354,11 +364,11 @@ $btnTestar.Add_Click({ TestarModelos }); $form.Controls.Add($btnTestar)
 $lang.Add_SelectedIndexChanged({
   if ($lang.SelectedIndex -eq 1) {
     $form.Text='Visao PC v1.0.0 - Menu de Instalacao'; $titulo.Text='Visao PC - dar acesso ao assistente'; $sub.Text='Escolhe o que queres instalar.'
-    $checks[0].Text='Tailscale (rede privada)'; $checks[1].Text='OpenSSH Server (comandos remotos)'; $checks[2].Text='UltraVNC (ecra, rato e teclado)'; $checks[3].Text='Gemini CLI (agente local, precisa Node.js)'; $checks[4].Text='Proxy Gemini local (modelo local Unsloth)'; $checks[5].Text='Scripts ligar/desligar no ambiente de trabalho'; $checks[6].Text='UI-TARS Desktop (agente grafico local)'
+    $checks[0].Text='Tailscale (rede privada)'; $checks[1].Text='OpenSSH Server (comandos remotos)'; $checks[2].Text='UltraVNC (ecra, rato e teclado)'; $checks[3].Text='Gemini CLI (agente local, precisa Node.js)'; $checks[4].Text='Proxy Gemini local (modelo local Unsloth)'; $checks[5].Text='Scripts ligar/desligar no ambiente de trabalho'; $checks[6].Text='UI-TARS Desktop (agente grafico local)'; $checks[7].Text='Unsloth Studio (modelos locais)'
     $btnInstalar.Text='Instalar o escolhido'; $btnLigar.Text='Ligar acesso'; $btnDesligar.Text='Desligar acesso'; $btnIniciar.Text='Iniciar tudo'; $btnParar.Text='Parar tudo'; $btnVerificar.Text='Verificar se esta tudo OK'; $btnGuardar.Text='Guardar definicoes'; $btnTestar.Text='Testar modelos'; $lblDef.Text='Definicoes de modelos locais'; $lblIA.Text='Servicos de IA local (Iniciar/Parar/Verificar)'
   } else {
     $form.Text='Visao PC v1.0.0 - Installation Menu'; $titulo.Text='Visao PC - give the assistant access'; $sub.Text='Choose what to install.'
-    $checks[0].Text='Tailscale (private network)'; $checks[1].Text='OpenSSH Server (remote commands)'; $checks[2].Text='UltraVNC (screen, mouse and keyboard)'; $checks[3].Text='Gemini CLI (local agent, needs Node.js)'; $checks[4].Text='Local Gemini proxy (Unsloth local model)'; $checks[5].Text='Enable/disable scripts on desktop'; $checks[6].Text='UI-TARS Desktop (local graphical agent)'
+    $checks[0].Text='Tailscale (private network)'; $checks[1].Text='OpenSSH Server (remote commands)'; $checks[2].Text='UltraVNC (screen, mouse and keyboard)'; $checks[3].Text='Gemini CLI (local agent, needs Node.js)'; $checks[4].Text='Local Gemini proxy (Unsloth local model)'; $checks[5].Text='Enable/disable scripts on desktop'; $checks[6].Text='UI-TARS Desktop (local graphical agent)'; $checks[7].Text='Unsloth Studio (local models)'
     $btnInstalar.Text='Install selected'; $btnLigar.Text='Enable access'; $btnDesligar.Text='Disable access'; $btnIniciar.Text='Start everything'; $btnParar.Text='Stop everything'; $btnVerificar.Text='Check everything is OK'; $btnGuardar.Text='Save settings'; $btnTestar.Text='Test models'; $lblDef.Text='Local model settings'; $lblIA.Text='Local AI services (Start/Stop/Check)'
   }
 })
