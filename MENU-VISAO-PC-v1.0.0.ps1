@@ -61,8 +61,13 @@ function Instalar {
     if (-not (Test-Path 'C:\Program Files\Tailscale\tailscale.exe')) {
       winget install --id Tailscale.Tailscale --exact --silent --accept-package-agreements --accept-source-agreements
     }
-    & 'C:\Program Files\Tailscale\tailscale.exe' up
-    Registar 'Tailscale connected. Sign in in the browser if asked.'
+    Registar 'Tailscale installed. Opening sign-in in the browser...'
+    $log.Refresh()
+    Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
+    $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }
+    if (Wait-Job $job -Timeout 20) { Receive-Job $job | Out-Null; Registar 'Tailscale connected.' }
+    else { Stop-Job $job; Registar 'Tailscale sign-in pending in the browser. Finish sign-in, then press Check everything is OK. Continuing install...' }
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
   }
   if ($checks[1].Checked) {
     $cap = Get-WindowsCapability -Online -Name 'OpenSSH.Server*' | Select-Object -First 1
@@ -126,7 +131,7 @@ $form.Controls.Add($btnDesligar)
 
 function IniciarTudo {
   Registar '=== INICIAR TUDO ==='
-  & 'C:\Program Files\Tailscale\tailscale.exe' up 2>$null
+  $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }; if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job; Registar 'Tailscale sign-in pending in the browser.' }; Remove-Job $job -Force -ErrorAction SilentlyContinue
   Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
   Registar 'Tailscale open.'
   foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
