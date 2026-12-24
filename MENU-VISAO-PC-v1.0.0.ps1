@@ -396,7 +396,7 @@ function MostrarLigacaoAssistente {
   $pt = ($lang.SelectedIndex -eq 1)
   $f2 = New-Object System.Windows.Forms.Form
   $f2.Text = if ($pt) { 'Ligacao do assistente' } else { 'Assistant connection' }
-  $f2.Size = New-Object System.Drawing.Size(580,720)
+  $f2.Size = New-Object System.Drawing.Size(860,720)
   $f2.StartPosition = 'CenterScreen'
   $f2.Font = New-Object System.Drawing.Font('Segoe UI',10)
   $info = New-Object System.Windows.Forms.TextBox
@@ -416,6 +416,55 @@ function MostrarLigacaoAssistente {
   $resumo.Multiline = $true; $resumo.ReadOnly = $true; $resumo.ScrollBars = 'Vertical'
   $resumo.Location = New-Object System.Drawing.Point(20,510); $resumo.Size = New-Object System.Drawing.Size(520,110)
   $f2.Controls.Add($resumo)
+  $lblQr = New-Object System.Windows.Forms.Label
+  $lblQr.Text = if ($pt) { 'QR para o assistente (sem palavras-passe):' } else { 'QR for the assistant (no passwords):' }
+  $lblQr.Location = New-Object System.Drawing.Point(560,20); $lblQr.AutoSize = $true
+  $f2.Controls.Add($lblQr)
+  $picQr = New-Object System.Windows.Forms.PictureBox
+  $picQr.Location = New-Object System.Drawing.Point(560,45); $picQr.Size = New-Object System.Drawing.Size(260,260)
+  $picQr.SizeMode = 'Zoom'; $picQr.BorderStyle = 'FixedSingle'; $picQr.BackColor = [System.Drawing.Color]::White
+  $f2.Controls.Add($picQr)
+  $btnQr = New-Object System.Windows.Forms.Button
+  $btnQr.Text = if ($pt) { 'Atualizar QR' } else { 'Refresh QR' }
+  $btnQr.Location = New-Object System.Drawing.Point(560,315); $btnQr.Size = New-Object System.Drawing.Size(170,40)
+  $f2.Controls.Add($btnQr)
+  function AtualizarQr {
+    if (-not $script:resumoAssistente) { return }
+    $instrucoes = if ($pt) { 'Assistente: liga por SSH via Tailscale ao utilizador e endereco acima. Envia a tua chave publica ao dono para colar em Guardar chave. Nunca pecas palavras-passe nem chaves privadas.' } else { 'Assistant: connect by SSH over Tailscale to the user and address above. Send your public key to the owner to paste in Save key. Never ask for passwords or private keys.' }
+    $conteudo = $script:resumoAssistente + "`n" + $instrucoes
+    $dirQr = Join-Path $env:TEMP 'visao-qr'
+    if (-not (Test-Path $dirQr)) { New-Item -ItemType Directory -Path $dirQr -Force | Out-Null }
+    $txtQr = Join-Path $dirQr 'qr.txt'; $pngQr = Join-Path $dirQr 'qr.png'; $pyQr = Join-Path $dirQr 'qr_gen.py'
+    Set-Content -Path $txtQr -Value $conteudo -Encoding UTF8
+    $codigo = @'
+import sys, subprocess
+try:
+    import segno
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "segno"])
+    import segno
+texto = open(sys.argv[1], encoding="utf-8-sig").read()
+segno.make(texto, error="m").save(sys.argv[2], scale=8, border=2)
+'@
+    Set-Content -Path $pyQr -Value $codigo -Encoding ASCII
+    $python = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command py -ErrorAction SilentlyContinue }
+    if (-not $python) {
+      Dizer $(if ($pt) { 'QR: Python nao encontrado neste PC. Usa Copiar resumo, ou instala Python e carrega Atualizar QR.' } else { 'QR: Python not found on this PC. Use Copy summary, or install Python and press Refresh QR.' })
+      return
+    }
+    Dizer $(if ($pt) { 'A gerar QR localmente...' } else { 'Generating QR locally...' })
+    $saida = & $python.Source $pyQr $txtQr $pngQr 2>&1
+    if ((Test-Path $pngQr) -and ((Get-Item $pngQr).Length -gt 0)) {
+      $bytes = [System.IO.File]::ReadAllBytes($pngQr)
+      $ms = New-Object System.IO.MemoryStream(,$bytes)
+      $picQr.Image = [System.Drawing.Image]::FromStream($ms)
+      Dizer $(if ($pt) { 'QR pronto. Mostra ao assistente ou fotografa com o telemovel.' } else { 'QR ready. Show it to the assistant or photograph it with the phone.' })
+    } else {
+      Dizer "$(if ($pt) { 'QR falhou' } else { 'QR failed' }): $saida"
+    }
+  }
+  $btnQr.Add_Click({ AtualizarQr })
   function VerificarLigacao {
     $info.Clear(); $resumo.Clear()
     $admin = EhAdmin
@@ -464,6 +513,7 @@ $(if ($pt) {'Chave do assistente guardada'} else {'Assistant key saved'}): $(if 
 "@
     $resumo.Text = ($script:resumoAssistente -replace "`n","`r`n")
     Dizer $(if ($pt) { 'Resumo pronto abaixo. Carrega Copiar resumo e envia ao assistente. Nunca envies palavras-passe nem chaves privadas.' } else { 'Summary ready below. Press Copy summary and send it to the assistant. Never send passwords or private keys.' })
+    AtualizarQr
   }
   function AdicionarChave {
     $chave = $txtChave.Text.Trim()
