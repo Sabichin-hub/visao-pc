@@ -120,7 +120,7 @@ if (-not (Test-Path $preset)) {
   @{ base_url='http://127.0.0.1:8888/v1'; model='fast-chat'; note='Local preset, no keys.' } | ConvertTo-Json | Set-Content $preset -Encoding UTF8
   Registar "Preset UI-TARS criado: $preset"
 } else { Registar 'Preset UI-TARS ja existe, mantido' }
-Registar 'Sem atalho de captura Ctrl+Alt+S: capturas sao pedidas pelo assistente via VNC/SSH'
+Registar 'Atalho de captura mantido no padrao do sistema, sem alteracao; nenhum atalho personalizado Ctrl+Alt+S configurado'
 Registar "Log completo: $log"
 
 Registar '=== FIM ==='

@@ -91,4 +91,4 @@ and UI-TARS remains a complementary local GUI agent.
 
 ## Next release
 
-Start-with-Windows checkboxes per service, Unsloth logon task, ComfyUI CPU mode, UI-TARS local preset, no Ctrl+Alt+S screenshot hotkey, idempotent installer with verification log. See RELEASE-NOTES-NEXT.md.
+Start-with-Windows checkboxes per service, Unsloth logon task, ComfyUI CPU mode, UI-TARS local preset, screenshot shortcut left at the system default and unchanged (no custom Ctrl+Alt+S added), idempotent installer with verification log. See RELEASE-NOTES-NEXT.md.

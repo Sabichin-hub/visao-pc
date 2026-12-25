@@ -27,8 +27,10 @@ test passes on Windows.
   `visao-local\ui-tars-preset.json` (local endpoint
   `http://127.0.0.1:8888/v1`, model `fast-chat`, no keys) and never
   overwrite an existing preset or user settings.
-- **No screenshot hotkey**: there is no Ctrl+Alt+S capture shortcut.
-  Screenshots are taken by the assistant through VNC/SSH on request.
+- **Screenshot shortcut unchanged**: the system default capture
+  shortcut is kept exactly as it is — not removed and not changed.
+  No custom Ctrl+Alt+S shortcut is configured. Screenshots taken by
+  the assistant through VNC/SSH on request remain available.
 - **Idempotent installer with verification log**: re-running the
   installer is safe; it ends with a verification section (services,
   listening ports, VNC loopback check, Unsloth task, UI-TARS preset)
