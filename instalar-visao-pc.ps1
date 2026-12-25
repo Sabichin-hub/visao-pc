@@ -5,35 +5,34 @@ function Registar($m){ $linha = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' +
 Registar '=== VISAO PC ==='
 
 function ConfigurarUltraVncLocalhost {
-  # VNC listens on localhost only; the assistant reaches 127.0.0.1:5900
-  # through an SSH tunnel. Web viewer port 5800 stays closed.
-  # Empty VNC password by design: loopback only, SSH key + tunnel is the authentication. Never expose 5900 beyond localhost.
+  # VNC localhost only via SSH tunnel; 5800 closed. passwd/passwd2 belong in
+  # [UltraVNC]; all other keys in [admin]. Wrong-section duplicates are removed.
   $inis = @('C:\ProgramData\UltraVNC\ultravnc.ini','C:\Program Files\uvnc\UltraVNC\ultravnc.ini') | Where-Object { Test-Path $_ }
-  if (-not $inis) {
-    Registar 'WARNING: ultravnc.ini not found, VNC NOT restricted to localhost. Enable Loopback Only in UltraVNC Server settings.'
-    return $false
-  }
-  $valores = [ordered]@{ LoopbackOnly='1'; AllowLoopback='1'; HTTPConnect='0'; AuthRequired='0'; EnableDriver='0'; passwd=''; passwd2=''; SocketConnect='1'; AutoPortSelect='0'; PortNumber='5900' }
+  if (-not $inis) { Registar 'WARNING: ultravnc.ini not found, VNC NOT restricted to localhost.'; return $false }
+  $secoes = [ordered]@{ 'UltraVNC'=[ordered]@{passwd='';passwd2=''}; 'admin'=[ordered]@{LoopbackOnly='1';AllowLoopback='1';HTTPConnect='0';AuthRequired='0';EnableDriver='0';EnableHook='1';InputsEnabled='1';MSLogonRequired='0';UseDSMPlugin='0';SocketConnect='1';AutoPortSelect='0';PortNumber='5900'} }
   foreach ($ini in $inis) {
     try {
       Copy-Item $ini "$ini.bak-visao" -Force -ErrorAction SilentlyContinue
-      $linhas = @(Get-Content $ini -ErrorAction Stop)
-      foreach ($chave in $valores.Keys) {
-        $nova = "$chave=$($valores[$chave])"
-        if ($linhas -match "^$chave=") {
-          $linhas = @($linhas -replace "^$chave=.*", $nova)
-        } else {
-          $idx = [Array]::IndexOf($linhas, '[admin]')
-          if ($idx -lt 0) { $linhas += '[admin]'; $linhas += $nova }
-          elseif ($idx -eq ($linhas.Count - 1)) { $linhas += $nova }
-          else { $linhas = @($linhas[0..$idx]) + $nova + @($linhas[($idx+1)..($linhas.Count-1)]) }
+      $linhas=@(Get-Content $ini -ErrorAction Stop); $saida=@(); $secao=''
+      foreach($linha in $linhas){
+        if($linha -match '^\[(.+)\]\s*$'){$secao=$Matches[1]}
+        elseif($linha -match '^([^=]+)='){
+          $k=$Matches[1].Trim(); $dono=$null
+          foreach($sn in $secoes.Keys){ if($secoes[$sn].Contains($k)){$dono=$sn} }
+          if($dono -and $secao -ne $dono){ continue }
+          if($dono){ continue } # rewritten below once, in right section
         }
+        $saida+=$linha
       }
-      Set-Content -Path $ini -Value $linhas -Encoding ASCII
-    } catch {
-      Registar "WARNING: could not update $ini, VNC may not be restricted to localhost."
-      return $false
-    }
+      foreach($sn in $secoes.Keys){
+        $idx=[Array]::IndexOf($saida,"[$sn]")
+        $novas=@($secoes[$sn].Keys | ForEach-Object { "$_=$($secoes[$sn][$_])" })
+        if($idx -lt 0){ $saida+=("[$sn]")+$novas }
+        elseif($idx -eq $saida.Count-1){ $saida+=$novas }
+        else { $saida=@($saida[0..$idx])+$novas+@($saida[($idx+1)..($saida.Count-1)]) }
+      }
+      Set-Content -Path $ini -Value $saida -Encoding ASCII
+    } catch { Registar "WARNING: could not update $ini, VNC may not be restricted."; return $false }
   }
   return $true
 }
@@ -104,23 +103,29 @@ $vncEscuta = Get-NetTCPConnection -LocalPort 5900 -State Listen -ErrorAction Sil
 if ($vncEscuta -and ($vncEscuta.LocalAddress -notcontains '0.0.0.0')) { Registar 'VNC OK: so localhost, tunel SSH obrigatorio, sem palavra-passe' }
 elseif ($vncEscuta) { Registar 'AVISO VNC: a escutar fora de localhost, nao usar ate corrigir LoopbackOnly' }
 # Unsloth start task (created once, replaced on re-run)
-$unslothBat = Join-Path $env:USERPROFILE 'visao-local\Unsloth.bat'
+$pastaLocal0 = Join-Path $env:USERPROFILE 'visao-local'; New-Item -ItemType Directory -Force $pastaLocal0 | Out-Null
+$unslothExe = Join-Path $env:USERPROFILE '.unsloth\studio\bin\unsloth.exe'
+$unslothLauncher = Join-Path $pastaLocal0 'start-unsloth.ps1'
+if ((Test-Path $unslothExe) -and -not (Test-Path $unslothLauncher)) { "Set-Location `$env:USERPROFILE`r`n& '$unslothExe' studio -p 8888 *>> (Join-Path `$env:USERPROFILE 'visao-local\unsloth-start.log')`r`n" | Set-Content $unslothLauncher -Encoding ASCII }
+$jarvis = @((Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd'),(Join-Path $env:LOCALAPPDATA 'OpenJarvis\src\.venv\Scripts\jarvis.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($jarvis -and -not (Test-Path (Join-Path $pastaLocal0 'OpenJarvis.bat'))) { "@echo off`r`nset JARVIS_SKIP_MODEL_PICK=1`r`n`"$jarvis`" chat --skip-runtime-panel %*`r`n" | Set-Content (Join-Path $pastaLocal0 'OpenJarvis.bat') -Encoding ASCII; Registar 'OpenJarvis.bat launcher created' }
+$unslothBat = $unslothLauncher
 if (Test-Path $unslothBat) {
   try {
-    $a = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"$unslothBat`""
+    $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$unslothBat`""
     $t = New-ScheduledTaskTrigger -AtLogOn
     Register-ScheduledTask -TaskName 'VisaoUnslothStart' -Action $a -Trigger $t -Force | Out-Null
     Registar 'Tarefa VisaoUnslothStart registada (arranque com o Windows)'
   } catch { Registar "Tarefa Unsloth falhou: $($_.Exception.Message)" }
-} else { Registar 'Unsloth.bat nao encontrado; tarefa nao criada (instala o Unsloth no menu)' }
+} else { Registar 'start-unsloth.ps1 nao criado (Unsloth nao encontrado); tarefa nao criada' }
 # UI-TARS local preset (no keys, never overwrites)
 $pastaLocal = Join-Path $env:USERPROFILE 'visao-local'; New-Item -ItemType Directory -Force $pastaLocal | Out-Null
 $preset = Join-Path $pastaLocal 'ui-tars-preset.json'
 if (-not (Test-Path $preset)) {
-  @{ base_url='http://127.0.0.1:8888/v1'; model='fast-chat'; note='Local preset, no keys.' } | ConvertTo-Json | Set-Content $preset -Encoding UTF8
+  @{ preset='Hugging Face for UI-TARS-1.5'; base_url='http://127.0.0.1:8888/v1'; model='fast-chat'; recommended_cpu_model='Qwen2.5-VL-3B-Instruct GGUF Q4_K_M + mmproj-F16'; note='Create key inside Unsloth Settings > API; Check Model Availability must pass.' } | ConvertTo-Json | Set-Content $preset -Encoding UTF8
   Registar "Preset UI-TARS criado: $preset"
 } else { Registar 'Preset UI-TARS ja existe, mantido' }
-Registar 'Atalho de captura mantido no padrao do sistema, sem alteracao; nenhum atalho personalizado Ctrl+Alt+S configurado'
 Registar "Log completo: $log"
 
+Set-Content (Join-Path $env:USERPROFILE 'visao-local\.visao-pc-configured') (Get-Date -Format o) -Encoding ASCII
 Registar '=== FIM ==='

@@ -1,45 +1,41 @@
 # Visão PC — Release notes (next release, prepared 25 Dec 2026)
 
 Not published yet. Publish only after Wagner confirms and the clean-PC
-test passes on Windows.
+VM test passes on Windows.
 
 ## Changes
 
-- **Menu: Start with Windows checkboxes** for Ollama, ComfyUI, OpenJarvis,
-  Unsloth and UI-TARS. Applied on **Save settings** as per-user logon
-  scheduled tasks (`Visao<service>Start`); unchecking removes only our
-  task. Choices persist in `visao-pc-config.json`.
-- **Unsloth scheduled task**: the menu and installer create/replace
-  `VisaoUnslothStart` when `visao-local\Unsloth.bat` exists, instead of
-  telling the user to open Unsloth manually.
-- **ComfyUI CPU mode**: new menu checkbox creates
-  `visao-local\ComfyUI-CPU.bat` (`main.py --cpu --listen 127.0.0.1
-  --port 8188`) from the portable install found on disk, for PCs without
-  a usable GPU. Slow by design; GPU mode remains the default.
-- **UltraVNC loopback, empty password**: `ultravnc.ini` now gets
-  `LoopbackOnly=1`, `AllowLoopback=1`, `HTTPConnect=0`,
-  `AuthRequired=0`, `EnableDriver=0`, `passwd=` and `passwd2=` empty,
-  `PortNumber=5900`. This is safe only because VNC listens on
-  127.0.0.1 alone: SSH key authentication plus the SSH tunnel is the
-  access control. Never expose port 5900 beyond localhost. Web viewer
-  5800 stays closed and inbound VNC firewall rules stay disabled.
-- **UI-TARS preset**: installer/menu create
-  `visao-local\ui-tars-preset.json` (local endpoint
-  `http://127.0.0.1:8888/v1`, model `fast-chat`, no keys) and never
-  overwrite an existing preset or user settings.
-- **Screenshot shortcut unchanged**: the system default capture
-  shortcut is kept exactly as it is — not removed and not changed.
-  No custom Ctrl+Alt+S shortcut is configured. Screenshots taken by
-  the assistant through VNC/SSH on request remain available.
-- **Idempotent installer with verification log**: re-running the
-  installer is safe; it ends with a verification section (services,
-  listening ports, VNC loopback check, Unsloth task, UI-TARS preset)
-  written to `install-visao-pc.log`.
+- **Menu v1.1.0** (`MENU-VISAO-PC-v1.1.0.ps1`): **Start all services
+  with Windows** checkbox plus per-service Start-with-Windows checkboxes.
+  Existing `Visao<service>Start` tasks are reflected when the menu opens
+  and are never deleted by Save settings unless the user explicitly
+  unchecks a service that was checked.
+- **Unsloth**: launcher `visao-local\start-unsloth.ps1` (changes to the
+  user folder, runs `unsloth studio -p 8888`, logs to
+  `visao-local\unsloth-start.log`); logon task `VisaoUnslothStart` runs it.
+- **ComfyUI**: launcher `visao-local\ComfyUI.bat` running
+  `visao-local\ComfyUI\main.py --cpu --listen 127.0.0.1 --port 8188`
+  on PCs without a usable GPU (slow by design).
+- **OpenJarvis**: menu/installer create `visao-local\OpenJarvis.bat`
+  when `jarvis.cmd`/`jarvis.exe` exists, instead of only logging
+  "not found".
+- **UltraVNC loopback**: section-correct `ultravnc.ini` —
+  `passwd=`/`passwd2=` empty under `[UltraVNC]`; `LoopbackOnly=1`,
+  `AllowLoopback=1`, `HTTPConnect=0`, `AuthRequired=0`,
+  `EnableDriver=0`, `PortNumber=5900` under `[admin]`. Wrong-section
+  duplicates are removed. Proven on the clean PC: security types
+  [17, 117, 1], tunnel entry works, 5800 closed. SSH key + tunnel is
+  the access control; never expose 5900 beyond localhost.
+- **UI-TARS + Unsloth (proven)**: preset "Hugging Face for
+  UI-TARS-1.5", base URL `http://127.0.0.1:8888/v1`, model
+  `fast-chat`, API key created inside Unsloth (Settings > API),
+  Check Model Availability must pass. CPU/no-GPU model:
+  Qwen2.5-VL-3B-Instruct GGUF Q4_K_M + mmproj-F16.
+- **Installer**: idempotent, verification log, writes
+  `visao-local\.visao-pc-configured` marker at the end. No power-plan
+  or registry priority tweaks are applied or promised.
 
-## Verification still needed on Windows
+## Verification still needed
 
-- Menu opens, startup checkboxes create/remove the logon tasks.
-- ComfyUI CPU launcher starts on a PC without GPU.
-- UltraVNC listens only on 127.0.0.1:5900, 5800 closed, tunnel login
-  with empty VNC password works.
-- Installer re-run produces the verification log without errors.
+- Clean Windows VM: full install from zero, menu checkboxes, startup
+  tasks preserved on Save, VNC loopback + tunnel, launchers created.

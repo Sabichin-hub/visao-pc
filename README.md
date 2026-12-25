@@ -91,4 +91,4 @@ and UI-TARS remains a complementary local GUI agent.
 
 ## Next release
 
-Start-with-Windows checkboxes per service, Unsloth logon task, ComfyUI CPU mode, UI-TARS local preset, screenshot shortcut left at the system default and unchanged (no custom Ctrl+Alt+S added), idempotent installer with verification log. See RELEASE-NOTES-NEXT.md.
+Menu v1.1.0 with Start all services with Windows, existing startup tasks preserved on Save, `start-unsloth.ps1` and `ComfyUI.bat` launchers, section-correct VNC ini, idempotent installer with verification log. See RELEASE-NOTES-NEXT.md.

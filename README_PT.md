@@ -104,4 +104,4 @@ e ele diz o que falta, em linguagem simples.
 
 ## Próxima release
 
-Checkboxes de arranque com o Windows por serviço, tarefa de arranque do Unsloth, ComfyUI em modo CPU, preset local do UI-TARS, atalho de captura mantido no padrão do sistema e sem alteração (sem atalho personalizado Ctrl+Alt+S), instalador idempotente com log de verificação. Ver RELEASE-NOTES-NEXT.md.
+Menu v1.1.0 com Start all services with Windows, tarefas de arranque existentes preservadas no Save, lançadores `start-unsloth.ps1` e `ComfyUI.bat`, ini VNC nas secções certas, instalador idempotente com log de verificação. Ver RELEASE-NOTES-NEXT.md.
