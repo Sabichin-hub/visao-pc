@@ -13,8 +13,9 @@ remotamente por um assistente:
 - **Tailscale** — rede privada entre o assistente e o PC, sem expor
   portas à internet.
 - **OpenSSH Server** — comandos remotos com chave, sem palavra-passe.
-- **UltraVNC** — ver o ecrã, mover o rato e escrever, com a firewall
-  restrita à rede Tailscale.
+- **UltraVNC** — ver o ecrã, mover o rato e escrever. Só localhost
+  (`127.0.0.1:5900`, viewer web `5800` fechado); o assistente entra
+  por túnel SSH sobre o Tailscale.
 - **Gemini CLI** — agente de código local no PC.
 - **Proxy Gemini local** — traduz o formato da API do Google para um
   modelo local compatível com OpenAI (ex.: Unsloth), para o Gemini CLI
@@ -28,7 +29,7 @@ remotamente por um assistente:
 2. Dois cliques em `INSTALL-VISAO-PC.bat` e aceita o
    administrador.
 3. Faz login no Tailscale quando o navegador abrir.
-4. Define a palavra-passe VNC nas definições do UltraVNC Server.
+4. Sem palavra-passe VNC: o UltraVNC escuta só em 127.0.0.1 (password vazia, driver desligado) e o assistente entra por túnel SSH com chave.
 
 O registo da instalação fica em `install-visao-pc.log`.
 
@@ -48,7 +49,7 @@ interface gráfica como num navegador: ver, clicar, escrever, confirmar.
 ## Segurança
 
 - Nada fica exposto à internet: tudo dentro da rede privada Tailscale.
-- Firewall do UltraVNC restrita aos endereços Tailscale.
+- VNC restrito a localhost, só por túnel SSH; porta 5800 fechada.
 - Palavra-passe VNC definida pelo dono do PC.
 - Revogável a qualquer momento: script desligar, parar os serviços
   `sshd`/`uvnc_service`, ou remover o dispositivo no Tailscale.
@@ -100,3 +101,7 @@ instalação mostra opções simples, instala o que marcares e explica
 cada passo. Depois, o ícone do olho junto ao relógio liga e desliga
 o acesso. Se algo faltar, corre **CHECK-REQUIREMENTS-v1.0.0.bat**
 e ele diz o que falta, em linguagem simples.
+
+## Próxima release
+
+Checkboxes de arranque com o Windows por serviço, tarefa de arranque do Unsloth, ComfyUI em modo CPU, preset local do UI-TARS, sem atalho de captura Ctrl+Alt+S, instalador idempotente com log de verificação. Ver RELEASE-NOTES-NEXT.md.

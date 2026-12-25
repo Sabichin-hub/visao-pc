@@ -13,8 +13,9 @@ remotely by an assistant:
 - **Tailscale** — private network between the assistant and the PC,
   with no ports exposed to the internet.
 - **OpenSSH Server** — remote commands with key authentication.
-- **UltraVNC** — see the screen, move the mouse and type, with the
-  firewall restricted to the Tailscale network.
+- **UltraVNC** — see the screen, move the mouse and type. It listens
+  on localhost only (`127.0.0.1:5900`, web viewer `5800` closed);
+  the assistant reaches it through an SSH tunnel over Tailscale.
 - **Gemini CLI** — local coding agent on the PC.
 - **Local Gemini proxy** — translates Google API format to a local
   OpenAI-compatible model (e.g. Unsloth), so Gemini CLI can work
@@ -27,7 +28,7 @@ remotely by an assistant:
 1. Download this repository (Code → Download ZIP).
 2. Double-click `INSTALL-VISAO-PC.bat` and accept administrator.
 3. Sign in to Tailscale when the browser opens.
-4. Set the VNC password in the UltraVNC Server settings.
+4. No VNC password to set: UltraVNC listens on 127.0.0.1 only (empty password, driver off) and the assistant enters through an SSH tunnel with key authentication.
 
 ## Daily use
 
@@ -36,6 +37,15 @@ remotely by an assistant:
 - `VISAO-DISABLE-ACCESS-v1.0.0.bat`: stops SSH and UltraVNC and
   disconnects Tailscale. The assistant loses access until you turn
   it on again.
+
+## Clean-PC test status (25 December 2026)
+
+Tested on the clean test PC: Tailscale, SSH by key, menu 1.0.0 with
+Stop everything and local-AI checkboxes, Ollama responding.
+Running but not yet used end to end: UI-TARS and UltraVNC.
+Not working yet there: OpenJarvis (shortcut only, `jarvis` command
+missing) and Unsloth Studio (installed, not running/responding, model
+on screen unproven). Full checklist: `CLEAN-PC-TEST.md`.
 
 ## Full guide
 
@@ -48,8 +58,9 @@ training builder agents, security and troubleshooting.
 
 - Everything inside the private Tailscale network; nothing exposed
   to the internet.
-- VNC firewall restricted to Tailscale addresses.
-- VNC password set by the PC owner.
+- VNC restricted to localhost, reached only through an SSH tunnel;
+  port 5800 closed, no inbound VNC firewall rule needed.
+- VNC empty password, loopback only; SSH key + tunnel is the access control. Never expose 5900 beyond localhost.
 - Revocable at any time: off script, stopping services, or removing
   the device from Tailscale.
 - Assistant rules: never delete without an approved list, never send
@@ -77,3 +88,7 @@ clicking tasks inside the PC itself with a local model. The full
 guide explains where it fits and its limits: the remote assistant's
 vision and clicking are done through the VNC client and screenshots,
 and UI-TARS remains a complementary local GUI agent.
+
+## Next release
+
+Start-with-Windows checkboxes per service, Unsloth logon task, ComfyUI CPU mode, UI-TARS local preset, no Ctrl+Alt+S screenshot hotkey, idempotent installer with verification log. See RELEASE-NOTES-NEXT.md.

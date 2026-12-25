@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Visao PC v1.0.0 - Installation Menu'
-$form.Size = New-Object System.Drawing.Size(560,960)
+$form.Size = New-Object System.Drawing.Size(560,1040)
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Segoe UI',10)
 
@@ -51,10 +51,44 @@ foreach ($o in $opcoes) {
 $log = New-Object System.Windows.Forms.TextBox
 $log.Multiline = $true; $log.ReadOnly = $true
 $log.ScrollBars = 'Vertical'
-$log.Location = New-Object System.Drawing.Point(20,590)
+$log.Location = New-Object System.Drawing.Point(20,650)
 $log.Size = New-Object System.Drawing.Size(500,130)
 $form.Controls.Add($log)
 function Registar($m){ $log.AppendText($m + "`r`n") }
+
+function ConfigurarUltraVncLocalhost {
+  # VNC listens on localhost only; the assistant reaches 127.0.0.1:5900
+  # through an SSH tunnel. Web viewer port 5800 stays closed.
+  # Empty VNC password by design: loopback only, SSH key + tunnel is the authentication. Never expose 5900 beyond localhost.
+  $inis = @('C:\ProgramData\UltraVNC\ultravnc.ini','C:\Program Files\uvnc\UltraVNC\ultravnc.ini') | Where-Object { Test-Path $_ }
+  if (-not $inis) {
+    Registar 'WARNING: ultravnc.ini not found, VNC NOT restricted to localhost. Enable Loopback Only in UltraVNC Server settings.'
+    return $false
+  }
+  $valores = [ordered]@{ LoopbackOnly='1'; AllowLoopback='1'; HTTPConnect='0'; AuthRequired='0'; EnableDriver='0'; passwd=''; passwd2=''; SocketConnect='1'; AutoPortSelect='0'; PortNumber='5900' }
+  foreach ($ini in $inis) {
+    try {
+      Copy-Item $ini "$ini.bak-visao" -Force -ErrorAction SilentlyContinue
+      $linhas = @(Get-Content $ini -ErrorAction Stop)
+      foreach ($chave in $valores.Keys) {
+        $nova = "$chave=$($valores[$chave])"
+        if ($linhas -match "^$chave=") {
+          $linhas = @($linhas -replace "^$chave=.*", $nova)
+        } else {
+          $idx = [Array]::IndexOf($linhas, '[admin]')
+          if ($idx -lt 0) { $linhas += '[admin]'; $linhas += $nova }
+          elseif ($idx -eq ($linhas.Count - 1)) { $linhas += $nova }
+          else { $linhas = @($linhas[0..$idx]) + $nova + @($linhas[($idx+1)..($linhas.Count-1)]) }
+        }
+      }
+      Set-Content -Path $ini -Value $linhas -Encoding ASCII
+    } catch {
+      Registar "WARNING: could not update $ini, VNC may not be restricted to localhost."
+      return $false
+    }
+  }
+  return $true
+}
 
 function Instalar {
   Registar 'Installing selected...'
@@ -82,11 +116,12 @@ function Instalar {
     }
     & 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -install
     Start-Sleep -Seconds 3
-    Get-NetFirewallRule -DisplayName 'UltraVNC Server*' -ErrorAction SilentlyContinue | ForEach-Object {
-      $_ | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress '100.64.0.0/10'
-    }
-    Get-NetFirewallRule -DisplayName 'UltraVNC Viewer*' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
-    Registar 'UltraVNC running, firewall Tailscale only. Set the VNC password in settings.'
+    $vncLocal = ConfigurarUltraVncLocalhost
+    # Defence in depth: loopback + SSH tunnel needs no inbound VNC rule.
+    Get-NetFirewallRule -DisplayName 'UltraVNC*' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
+    try { Restart-Service uvnc_service -Force -ErrorAction Stop } catch { try { Start-Service uvnc_service -ErrorAction SilentlyContinue } catch { } }
+    if ($vncLocal) { Registar 'UltraVNC localhost only (127.0.0.1:5900), web viewer 5800 closed. Assistant connects through an SSH tunnel. No VNC password: loopback only, SSH tunnel required.' }
+    else { Registar 'WARNING: UltraVNC is running but NOT confirmed localhost-only. Check Loopback Only in UltraVNC Server settings before use.' }
   }
   if ($checks[3].Checked) {
     if (Get-Command node -ErrorAction SilentlyContinue) {
@@ -112,7 +147,7 @@ function Instalar {
       $log.Refresh()
       winget install --id ByteDance.UI-TARS --exact --silent --accept-package-agreements --accept-source-agreements
     }
-    if (Test-Path $uitars) { Registar 'UI-TARS installed.' } else { Registar 'UI-TARS install did not finish. Check winget and try again.' }
+    if (Test-Path $uitars) { Registar 'UI-TARS installed.'; PresetUiTars } else { Registar 'UI-TARS install did not finish. Check winget and try again.' }
   }
   if ($checks[7].Checked) {
     if (PortaAberta 8888) { Registar 'Unsloth already running on port 8888.' }
@@ -149,21 +184,21 @@ pause
 
 $btnInstalar = New-Object System.Windows.Forms.Button
 $btnInstalar.Text = 'Install selected'
-$btnInstalar.Location = New-Object System.Drawing.Point(20,735)
+$btnInstalar.Location = New-Object System.Drawing.Point(20,795)
 $btnInstalar.Size = New-Object System.Drawing.Size(200,40)
 $btnInstalar.Add_Click({ Instalar })
 $form.Controls.Add($btnInstalar)
 
 $btnLigar = New-Object System.Windows.Forms.Button
 $btnLigar.Text = 'Enable access'
-$btnLigar.Location = New-Object System.Drawing.Point(235,735)
+$btnLigar.Location = New-Object System.Drawing.Point(235,795)
 $btnLigar.Size = New-Object System.Drawing.Size(130,40)
 $btnLigar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-ENABLE-ACCESS-v1.0.0.bat') })
 $form.Controls.Add($btnLigar)
 
 $btnDesligar = New-Object System.Windows.Forms.Button
 $btnDesligar.Text = 'Disable access'
-$btnDesligar.Location = New-Object System.Drawing.Point(380,735)
+$btnDesligar.Location = New-Object System.Drawing.Point(380,795)
 $btnDesligar.Size = New-Object System.Drawing.Size(140,40)
 $btnDesligar.Add_Click({ Start-Process (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS-v1.0.0.bat') })
 $form.Controls.Add($btnDesligar)
@@ -269,19 +304,19 @@ function Verificar {
 }
 $btnIniciar = New-Object System.Windows.Forms.Button
 $btnIniciar.Text = 'Start everything'
-$btnIniciar.Location = New-Object System.Drawing.Point(20,785)
+$btnIniciar.Location = New-Object System.Drawing.Point(20,845)
 $btnIniciar.Size = New-Object System.Drawing.Size(150,40)
 $btnIniciar.Add_Click({ IniciarTudo })
 $form.Controls.Add($btnIniciar)
 $btnVerificar = New-Object System.Windows.Forms.Button
 $btnVerificar.Text = 'Check everything is OK'
-$btnVerificar.Location = New-Object System.Drawing.Point(185,785)
+$btnVerificar.Location = New-Object System.Drawing.Point(185,845)
 $btnVerificar.Size = New-Object System.Drawing.Size(195,40)
 $btnVerificar.Add_Click({ Verificar })
 $form.Controls.Add($btnVerificar)
 $btnParar = New-Object System.Windows.Forms.Button
 $btnParar.Text = 'Stop everything'
-$btnParar.Location = New-Object System.Drawing.Point(395,785)
+$btnParar.Location = New-Object System.Drawing.Point(395,845)
 $btnParar.Size = New-Object System.Drawing.Size(125,40)
 $btnParar.Add_Click({ PararTudo })
 $form.Controls.Add($btnParar)
@@ -332,6 +367,16 @@ try {
     if ($null -ne $cfgSaved.unsloth) { $checksIA[3].Checked = [bool]$cfgSaved.unsloth }
   }
 } catch { }
+
+try {
+  $cfgPath2 = Join-Path $PSScriptRoot 'visao-pc-config.json'
+  if (Test-Path $cfgPath2) {
+    $c2 = Get-Content $cfgPath2 -Raw | ConvertFrom-Json
+    $mapa = @('startup_ollama','startup_comfyui','startup_openjarvis','startup_unsloth','startup_uitars')
+    for ($i = 0; $i -lt 5; $i++) { if ($null -ne $c2.($mapa[$i])) { $checksStartup[$i].Checked = [bool]$c2.($mapa[$i]) } }
+    if ($null -ne $c2.comfyui_cpu) { $chkComfyCpu.Checked = [bool]$c2.comfyui_cpu }
+  }
+} catch { }
 function PortaAberta($porta) {
   return [bool](Get-NetTCPConnection -LocalPort $porta -State Listen -ErrorAction SilentlyContinue)
 }
@@ -359,14 +404,89 @@ function IniciarServicosIA {
     else {
       $task = Get-ScheduledTask -TaskName 'VisaoUnslothStart' -ErrorAction SilentlyContinue
       if ($task) { Start-ScheduledTask -TaskName 'VisaoUnslothStart'; Registar 'Unsloth started (scheduled task).' }
-      else { Registar 'Unsloth start task not found; open Unsloth Studio manually.' }
+      else { $checksStartup[3].Checked = $true; AplicarStartup; $task2 = Get-ScheduledTask -TaskName 'VisaoUnslothStart' -ErrorAction SilentlyContinue; if ($task2) { Start-ScheduledTask -TaskName 'VisaoUnslothStart'; Registar 'Unsloth task created and started.' } else { Registar 'Unsloth not found; install it first.' } }
     }
   }
 }
+
+# Start with Windows: one checkbox per service, applied on Save settings.
+$lblStartup = New-Object System.Windows.Forms.Label
+$lblStartup.Text = 'Start with Windows (applied on Save settings)'
+$lblStartup.Font = New-Object System.Drawing.Font('Segoe UI',11,[System.Drawing.FontStyle]::Bold)
+$lblStartup.Location = New-Object System.Drawing.Point(20,550); $lblStartup.AutoSize = $true
+$form.Controls.Add($lblStartup)
+$startupNames = @('Ollama','ComfyUI','OpenJarvis','Unsloth','UI-TARS')
+$checksStartup = @(); $xS = 30
+foreach ($nS in $startupNames) {
+  $cS = New-Object System.Windows.Forms.CheckBox
+  $cS.Text = $nS; $cS.Checked = $false
+  $cS.Location = New-Object System.Drawing.Point($xS,580); $cS.AutoSize = $true
+  $form.Controls.Add($cS); $checksStartup += $cS; $xS += 100
+}
+$chkComfyCpu = New-Object System.Windows.Forms.CheckBox
+$chkComfyCpu.Text = 'ComfyUI CPU mode (no GPU)'; $chkComfyCpu.Checked = $false
+$chkComfyCpu.Location = New-Object System.Drawing.Point(30,612); $chkComfyCpu.AutoSize = $true
+$form.Controls.Add($chkComfyCpu)
+function ComandoServico($nome) {
+  switch ($nome) {
+    'Ollama' { $e = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'; if (Test-Path $e) { return @($e,'serve') } }
+    'ComfyUI' { $b = Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat'; if (Test-Path $b) { return @('cmd.exe',"/c `"$b`"") } }
+    'OpenJarvis' { $b = Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'; if (Test-Path $b) { return @('cmd.exe',"/c `"$b`"") } }
+    'Unsloth' { $b = Join-Path $env:USERPROFILE 'visao-local\Unsloth.bat'; if (Test-Path $b) { return @('cmd.exe',"/c `"$b`"") }
+                $e = Get-ChildItem (Join-Path $env:USERPROFILE '.unsloth') -Recurse -Filter 'unsloth.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($e) { return @($e.FullName,'studio') } }
+    'UI-TARS' { $e = Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe'; if (Test-Path $e) { return @($e,'') } }
+  }
+  return $null
+}
+function AplicarStartup {
+  # Idempotent: Register-ScheduledTask -Force replaces, unchecked removes only our tasks.
+  for ($i = 0; $i -lt $startupNames.Count; $i++) {
+    $nome = $startupNames[$i]; $taskName = 'Visao' + $nome + 'Start'
+    if ($checksStartup[$i].Checked) {
+      $cmd = ComandoServico $nome
+      if (-not $cmd) { Registar "$nome startup: program not found, task not created."; continue }
+      try {
+        $action = New-ScheduledTaskAction -Execute $cmd[0] -Argument $cmd[1]
+        $trigger = New-ScheduledTaskTrigger -AtLogOn
+        Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Force | Out-Null
+        Registar "$nome will start with Windows (task $taskName)."
+      } catch { Registar "$nome startup task failed: $($_.Exception.Message)" }
+    } else {
+      if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName $taskName -Confirm:$false; Registar "$nome startup task removed."
+      }
+    }
+  }
+  if ($chkComfyCpu.Checked) { CriarComfyCpuBat }
+}
+function CriarComfyCpuBat {
+  # CPU launcher for PCs without a usable GPU; searches the usual portable locations.
+  $pasta = Join-Path $env:USERPROFILE 'visao-local'; New-Item -ItemType Directory -Force $pasta | Out-Null
+  $candidatos = @('F:\ComfyUI\ComfyUI_windows_portable','C:\ComfyUI\ComfyUI_windows_portable',(Join-Path $env:USERPROFILE 'ComfyUI_windows_portable'),(Join-Path $env:USERPROFILE 'ComfyUI'))
+  $base = $candidatos | Where-Object { Test-Path (Join-Path $_ 'ComfyUI\main.py') } | Select-Object -First 1
+  if (-not $base) { Registar 'ComfyUI CPU: portable install not found, launcher not created.'; return }
+  $py = Join-Path $base 'python_embeded\python.exe'; if (-not (Test-Path $py)) { $py = 'python' }
+  $bat = Join-Path $pasta 'ComfyUI-CPU.bat'
+  "@echo off`r`ncd /d `"$base\ComfyUI`"`r`n`"$py`" main.py --cpu --listen 127.0.0.1 --port 8188`r`n" | Set-Content $bat -Encoding ASCII
+  Copy-Item $bat (Join-Path $pasta 'ComfyUI.bat') -Force
+  Registar "ComfyUI CPU launcher created: $bat (slow, no GPU)."
+}
+function PresetUiTars {
+  # Preset only: local endpoint defaults, no keys, never overwrites user settings.
+  $pasta = Join-Path $env:USERPROFILE 'visao-local'; New-Item -ItemType Directory -Force $pasta | Out-Null
+  $preset = Join-Path $pasta 'ui-tars-preset.json'
+  if (-not (Test-Path $preset)) {
+    @{ base_url='http://127.0.0.1:8888/v1'; model='fast-chat'; note='Local preset. Paste your own key in UI-TARS if it asks; never share keys.' } |
+      ConvertTo-Json | Set-Content $preset -Encoding UTF8
+    Registar "UI-TARS local preset created: $preset"
+  } else { Registar 'UI-TARS preset already exists, kept.' }
+}
+
 function GuardarDefinicoes {
-  $cfg = @{ unsloth_url=$txtDef[0].Text; ollama_url=$txtDef[1].Text; modelo_local=$txtDef[2].Text; modelo_gemini=$txtDef[3].Text; ollama=$checksIA[0].Checked; comfyui=$checksIA[1].Checked; openjarvis=$checksIA[2].Checked; unsloth=$checksIA[3].Checked }
+  $cfg = @{ unsloth_url=$txtDef[0].Text; ollama_url=$txtDef[1].Text; modelo_local=$txtDef[2].Text; modelo_gemini=$txtDef[3].Text; ollama=$checksIA[0].Checked; comfyui=$checksIA[1].Checked; openjarvis=$checksIA[2].Checked; unsloth=$checksIA[3].Checked; startup_ollama=$checksStartup[0].Checked; startup_comfyui=$checksStartup[1].Checked; startup_openjarvis=$checksStartup[2].Checked; startup_unsloth=$checksStartup[3].Checked; startup_uitars=$checksStartup[4].Checked; comfyui_cpu=$chkComfyCpu.Checked }
   $cfg | ConvertTo-Json | Set-Content (Join-Path $PSScriptRoot 'visao-pc-config.json') -Encoding UTF8
-  Registar 'Definicoes guardadas em visao-pc-config.json'
+  Registar 'Definicoes guardadas em visao-pc-config.json'; AplicarStartup
 }
 function TestarModelos {
   foreach ($u in $txtDef[0].Text,$txtDef[1].Text) {
@@ -375,10 +495,10 @@ function TestarModelos {
   }
 }
 $btnGuardar = New-Object System.Windows.Forms.Button
-$btnGuardar.Text = 'Save settings'; $btnGuardar.Location = New-Object System.Drawing.Point(20,845); $btnGuardar.Size = New-Object System.Drawing.Size(200,40)
+$btnGuardar.Text = 'Save settings'; $btnGuardar.Location = New-Object System.Drawing.Point(20,905); $btnGuardar.Size = New-Object System.Drawing.Size(200,40)
 $btnGuardar.Add_Click({ GuardarDefinicoes }); $form.Controls.Add($btnGuardar)
 $btnTestar = New-Object System.Windows.Forms.Button
-$btnTestar.Text = 'Test models'; $btnTestar.Location = New-Object System.Drawing.Point(235,845); $btnTestar.Size = New-Object System.Drawing.Size(180,40)
+$btnTestar.Text = 'Test models'; $btnTestar.Location = New-Object System.Drawing.Point(235,905); $btnTestar.Size = New-Object System.Drawing.Size(180,40)
 $btnTestar.Add_Click({ TestarModelos }); $form.Controls.Add($btnTestar)
 
 
@@ -526,7 +646,7 @@ Stop-Transcript | Out-Null
     $script:qrBusy = $true
     $btnQr.Enabled = $false
     try {
-      $instrucoes = if ($pt) { 'Assistente: liga por SSH via Tailscale ao utilizador e endereco acima. Envia a tua chave publica ao dono para colar em Guardar chave. Nunca pecas palavras-passe nem chaves privadas.' } else { 'Assistant: connect by SSH over Tailscale to the user and address above. Send your public key to the owner to paste in Save key. Never ask for passwords or private keys.' }
+      $instrucoes = if ($pt) { 'Assistente: liga por SSH via Tailscale ao utilizador e endereco acima. VNC so por tunel SSH para 127.0.0.1:5900 (5800 fechada); VNC sem palavra-passe e so em localhost; chave SSH e tunel sao obrigatorios. Envia a tua chave publica ao dono para colar em Guardar chave. Nunca pecas chaves privadas.' } else { 'Assistant: connect by SSH over Tailscale to the user and address above. VNC only through an SSH tunnel to 127.0.0.1:5900 (5800 closed); VNC has an empty password and listens on loopback only; SSH key authentication and the tunnel are mandatory. Send your public key to the owner to paste in Save key. Never ask for private keys.' }
       $conteudo = $script:resumoAssistente + "`n" + $instrucoes
       $dirQr = Join-Path $env:TEMP 'visao-qr'
       if (-not (Test-Path $dirQr)) { New-Item -ItemType Directory -Path $dirQr -Force | Out-Null }
@@ -597,6 +717,34 @@ segno.make(texto, error="m").save(sys.argv[2], scale=8, border=2)
     }
     $sshd = Get-Service sshd -ErrorAction SilentlyContinue
     if ($sshd) { Dizer "SSH (sshd): $($sshd.Status)" } else { Dizer $(if ($pt) { 'SSH: NAO INSTALADO. Marca OpenSSH Server e carrega Instalar o escolhido.' } else { 'SSH: NOT INSTALLED. Tick OpenSSH Server and press Install selected.' }) }
+    $vncSvc = Get-Service uvnc_service -ErrorAction SilentlyContinue
+    $vncEstado = 'not installed'
+    if (-not $vncSvc) {
+      Dizer $(if ($pt) { 'VNC: NAO INSTALADO. Marca UltraVNC e carrega Instalar o escolhido.' } else { 'VNC: NOT INSTALLED. Tick UltraVNC and press Install selected.' })
+    } else {
+      Dizer "VNC (uvnc_service): $($vncSvc.Status)"
+      $ouvintes = @(Get-NetTCPConnection -LocalPort 5900,5800 -State Listen -ErrorAction SilentlyContinue)
+      $l5900 = @($ouvintes | Where-Object { $_.LocalPort -eq 5900 })
+      $l5800 = @($ouvintes | Where-Object { $_.LocalPort -eq 5800 })
+      $externo = @($l5900 | Where-Object { $_.LocalAddress -notin '127.0.0.1','::1' })
+      if ($vncSvc.Status -ne 'Running') { $vncEstado = "$($vncSvc.Status)" }
+      elseif ($externo.Count -gt 0) {
+        $vncEstado = 'Running, NOT restricted to localhost (warning)'
+        Dizer $(if ($pt) { 'AVISO VNC: a escutar fora de localhost. Nao esta restrito; ativa Loopback Only nas definicoes do UltraVNC Server e reinicia o servico.' } else { 'VNC WARNING: listening beyond localhost. It is NOT restricted; enable Loopback Only in UltraVNC Server settings and restart the service.' })
+      } elseif ($l5900.Count -gt 0) {
+        $vncEstado = 'Running, localhost only (SSH tunnel to 127.0.0.1:5900)'
+        Dizer $(if ($pt) { 'VNC restrito a localhost (127.0.0.1:5900). O assistente entra por tunel SSH.' } else { 'VNC restricted to localhost (127.0.0.1:5900). The assistant connects through an SSH tunnel.' })
+      } else {
+        $vncEstado = 'Running, port 5900 not listening (check settings)'
+        Dizer $(if ($pt) { 'AVISO VNC: servico a correr mas a porta 5900 nao esta a escutar. Verifica as definicoes do UltraVNC Server.' } else { 'VNC WARNING: service running but port 5900 is not listening. Check UltraVNC Server settings.' })
+      }
+      if ($l5800.Count -gt 0) {
+        Dizer $(if ($pt) { 'AVISO VNC: porta 5800 (viewer web) aberta. Deve estar fechada: desativa HTTPConnect / Enable JavaViewer nas definicoes.' } else { 'VNC WARNING: port 5800 (web viewer) is open. It should be closed: disable HTTPConnect / Enable JavaViewer in settings.' })
+        if ($vncEstado -notlike '*warning*') { $vncEstado = "$vncEstado, 5800 open (warning)" }
+      } else {
+        Dizer $(if ($pt) { 'VNC: porta 5800 fechada, como deve ser.' } else { 'VNC: port 5800 closed, as it should be.' })
+      }
+    }
     $kp = CaminhoChave
     Dizer "$(if ($pt) {'Ficheiro da chave'} else {'Key file'}): $kp"
     $temChave = $false
@@ -612,6 +760,7 @@ $(if ($pt) {'Utilizador Windows'} else {'Windows user'}): $env:USERNAME ($tipoUs
 Tailscale: $tsEstado
 $(if ($pt) {'Endereco Tailscale'} else {'Tailscale address'}): $(if ($tsIp) {$tsIp} else {'?'})
 SSH: $(if ($sshd) {$sshd.Status} else {'not installed'})
+VNC: $vncEstado
 $(if ($pt) {'Chave do assistente guardada'} else {'Assistant key saved'}): $(if ($temChave) {'yes'} else {'no'})
 "@
     $resumo.Text = ($script:resumoAssistente -replace "`n","`r`n")
