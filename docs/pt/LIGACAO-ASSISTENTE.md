@@ -1,29 +1,28 @@
-# Ligar um segundo assistente (Tempestade) a um Visao PC
+# Ligar um assistente a um Visao PC
 
-Este é o processo usado para ligar um segundo assistente de IA —
-na nossa instalação, a Tempestade — a um PC que já tem o Visao PC,
-e para os dois assistentes trabalharem juntos sem partilhar
-segredos. Não contém endereços, chaves nem palavras-passe: todos
+Este é o processo de instalação e configuração para ligar um
+assistente a um PC que já tem o Visao PC, sem partilhar
+segredos. Não contém endereços, chaves nem palavras-passe: todos os
 os valores são criados nas tuas máquinas e ficam lá.
 
-## Papéis
+## Antes de começar
 
-- **Assistente principal (Visão):** trata do PC principal, do
-  repositório e de aplicar as correções.
-- **Segundo assistente (Tempestade):** testa num PC limpo / máquina
-  virtual, reporta erros e dados de melhoria, e opera os outros
-  PCs.
-- **Dono:** aprova dispositivos, cola chaves públicas e decide o
-  que é publicado. Nada é publicado nem apagado sem confirmação do
-  dono.
+- O PC já tem o Visao PC instalado e o dono pode aprovar
+  dispositivos e colar chaves públicas.
+- O assistente tem o seu dispositivo Tailscale e par de chaves SSH;
+  só a chave pública é partilhada.
+  - Nada é publicado nem apagado sem confirmação do dono.
+- Mantém links de aprovação, endereços e chaves privados; nunca os
+  publiques. Partilha-os só por canal seguro.
+  - Revogar o acesso está descrito no fim deste documento.
 
-Cada assunto fica na sua conversa. Os resultados dos testes são
-reportados como **ESTADO / PROVA / FALTA / PRÓXIMO**, com registo,
-para o assistente principal corrigir e voltar a testar.
+Depois da configuração, verifica a ligação com um login SSH real
+e guarda um registo do resultado (**ESTADO / PROVA / FALTA / PRÓXIMO**).
+Corrige qualquer falha antes de confiar na ligação.
 
 ## As duas aprovações do Tailscale (são separadas!)
 
-Ligar um segundo assistente precisa de **duas aprovações
+Ligar um assistente precisa de **duas aprovações
 diferentes** no Tailscale. Confundi-las é a falha mais comum:
 
 1. **O PC** faz login no Tailscale e é aprovado como dispositivo.
