@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Parar Agente - botao flutuante de emergencia do Olhos e Maos.
+
+Pillula flutuante no canto inferior direito (como a pillula "A pensar"):
+circulo vermelho com X + legenda "Parar Agente". Um clique para ja as
+acoes do agente (mata o processo do agente; rato/teclado param na hora).
+Quando o agente esta parado, a pillula fica verde "Ligar Agente" e um
+clique volta a arranca-lo pela tarefa OlhosEMaos.
+
+Tecla global: Ctrl+Alt+P (tambem no atalho do ambiente de trabalho).
+Arrastar a pillula move-a; clique sem arrastar para/liga.
+Botao direito: menu (Parar/Ligar, Fechar botao).
+
+Uso:
+  parar_agente.py          abre a pillula flutuante (instancia unica)
+  parar_agente.py parar    para o agente ja (atalho/tecla)
+  parar_agente.py ligar    arranca o agente pela tarefa OlhosEMaos
+  parar_agente.py alternar para se estiver a correr, liga se estiver parado
+
+Nao altera o olhos_maos.py: fala com o agente por 127.0.0.1:18765
+(token local) e, para parar a meio de uma acao, termina esse processo.
+"""
+import ctypes
+import json
+import os
+import socket
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+TOKEN_FILE = os.path.join(ROOT, "token.txt")
+LOG = os.path.join(ROOT, "olhos-maos.log")
+HOST, PORT = "127.0.0.1", 18765
+TASK_AGENT = "OlhosEMaos"
+HOTKEY_TEXT = "Ctrl+Alt+P"
+CREATE_NO_WINDOW = 0x08000000
+
+
+def log(msg):
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
+    except Exception:
+        pass
+
+
+def agent_ping(timeout=2.0):
+    """None se o agente nao responder; senao o dict do ping."""
+    try:
+        token = open(TOKEN_FILE, encoding="utf-8").read().strip()
+    except Exception:
+        token = ""
+    try:
+        with socket.create_connection((HOST, PORT), timeout=timeout) as s:
+            s.settimeout(timeout)
+            s.sendall(json.dumps({"cmd": "ping", "args": {},
+                                  "token": token}).encode() + b"\n")
+            buf = b""
+            while b"\n" not in buf:
+                chunk = s.recv(65536)
+                if not chunk:
+                    return None
+                buf += chunk
+        resp = json.loads(buf.split(b"\n", 1)[0].decode())
+        return resp if resp.get("ok") else None
+    except Exception:
+        return None
+
+
+def _exe_name(pid):
+    kernel32 = ctypes.windll.kernel32
+    h = kernel32.OpenProcess(0x1000, False, int(pid))
+    if not h:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(512)
+        n = ctypes.c_ulong(512)
+        if kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)):
+            return os.path.basename(buf.value).lower()
+        return ""
+    finally:
+        kernel32.CloseHandle(h)
+
+
+def stop_agent(origem="botao flutuante"):
+    """Para ja: termina o processo do agente (e filhos, ex. worker UIA).
+    E a unica forma de interromper um clique/escrita a meio, porque o
+    comando 'panel stop' espera a acao atual acabar."""
+    ping = agent_ping()
+    if not ping:
+        return {"ok": True, "already_stopped": True}
+    pid = int(ping["pid"])
+    exe = _exe_name(pid)
+    if not exe.startswith("python"):
+        return {"ok": False, "error": f"pid {pid} nao e python ({exe}); nao matei"}
+    log(f"PARAR AGENTE ({origem}): a terminar pid {pid} v{ping.get('version')}")
+    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
+                   capture_output=True, creationflags=CREATE_NO_WINDOW)
+    for _ in range(20):
+        if agent_ping(timeout=0.5) is None:
+            log(f"PARAR AGENTE ({origem}): agente parado")
+            return {"ok": True, "stopped_pid": pid}
+        time.sleep(0.15)
+    return {"ok": False, "error": "agente continua a responder apos taskkill"}
+
+
+def start_agent(origem="botao flutuante"):
+    if agent_ping():
+        return {"ok": True, "already_running": True}
+    log(f"LIGAR AGENTE ({origem}): tarefa {TASK_AGENT}")
+    subprocess.run(["schtasks", "/Run", "/TN", TASK_AGENT],
+                   capture_output=True, creationflags=CREATE_NO_WINDOW)
+    for _ in range(40):
+        ping = agent_ping(timeout=0.5)
+        if ping:
+            log(f"LIGAR AGENTE ({origem}): a correr pid {ping['pid']} "
+                f"v{ping.get('version')}")
+            return {"ok": True, "pid": ping["pid"],
+                    "version": ping.get("version")}
+        time.sleep(0.25)
+    return {"ok": False, "error": "agente nao respondeu apos arrancar a tarefa"}
+
+
+def toggle_agent(origem="botao flutuante"):
+    return stop_agent(origem) if agent_ping() else start_agent(origem)
+
+
+# ---------- pillula flutuante ----------
+class Pill:
+    W, H = 196, 54
+
+    def __init__(self):
+        import tkinter as tk
+        self.tk = tk
+        self.running = None      # True/False/None (a verificar)
+        self.busy = False
+        self._drag = None
+        self._moved = False
+
+        root = tk.Tk()
+        self.root = root
+        root.title("Parar Agente")
+        root.overrideredirect(True)                 # sem moldura
+        root.attributes("-topmost", True)
+        root.attributes("-transparentcolor", "#ff00ff")
+        root.configure(bg="#ff00ff")
+        # canto inferior direito do monitor principal, acima da barra
+        sw = root.winfo_screenwidth()
+        sh = root.winfo_screenheight()
+        root.geometry(f"{self.W}x{self.H}+{sw - self.W - 18}+{sh - self.H - 64}")
+
+        self.canvas = tk.Canvas(root, width=self.W, height=self.H,
+                                bg="#ff00ff", highlightthickness=0, bd=0)
+        self.canvas.pack()
+        self._draw()
+
+        for seq, fn in (("<ButtonPress-1>", self._press),
+                        ("<B1-Motion>", self._motion),
+                        ("<ButtonRelease-1>", self._release),
+                        ("<ButtonPress-3>", self._menu)):
+            self.canvas.bind(seq, fn)
+
+        root.update_idletasks()
+        self._no_activate()
+        self._hotkey_thread()
+        threading.Thread(target=self._poll, daemon=True).start()
+
+    def _no_activate(self):
+        """Nao rouba o foco nem aparece na barra de tarefas."""
+        user32 = ctypes.windll.user32
+        hwnd = user32.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+        GWL_EXSTYLE = -20
+        style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        # WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
+        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style | 0x08000000 | 0x00000080)
+
+    def _rounded(self, x0, y0, x1, y1, r, **kw):
+        pts = [x0 + r, y0, x1 - r, y0, x1, y0, x1, y0 + r, x1, y1 - r,
+               x1, y1, x1 - r, y1, x0 + r, y1, x0, y1, x0, y1 - r,
+               x0, y0 + r, x0, y0]
+        return self.canvas.create_polygon(pts, smooth=True, **kw)
+
+    def _draw(self):
+        c = self.canvas
+        c.delete("all")
+        # sombra suave + corpo da pillula (escuro, como "A pensar")
+        self._rounded(3, 4, self.W - 1, self.H - 1, 24, fill="#000000")
+        self._rounded(1, 1, self.W - 3, self.H - 3, 24,
+                      fill="#232329", outline="#3a3a42", width=1)
+        cy = self.H // 2 - 1
+        if self.running is False:
+            # parado: circulo verde com play -> Ligar Agente
+            c.create_oval(10, cy - 16, 42, cy + 16, fill="#1d9e4b", outline="")
+            c.create_polygon(22, cy - 8, 22, cy + 8, 34, cy, fill="white")
+            titulo = "Ligar Agente"
+        else:
+            # a correr (ou a verificar): circulo vermelho com X branco
+            c.create_oval(10, cy - 16, 42, cy + 16, fill="#d92323", outline="")
+            c.create_line(19, cy - 7, 33, cy + 7, fill="white", width=4,
+                          capstyle="round")
+            c.create_line(33, cy - 7, 19, cy + 7, fill="white", width=4,
+                          capstyle="round")
+            titulo = "Parar Agente" if self.running else "Agente..."
+        c.create_text(52, cy - 8, text=titulo, anchor="w",
+                      fill="white", font=("Segoe UI", 12, "bold"))
+        c.create_text(52, cy + 11, text=HOTKEY_TEXT, anchor="w",
+                      fill="#9a9aa5", font=("Segoe UI", 8))
+
+    def _set_running(self, running):
+        if running != self.running:
+            self.running = running
+            self._draw()
+
+    def _poll(self):
+        while True:
+            if not self.busy:
+                running = agent_ping(timeout=1.0) is not None
+                self.root.after(0, self._set_running, running)
+            time.sleep(2.5)
+
+    def _toggle(self, origem="botao flutuante"):
+        if self.busy:
+            return
+        self.busy = True
+
+        def work():
+            try:
+                toggle_agent(origem)
+            finally:
+                running = agent_ping(timeout=1.0) is not None
+                self.busy = False
+                self.root.after(0, self._set_running, running)
+        threading.Thread(target=work, daemon=True).start()
+
+    # arrastar move; clique sem arrastar para/liga
+    def _press(self, e):
+        self._drag = (e.x_root, e.y_root,
+                      self.root.winfo_x(), self.root.winfo_y())
+        self._moved = False
+
+    def _motion(self, e):
+        if not self._drag:
+            return
+        dx, dy = e.x_root - self._drag[0], e.y_root - self._drag[1]
+        if abs(dx) + abs(dy) > 5:
+            self._moved = True
+            self.root.geometry(f"+{self._drag[2] + dx}+{self._drag[3] + dy}")
+
+    def _release(self, e):
+        if self._drag and not self._moved:
+            self._toggle()
+        self._drag = None
+
+    def _menu(self, e):
+        m = self.tk.Menu(self.root, tearoff=0)
+        m.add_command(label="Parar Agente" if self.running else "Ligar Agente",
+                      command=self._toggle)
+        m.add_separator()
+        m.add_command(label="Fechar botão", command=self.root.destroy)
+        m.tk_popup(e.x_root, e.y_root)
+
+    def _hotkey_thread(self):
+        """Ctrl+Alt+P global. Se o atalho do ambiente de trabalho ja tiver
+        registado a tecla, o registo falha e quem trata e o atalho."""
+        def loop():
+            user32 = ctypes.windll.user32
+            MOD_CONTROL, MOD_ALT, MOD_NOREPEAT = 0x2, 0x1, 0x4000
+            if not user32.RegisterHotKey(None, 1,
+                                         MOD_CONTROL | MOD_ALT | MOD_NOREPEAT,
+                                         0x50):  # P
+                return
+            msg = ctypes.create_string_buffer(48)
+            while user32.GetMessageW(msg, None, 0, 0) > 0:
+                if int.from_bytes(msg[8:12], "little") == 0x0312:  # WM_HOTKEY
+                    self.root.after(0, self._toggle, "tecla Ctrl+Alt+P")
+        threading.Thread(target=loop, daemon=True).start()
+
+    def run(self):
+        self.root.mainloop()
+
+
+def single_instance():
+    """True se esta e a primeira pillula; False se ja houver uma."""
+    kernel32 = ctypes.windll.kernel32
+    kernel32.CreateMutexW(None, False, "OlhosMaosPararAgentePill")
+    return kernel32.GetLastError() != 183  # ERROR_ALREADY_EXISTS
+
+
+def main(argv):
+    cmd = argv[0].lower() if argv else ""
+    if cmd in ("parar", "stop"):
+        print(json.dumps(stop_agent("atalho/tecla"), ensure_ascii=False))
+        return 0
+    if cmd in ("ligar", "start"):
+        print(json.dumps(start_agent("atalho/tecla"), ensure_ascii=False))
+        return 0
+    if cmd in ("alternar", "toggle"):
+        print(json.dumps(toggle_agent("atalho/tecla"), ensure_ascii=False))
+        return 0
+    if not single_instance():
+        return 0
+    Pill().run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
