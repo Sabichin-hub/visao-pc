@@ -31,6 +31,12 @@ import time
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+# Trava persistente (Wagner 2026-12-26): parar nao e so matar o processo.
+# Sem este ficheiro, qualquer tarefa/subagente que chamasse OlhosEMaos
+# voltava a arrancar o agente segundos depois do clique em Parar.
+# O agente recusa arrancar/operar enquanto a trava existir; so o Ligar
+# explicito (pillula verde / Ctrl+Alt+P / comando ligar) a remove.
+STOPPED_FILE = os.path.join(ROOT, "agente-parado.json")
 TOKEN_FILE = os.path.join(ROOT, "token.txt")
 LOG = os.path.join(ROOT, "olhos-maos.log")
 HOST, PORT = "127.0.0.1", 18765
@@ -85,13 +91,41 @@ def _exe_name(pid):
         kernel32.CloseHandle(h)
 
 
+def set_stopped_latch(origem):
+    """Grava a trava ANTES de matar: nem uma corrida de rearranque passa."""
+    data = {"stopped": True, "origem": origem,
+            "quando": datetime.now().isoformat(timespec="seconds"),
+            "regra": "so ligar explicito remove esta trava"}
+    tmp = STOPPED_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, STOPPED_FILE)
+    return data
+
+
+def clear_stopped_latch(origem):
+    try:
+        os.remove(STOPPED_FILE)
+        log(f"LIGAR AGENTE ({origem}): trava de parado removida (explicito)")
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def stopped_latch():
+    return os.path.exists(STOPPED_FILE)
+
+
 def stop_agent(origem="botao flutuante"):
-    """Para ja: termina o processo do agente (e filhos, ex. worker UIA).
+    """Para ja: trava persistente + termina o processo do agente.
     E a unica forma de interromper um clique/escrita a meio, porque o
-    comando 'panel stop' espera a acao atual acabar."""
+    comando 'panel stop' espera a acao atual acabar. A trava fica ate
+    Wagner ligar explicitamente: tarefa/watchdog/subagente nao rearranca."""
+    set_stopped_latch(origem)
     ping = agent_ping()
     if not ping:
-        return {"ok": True, "already_stopped": True}
+        log(f"PARAR AGENTE ({origem}): ja parado; trava persistente ativa")
+        return {"ok": True, "already_stopped": True, "latch": True}
     pid = int(ping["pid"])
     exe = _exe_name(pid)
     if not exe.startswith("python"):
@@ -101,13 +135,15 @@ def stop_agent(origem="botao flutuante"):
                    capture_output=True, creationflags=CREATE_NO_WINDOW)
     for _ in range(20):
         if agent_ping(timeout=0.5) is None:
-            log(f"PARAR AGENTE ({origem}): agente parado")
-            return {"ok": True, "stopped_pid": pid}
+            log(f"PARAR AGENTE ({origem}): agente parado; trava persistente ativa")
+            return {"ok": True, "stopped_pid": pid, "latch": True}
         time.sleep(0.15)
     return {"ok": False, "error": "agente continua a responder apos taskkill"}
 
 
 def start_agent(origem="botao flutuante"):
+    """Ligar EXPLICITO de Wagner: unico caminho que remove a trava."""
+    clear_stopped_latch(origem)
     if agent_ping():
         return {"ok": True, "already_running": True}
     log(f"LIGAR AGENTE ({origem}): tarefa {TASK_AGENT}")
@@ -125,6 +161,10 @@ def start_agent(origem="botao flutuante"):
 
 
 def toggle_agent(origem="botao flutuante"):
+    # Com trava ativa, alternar e o ligar explicito de Wagner (pillula
+    # verde/Ctrl+Alt+P). Sem trava e a correr, alternar para e trava.
+    if stopped_latch():
+        return start_agent(origem)
     return stop_agent(origem) if agent_ping() else start_agent(origem)
 
 
@@ -139,6 +179,7 @@ class Pill:
         self.busy = False
         self._drag = None
         self._moved = False
+        self._last_injected = 0.0   # clique/tecla sinteticos (VNC/agente)
 
         root = tk.Tk()
         self.root = root
@@ -166,6 +207,7 @@ class Pill:
         root.update_idletasks()
         self._no_activate()
         self._hotkey_thread()
+        self._injected_guard_thread()
         threading.Thread(target=self._poll, daemon=True).start()
 
     def _no_activate(self):
@@ -217,7 +259,7 @@ class Pill:
     def _poll(self):
         while True:
             if not self.busy:
-                running = agent_ping(timeout=1.0) is not None
+                running = (not stopped_latch()) and agent_ping(timeout=1.0) is not None
                 self.root.after(0, self._set_running, running)
             time.sleep(2.5)
 
@@ -230,7 +272,7 @@ class Pill:
             try:
                 toggle_agent(origem)
             finally:
-                running = agent_ping(timeout=1.0) is not None
+                running = (not stopped_latch()) and agent_ping(timeout=1.0) is not None
                 self.busy = False
                 self.root.after(0, self._set_running, running)
         threading.Thread(target=work, daemon=True).start()
@@ -251,8 +293,48 @@ class Pill:
 
     def _release(self, e):
         if self._drag and not self._moved:
-            self._toggle()
+            if time.time() - self._last_injected < 1.5:
+                # Clique sintetico (VNC/Olhos e Maos/UI-TARS): nao para
+                # nem liga. So o clique fisico de Wagner alterna.
+                log("PARAR AGENTE: clique sintetico ignorado na pillula")
+            else:
+                self._toggle()
         self._drag = None
+
+    def _injected_guard_thread(self):
+        """Hooks LL: marca input injetado (LLMHF_INJECTED/LLKHF_INJECTED).
+        Sem isto, um agente via VNC podia clicar no verde e religar-se."""
+        def loop():
+            user32 = ctypes.windll.user32
+            kernel32 = ctypes.windll.kernel32
+            HOOKPROC = ctypes.WINFUNCTYPE(
+                ctypes.c_longlong, ctypes.c_int,
+                ctypes.c_ulonglong, ctypes.c_longlong)
+            def mouse_proc(code, wparam, lparam):
+                if code >= 0 and wparam in (0x0201, 0x0202):  # L down/up
+                    flags = ctypes.cast(lparam + 12,
+                                        ctypes.POINTER(ctypes.c_ulong))[0]
+                    if flags & 0x3:  # INJECTED | LOWER_IL_INJECTED
+                        self._last_injected = time.time()
+                return user32.CallNextHookEx(None, code, wparam, lparam)
+            def key_proc(code, wparam, lparam):
+                if code >= 0:
+                    vk = ctypes.cast(lparam,
+                                     ctypes.POINTER(ctypes.c_ulong))[0]
+                    flags = ctypes.cast(lparam + 8,
+                                        ctypes.POINTER(ctypes.c_ulong))[0]
+                    if vk == 0x50 and flags & 0x10:  # P injetado
+                        self._last_injected = time.time()
+                return user32.CallNextHookEx(None, code, wparam, lparam)
+            self._mouse_cb = HOOKPROC(mouse_proc)
+            self._key_cb = HOOKPROC(key_proc)
+            hmod = kernel32.GetModuleHandleW(None)
+            user32.SetWindowsHookExW(14, self._mouse_cb, hmod, 0)
+            user32.SetWindowsHookExW(13, self._key_cb, hmod, 0)
+            msg = ctypes.create_string_buffer(48)
+            while user32.GetMessageW(msg, None, 0, 0) > 0:
+                pass
+        threading.Thread(target=loop, daemon=True).start()
 
     def _menu(self, e):
         m = self.tk.Menu(self.root, tearoff=0)
@@ -275,7 +357,10 @@ class Pill:
             msg = ctypes.create_string_buffer(48)
             while user32.GetMessageW(msg, None, 0, 0) > 0:
                 if int.from_bytes(msg[8:12], "little") == 0x0312:  # WM_HOTKEY
-                    self.root.after(0, self._toggle, "tecla Ctrl+Alt+P")
+                    if time.time() - self._last_injected < 1.5:
+                        log("PARAR AGENTE: Ctrl+Alt+P sintetico ignorado")
+                    else:
+                        self.root.after(0, self._toggle, "tecla Ctrl+Alt+P")
         threading.Thread(target=loop, daemon=True).start()
 
     def run(self):
