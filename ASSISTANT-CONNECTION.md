@@ -1,29 +1,29 @@
-# Connecting a second assistant (Tempestade) to a Visao PC
+# Connecting an assistant to a Visao PC
 
-This is the process used to connect a second AI assistant — in our
-setup, Tempestade — to a PC that already runs Visao PC, and to let
-the two assistants work together without sharing secrets. It
-contains no addresses, keys or passwords: every value below is
-created on your own machines and stays there.
+This is the installation and configuration process for connecting an
+assistant to a PC that already runs Visao PC, without sharing
+secrets. It contains no addresses, keys or passwords: every value
+below is created on your own machines and stays there.
+Follow the steps in order and verify each one before continuing.
 
-## Roles
+## Before you start
 
-- **Main assistant (Visao):** owns the main PC, the repository and
-  applying corrections.
-- **Second assistant (Tempestade):** tests on a clean PC / virtual
-  machine, reports errors and improvement data, and operates the
-  other PCs.
-- **Owner:** approves devices, pastes public keys, and decides what
-  gets published. Nothing is published or deleted without the
-  owner's confirmation.
+- The PC already has Visao PC installed and the owner can approve
+  devices and paste public keys.
+- The assistant has its own Tailscale device and SSH key pair; only
+  the public key is shared.
+  - Nothing is published or deleted without the owner's confirmation.
+- Keep approval links, addresses and keys private; never publish
+  them. Share them only through a secure channel.
+  - Revoking access is described at the end of this document.
 
-Each topic stays in its own chat. Test results are reported as
-**STATUS / PROOF / MISSING / NEXT**, with a log, so the main
-assistant can fix and re-test.
+After configuration, verify the connection with a real SSH login
+and keep a log of the result (**STATUS / PROOF / MISSING / NEXT**).
+Fix any failure before relying on the connection.
 
 ## The two Tailscale approvals (separate!)
 
-Connecting a second assistant needs **two different approvals** in
+Connecting an assistant needs **two different approvals** in
 Tailscale. Confusing them is the most common failure:
 
 1. **The PC** signs in to Tailscale and is approved as a device.
