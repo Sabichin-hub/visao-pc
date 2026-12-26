@@ -53,6 +53,29 @@ Compact menu in action (Principal, Install, Settings):
 
 ![Compact menu in action](docs/images/visao-pc-menu.gif)
 
+Stop latch: pressing **Parar Agente** writes a persistent stopped latch before
+killing the agent; the agent then refuses to start or operate until the user
+explicitly presses the green **Ligar Agente** button (synthetic clicks/keys are
+ignored), so it never resumes on its own.
+
+![Red Parar Agente button](docs/images/botao-vermelho-x-recorte.png)
+
+![Green Ligar Agente button](docs/images/botao-verde-recorte.png)
+
+Connection type (private Tailscale, SSH key tunnel, VNC/Olhos e Maos loopback only):
+
+![Connection type](docs/images/09-tipo-de-conexao.png)
+
+Local video editing, queued agents and local voice:
+
+![FilmCraft timeline](docs/images/04-filmcraft-timeline.png)
+
+![Shotcut timeline](docs/images/05-shotcut-timeline.png)
+
+![Queued local agents](docs/images/07-agentes-locais-fila.png)
+
+![Local voice](docs/images/08-voz-local.png)
+
 ## Installation
 
 1. Download this repository (Code → Download ZIP).

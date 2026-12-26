@@ -43,6 +43,29 @@ Menu compacto em ação (Principal, Instalar, Definições):
 
 ![Menu compacto em ação](docs/images/visao-pc-menu.gif)
 
+Trava de paragem: premir **Parar Agente** grava uma trava persistente antes de
+terminar o agente; depois ele recusa arrancar ou operar até o utilizador premir
+explicitamente o botão verde **Ligar Agente** (cliques/teclas sintéticos são
+ignorados), por isso nunca retoma sozinho.
+
+![Botão vermelho Parar Agente](docs/images/botao-vermelho-x-recorte.png)
+
+![Botão verde Ligar Agente](docs/images/botao-verde-recorte.png)
+
+Tipo de conexão (Tailscale privado, túnel SSH com chave, VNC/Olhos e Mãos só loopback):
+
+![Tipo de conexão](docs/images/09-tipo-de-conexao.png)
+
+Edição de vídeo local, agentes em fila e voz local:
+
+![Timeline FilmCraft](docs/images/04-filmcraft-timeline.png)
+
+![Timeline Shotcut](docs/images/05-shotcut-timeline.png)
+
+![Agentes locais em fila](docs/images/07-agentes-locais-fila.png)
+
+![Voz local](docs/images/08-voz-local.png)
+
 ## Instalação
 
 1. Descarrega este repositório (Code → Download ZIP).

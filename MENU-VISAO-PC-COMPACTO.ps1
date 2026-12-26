@@ -514,7 +514,7 @@ function IniciarItem($i) {
     7 { $checksIA[3].IsChecked=$true; IniciarServicosIA }
     8 { $checksIA[0].IsChecked=$true; IniciarServicosIA }
     9 { $jarvisCmd=Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd'; $jarvisBat=Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'; if (Test-Path $jarvisBat) { Start-Process $jarvisBat; Registar 'OpenJarvis iniciado.' } elseif (Test-Path $jarvisCmd) { Start-Process powershell.exe -ArgumentList '-NoExit','-Command',("& '$jarvisCmd' chat"); Registar 'OpenJarvis iniciado (jarvis chat).' } else { Registar 'OpenJarvis nao encontrado; instala primeiro.' } }
-    10 { try { Start-ScheduledTask -TaskName 'OlhosEMaos' -ErrorAction Stop; Registar 'Olhos e Maos iniciado (sessao interativa, 127.0.0.1:18765).' } catch { Registar 'Olhos e Maos: instala primeiro (cria a tarefa OlhosEMaos).' } }
+    10 { $parar=Join-Path $PSScriptRoot 'olhos-maos\parar_agente.py'; if (Test-Path $parar) { & python.exe $parar ligar | Out-Null; Registar 'Olhos e Maos ligado explicitamente pelo menu (trava removida, 127.0.0.1:18765).' } else { Registar 'Olhos e Maos: instala primeiro (cria a tarefa OlhosEMaos).' } }
     11 { try { Start-ScheduledTask -TaskName 'OlhosEMaosParar' -ErrorAction Stop; Registar 'Parar Agente visivel (X vermelho, Ctrl+Alt+P).' } catch { Registar 'Parar Agente: instala primeiro.' } }
     12 { $vbs=Join-Path $PSScriptRoot 'conexoes-pc\Conexoes-PC.vbs'; if (Test-Path $vbs) { Start-Process wscript.exe -ArgumentList ('"'+$vbs+'"'); Registar 'Conexoes do PC iniciado (so alerta conexao nova).' } else { Registar 'Conexoes do PC em falta.' } }
     13 { Registar ('ffmpeg: ' + [bool](Get-Command ffmpeg -ErrorAction SilentlyContinue) + ' yt-dlp: ' + [bool](Get-Command yt-dlp -ErrorAction SilentlyContinue)) }
@@ -538,7 +538,7 @@ function PararItem($i) {
     7 { PararPorPorta 'Unsloth' 8888; PararPorPadrao 'Unsloth' @('*unsloth*','*llama-server*') }
     8 { Stop-Process -Name 'ollama','ollama app' -Force -ErrorAction SilentlyContinue; PararPorPorta 'Ollama' 11434; Registar 'Ollama parado.' }
     9 { PararPorPadrao 'OpenJarvis' @('*openjarvis*','*jarvis.cmd*','*jarvis chat*') }
-    10 { PararPorPadrao 'Olhos e Maos' @('*olhos_maos.py*') }
+    10 { $parar=Join-Path $PSScriptRoot 'olhos-maos\parar_agente.py'; if (Test-Path $parar) { & python.exe $parar parar | Out-Null; Registar 'Olhos e Maos parado com trava persistente (so Ligar explicito o volta a ativar).' } else { PararPorPadrao 'Olhos e Maos' @('*olhos_maos.py*') } }
     11 { PararPorPadrao 'Parar Agente' @('*parar_agente.py*') }
     12 { PararPorPadrao 'Conexoes do PC' @('*Conexoes-PC.ps1*') }
     13 { Registar 'ffmpeg/yt-dlp sao ferramentas, nao servico.' }
