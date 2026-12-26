@@ -1,0 +1,1130 @@
+﻿# Visão PC - Menu compacto fiel ao protótipo 760x680 (base v1.0.0, todas as funções, botões sempre acessíveis)
+# Copyright (c) 2026 Wagner Guimaraes Cilento Junior (GitHub: Sabichin-hub)
+param([switch]$IniciarServicosArranque)
+
+Add-Type -AssemblyName PresentationFramework
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+[xml]$xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Visão PC" Width="776" Height="686" MinWidth="656" MinHeight="526" WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI" FontSize="12" Foreground="#17242B" Background="#F4F7F8">
+ <Window.Resources>
+  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D7E1E5"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="12,10"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+  <Style x:Key="H2" TargetType="TextBlock"><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#52707B"/><Setter Property="Margin" Value="0,0,0,8"/></Style>
+  <Style x:Key="Small" TargetType="TextBlock"><Setter Property="FontSize" Value="11"/><Setter Property="Foreground" Value="#6B7D85"/></Style>
+  <Style x:Key="State" TargetType="TextBlock"><Setter Property="FontSize" Value="11"/><Setter Property="Foreground" Value="#15803D"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <Grid Background="Transparent"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border x:Name="Box" Width="16" Height="16" CornerRadius="4" Background="White" BorderBrush="#9FB3BA" BorderThickness="1" VerticalAlignment="Center">
+      <Path x:Name="Tick" Data="M3,8 L6.5,11.5 L13,4" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+     </Border>
+     <ContentPresenter Grid.Column="2" VerticalAlignment="Center"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#0F766E"/><Setter TargetName="Box" Property="BorderBrush" Value="#0F766E"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="0"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="BorderBrush" Value="#BCCBD1"/><Setter Property="Background" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
+     <ScrollViewer x:Name="PART_ContentHost" Margin="7,0,7,0" VerticalAlignment="Stretch"/>
+    </Border></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Btn" TargetType="Button">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#17242B"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#AEBFC6"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="6,0"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="#AEBFC6" BorderThickness="1" CornerRadius="7">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#EEF6F5"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#DDEBE8"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="MiniBtn" TargetType="Button" BasedOn="{StaticResource Btn}"><Setter Property="Width" Value="25"/><Setter Property="Height" Value="24"/><Setter Property="FontSize" Value="11"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="4,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="MainBtn" TargetType="Button" BasedOn="{StaticResource Btn}"><Setter Property="Background" Value="#0F766E"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="Chip" TargetType="ToggleButton">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#17242B"/><Setter Property="Background" Value="White"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="10,5"/><Setter Property="Margin" Value="0,0,6,0"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="#B9C8CE" BorderThickness="1" CornerRadius="14">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="#EEF6F5"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TabItem">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="14,5"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+    <Border x:Name="B" Background="#E4ECEE" BorderBrush="#D7E1E5" BorderThickness="1,1,1,0" CornerRadius="8,8,0,0" Margin="0,0,6,0">
+     <ContentPresenter ContentSource="Header" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="Background" Value="White"/><Setter Property="Foreground" Value="#0F766E"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/><RowDefinition Height="104"/></Grid.RowDefinitions>
+  <Border Grid.Row="0" Background="White" BorderBrush="#D7E1E5" BorderThickness="0,0,0,1" Padding="14,0">
+   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="14"/><ColumnDefinition Width="104"/></Grid.ColumnDefinitions>
+    <Border Width="30" Height="30" CornerRadius="8" Background="#0F766E" VerticalAlignment="Center"><TextBlock Text="V" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+     <TextBlock x:Name="Titulo" Text="Visão PC" FontSize="16" FontWeight="Bold" LineHeight="19"/>
+     <TextBlock x:Name="Subtitulo" Text="Dar acesso ao assistente · rede privada Tailscale" FontSize="11" Foreground="#63757D" LineHeight="14"/>
+    </StackPanel>
+    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+     <Ellipse Width="8" Height="8" Fill="#16A34A" Margin="0,0,5,0"/><TextBlock x:Name="EstadoLigacao" Text="Ligado" FontSize="12"/>
+    </StackPanel>
+    <ComboBox x:Name="Lang" Grid.Column="5" Width="104" Height="29" Padding="7,2" FontSize="12" VerticalAlignment="Center" SelectedIndex="0">
+     <ComboBoxItem Content="Português"/><ComboBoxItem Content="English"/>
+    </ComboBox>
+   </Grid>
+  </Border>
+  <TabControl Grid.Row="1" Margin="12,8,12,0" Background="Transparent" BorderThickness="0" Padding="0">
+   <TabItem x:Name="TabPrincipal" Header="Principal">
+   <Grid Margin="0,10,0,2">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource Card}">
+     <StackPanel>
+      <TextBlock x:Name="HServicos" Text="SERVIÇOS LOCAIS DE IA" Style="{StaticResource H2}"/>
+      <StackPanel Orientation="Horizontal">
+       <ToggleButton x:Name="Chip0" Style="{StaticResource Chip}" IsChecked="True" Content="● Ollama"/>
+       <ToggleButton x:Name="Chip1" Style="{StaticResource Chip}" IsChecked="True" Content="● ComfyUI"/>
+       <ToggleButton x:Name="Chip2" Style="{StaticResource Chip}" IsChecked="True" Content="○ OpenJarvis"/>
+       <ToggleButton x:Name="Chip3" Style="{StaticResource Chip}" IsChecked="True" Content="● Unsloth"/>
+      </StackPanel>
+      <Grid Margin="0,6,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <CheckBox x:Name="ChkArranqueSistema" Grid.Column="0" IsChecked="True"><TextBlock x:Name="TxtArranqueSistema" Text="Iniciar com o Windows" FontSize="12"/></CheckBox>
+       <CheckBox x:Name="ChkArranqueServicos" Grid.Column="2" IsChecked="True"><TextBlock x:Name="TxtArranqueServicos" Text="Iniciar todos os serviços com o Windows" FontSize="12"/></CheckBox>
+      </Grid>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+       <Button x:Name="BtnLigarUiTarsRelogio" Style="{StaticResource Btn}" Height="34" Padding="14,0" Content="▶ Ligar UI-TARS relógio" ToolTip="Inicia manualmente o UI-TARS escondido, só com ícone junto ao relógio"/>
+       <Button x:Name="BtnFecharUiTarsRelogio" Style="{StaticResource Btn}" Height="34" Padding="14,0" Margin="8,0,0,0" Content="■ Fechar UI-TARS relógio" ToolTip="Fecha o ícone junto ao relógio e todas as janelas do UI-TARS"/>
+       <TextBlock x:Name="EstadoUiTarsRelogio" Text="" Style="{StaticResource State}" Margin="10,0,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="NotaServicos" Text="Sem janelas abertas: fechado sem matar, sempre disponível junto ao relógio." Style="{StaticResource Small}" Margin="0,3,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock x:Name="HRegisto" Text="REGISTO" Style="{StaticResource H2}"/>
+      <Border Grid.Row="1" Background="#102027" CornerRadius="8" Padding="8">
+       <TextBox x:Name="LogBox" MinHeight="80" Background="Transparent" BorderThickness="0" Foreground="#C8E6DF" FontFamily="Consolas" FontSize="12" IsReadOnly="True" VerticalContentAlignment="Top" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Text="Tailscale ligado · SSH a responder · VNC só local por túnel&#x0a;Verificação concluída"/>
+      </Border>
+     </Grid>
+    </Border>
+   </Grid>
+   </TabItem>
+   <TabItem x:Name="TabInstalar" Header="Instalar">
+   <Grid Margin="0,10,0,2">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource Card}">
+     <StackPanel>
+      <TextBlock x:Name="HInstalar" Text="INSTALAR" Style="{StaticResource H2}"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+       <Grid Grid.Row="0" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk0" IsChecked="True"><StackPanel><TextBlock x:Name="Nome0" Text="Tailscale" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc0" Text="rede privada" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado0" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst0" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart0" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop0" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="0" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk1" IsChecked="True"><StackPanel><TextBlock x:Name="Nome1" Text="OpenSSH Server" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc1" Text="comandos remotos" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado1" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst1" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart1" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop1" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="1" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk2" IsChecked="True"><StackPanel><TextBlock x:Name="Nome2" Text="UltraVNC" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc2" Text="ecrã, rato e teclado" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado2" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst2" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart2" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop2" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="1" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk3" IsChecked="True"><StackPanel><TextBlock x:Name="Nome3" Text="Gemini CLI" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc3" Text="agente local · Node.js" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado3" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst3" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart3" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop3" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="2" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk4" IsChecked="True"><StackPanel><TextBlock x:Name="Nome4" Text="Proxy Gemini local" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc4" Text="modelo Unsloth" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado4" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst4" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart4" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop4" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="2" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk5" IsChecked="True"><StackPanel><TextBlock x:Name="Nome5" Text="Scripts ativar/desativar" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc5" Text="ambiente de trabalho" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado5" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst5" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart5" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop5" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="3" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk6" IsChecked="True"><StackPanel><TextBlock x:Name="Nome6" Text="UI-TARS Desktop" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc6" Text="agente gráfico local" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado6" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst6" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart6" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop6" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="3" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk7" IsChecked="True"><StackPanel><TextBlock x:Name="Nome7" Text="Unsloth Studio" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc7" Text="modelos locais" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado7" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst7" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart7" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop7" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="4" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk8" IsChecked="True"><StackPanel><TextBlock x:Name="Nome8" Text="Ollama" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc8" Text="modelos locais · porta 11434" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado8" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst8" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart8" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop8" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+       <Grid Grid.Row="4" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk9" IsChecked="True"><StackPanel><TextBlock x:Name="Nome9" Text="OpenJarvis" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc9" Text="assistente local" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado9" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst9" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart9" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop9" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
+      </Grid>
+     </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock x:Name="HRegistoInstalar" Text="REGISTO" Style="{StaticResource H2}"/>
+      <Border Grid.Row="1" Background="#102027" CornerRadius="8" Padding="8">
+       <TextBox x:Name="LogBoxInstalar" MinHeight="80" Background="Transparent" BorderThickness="0" Foreground="#C8E6DF" FontFamily="Consolas" FontSize="12" IsReadOnly="True" VerticalContentAlignment="Top" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Text="Registo de instalação"/>
+      </Border>
+     </Grid>
+    </Border>
+   </Grid>
+   </TabItem>
+   <TabItem x:Name="TabDefinicoes" Header="Definições">
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel Margin="0,10,0,2">
+    <Border Style="{StaticResource Card}">
+     <StackPanel>
+      <TextBlock x:Name="HModelos" Text="MODELOS LOCAIS" Style="{StaticResource H2}" Margin="0,0,0,6"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="6"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+       <StackPanel Grid.Row="0" Grid.Column="0"><TextBlock Text="Unsloth URL" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="Txt0" Height="25" Text="http://127.0.0.1:8888/v1"/></StackPanel>
+       <StackPanel Grid.Row="0" Grid.Column="2"><TextBlock Text="Ollama URL" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="Txt1" Height="25" Text="http://127.0.0.1:11434/v1"/></StackPanel>
+       <StackPanel Grid.Row="2" Grid.Column="0"><TextBlock x:Name="LblModeloLocal" Text="Modelo local" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="Txt2" Height="25" Text="fast-chat"/></StackPanel>
+       <StackPanel Grid.Row="2" Grid.Column="2"><TextBlock x:Name="LblModeloGemini" Text="Modelo Gemini" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="Txt3" Height="25" Text="gemini-3.5-flash-lite"/></StackPanel>
+      </Grid>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+     <StackPanel>
+      <TextBlock Text="GEMINI CLI — IA" Style="{StaticResource H2}" Margin="0,0,0,6"/>
+      <TextBlock Text="Local usa Unsloth http://127.0.0.1:8888/v1 · modelo fast-chat (proxy local 127.0.0.1:4000). Outra IA usa a conta Google." Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <ComboBox x:Name="ComboModoIA" Grid.Column="0" Height="30" FontSize="12" SelectedIndex="0">
+        <ComboBoxItem Content="Local (Unsloth · fast-chat)"/><ComboBoxItem Content="Outra IA (Google)"/>
+       </ComboBox>
+       <Button x:Name="BtnTestarGemini" Grid.Column="2" Style="{StaticResource Btn}" Height="30" Padding="12,0" Content="Testar comando Gemini CLI local (Unsloth)"/>
+      </Grid>
+      <TextBox x:Name="TxtResultadoGemini" Margin="0,8,0,0" MinHeight="54" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Text="Resultado do teste aparece aqui e no registo."/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+   </ScrollViewer>
+   </TabItem>
+  </TabControl>
+  <Border Grid.Row="2" Background="White" BorderBrush="#D7E1E5" BorderThickness="0,1,0,0" Padding="12,10">
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="8"/><RowDefinition Height="34"/></Grid.RowDefinitions>
+    <Grid Grid.Row="0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+     <Button x:Name="BtnInstalar" Grid.Column="0" Style="{StaticResource MainBtn}" Content="Instalar selecionados"/>
+     <Button x:Name="BtnLigar" Grid.Column="2" Style="{StaticResource Btn}" Content="Ativar acesso"/>
+     <Button x:Name="BtnDesligar" Grid.Column="4" Style="{StaticResource Btn}" Content="Desativar acesso"/>
+    </Grid>
+    <Grid Grid.Row="2">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Button x:Name="BtnIniciar" Grid.Column="0" Style="{StaticResource Btn}" Content="Iniciar tudo"/>
+     <Button x:Name="BtnVerificar" Grid.Column="2" Style="{StaticResource Btn}" Content="Verificar tudo"/>
+     <Button x:Name="BtnParar" Grid.Column="4" Style="{StaticResource Btn}" Content="Parar tudo"/>
+     <Button x:Name="BtnGuardar" Grid.Column="6" Style="{StaticResource Btn}" Content="Guardar definições"/>
+     <Button x:Name="BtnTestar" Grid.Column="8" Style="{StaticResource Btn}" Content="Testar modelos"/>
+     <Button x:Name="BtnLigacao" Grid.Column="10" Style="{StaticResource Btn}" Content="Ligação do assistente"/>
+    </Grid>
+   </Grid>
+  </Border>
+ </Grid>
+</Window>
+"@
+# Fix accidental spaces in hex colours from the template above
+$xamlText = $xaml.OuterXml -replace '#AEBFC6','#AEBFC6'
+$reader = New-Object System.Xml.XmlNodeReader $xaml
+$form = [System.Windows.Markup.XamlReader]::Load($reader)
+function Ctl($n){ return $form.FindName($n) }
+$lang = Ctl 'Lang'; $log = Ctl 'LogBox'; $logInstalar = Ctl 'LogBoxInstalar'
+$checks = @(); for ($i=0; $i -lt 10; $i++) { $checks += Ctl ("Chk$i") }
+$txtDef = @(); for ($i=0; $i -lt 4; $i++) { $txtDef += Ctl ("Txt$i") }
+$checksIA = @(); for ($i=0; $i -lt 4; $i++) { $checksIA += Ctl ("Chip$i") }
+$servicosIA = @('Ollama','ComfyUI','OpenJarvis','Unsloth')
+$btnInstalar = Ctl 'BtnInstalar'; $btnLigar = Ctl 'BtnLigar'; $btnDesligar = Ctl 'BtnDesligar'
+$btnIniciar = Ctl 'BtnIniciar'; $btnVerificar = Ctl 'BtnVerificar'; $btnParar = Ctl 'BtnParar'
+$btnGuardar = Ctl 'BtnGuardar'; $btnTestar = Ctl 'BtnTestar'; $btnLigacao = Ctl 'BtnLigacao'
+$chkArranqueSistema = Ctl 'ChkArranqueSistema'; $chkArranqueServicos = Ctl 'ChkArranqueServicos'
+function Registar($m){ $log.AppendText("`r`n" + $m); $log.ScrollToEnd(); if ($logInstalar) { $logInstalar.AppendText("`r`n" + $m); $logInstalar.ScrollToEnd() }; $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background); if ($IniciarServicosArranque) { try { Add-Content (Join-Path $PSScriptRoot 'visao-pc-startup.log') ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m) -Encoding UTF8 } catch {} } }
+
+function AtualizarPathProcesso {
+  $partes = @([Environment]::GetEnvironmentVariable('Path','Machine'), [Environment]::GetEnvironmentVariable('Path','User'), 'C:\Program Files\nodejs', (Join-Path $env:APPDATA 'npm'))
+  $env:Path = ($partes | Where-Object { $_ }) -join ';'
+}
+function CaminhoGemini {
+  AtualizarPathProcesso
+  $c = Join-Path $env:APPDATA 'npm\gemini.cmd'
+  if (Test-Path $c) { return $c }
+  $g = Get-Command gemini -ErrorAction SilentlyContinue
+  if ($g) { return $g.Source }
+  return $null
+}
+function InstalarGeminiCli {
+  AtualizarPathProcesso
+  $nodeExe = 'C:\Program Files\nodejs\node.exe'
+  $npmCmd = 'C:\Program Files\nodejs\npm.cmd'
+  if (-not (Test-Path $nodeExe) -and -not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Registar 'Node.js nao encontrado. A instalar Node.js LTS oficial (winget OpenJS.NodeJS.LTS)...'
+    $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+    winget install --id OpenJS.NodeJS.LTS --exact --silent --accept-package-agreements --accept-source-agreements
+    Registar "winget Node.js terminou (exit $LASTEXITCODE)."
+    AtualizarPathProcesso
+  }
+  if (-not (Test-Path $nodeExe) -and -not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Registar 'ERRO: Node.js continua em falta depois do winget. Fecha e reabre o menu, ou instala Node 20+ de nodejs.org e prime Instalar outra vez.'
+    return
+  }
+  if (-not (Test-Path $npmCmd)) { $npmCmd = (Get-Command npm -ErrorAction SilentlyContinue).Source }
+  # Garantir %APPDATA%\npm no PATH do utilizador (onde o npm -g poe o gemini.cmd)
+  $npmUser = Join-Path $env:APPDATA 'npm'
+  $pathUser = [Environment]::GetEnvironmentVariable('Path','User')
+  if ($pathUser -notlike "*$npmUser*") {
+    [Environment]::SetEnvironmentVariable('Path', (($pathUser.TrimEnd(';')) + ';' + $npmUser), 'User')
+    Registar "PATH do utilizador atualizado com $npmUser"
+  }
+  AtualizarPathProcesso
+  Registar ('Node: ' + (& $nodeExe --version) + '  npm: ' + (& $npmCmd --version))
+  if (-not (CaminhoGemini)) {
+    Registar 'A instalar Gemini CLI oficial: npm install -g @google/gemini-cli ...'
+    $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+    & $npmCmd install -g '@google/gemini-cli'
+    Registar "npm install terminou (exit $LASTEXITCODE)."
+    AtualizarPathProcesso
+  }
+  $gem = CaminhoGemini
+  if ($gem) { Registar ('Gemini CLI: ' + (& $gem --version) + "  ($gem)") }
+  else { Registar 'ERRO: gemini.cmd nao encontrado em %APPDATA%\npm depois da instalacao. Ve as linhas acima.' }
+}
+
+function ConfigurarGeminiLocal {
+  # Chave existente do Unsloth (UI-TARS) reutilizada sem mostrar
+  $key = [Environment]::GetEnvironmentVariable('UNSLOTH_API_KEY','User')
+  if (-not $key) {
+    try { $key = (Get-Content "$env:APPDATA\ui-tars-desktop\ui_tars.setting.json" -Raw | ConvertFrom-Json).vlmApiKey } catch {}
+  }
+  if ($key) { [Environment]::SetEnvironmentVariable('UNSLOTH_API_KEY',$key,'User'); $env:UNSLOTH_API_KEY=$key }
+  [Environment]::SetEnvironmentVariable('GOOGLE_GEMINI_BASE_URL','http://127.0.0.1:4000','User')
+  [Environment]::SetEnvironmentVariable('GEMINI_API_KEY','local-unsloth','User')
+  $env:GOOGLE_GEMINI_BASE_URL='http://127.0.0.1:4000'; $env:GEMINI_API_KEY='local-unsloth'
+  $dirGem = Join-Path $env:USERPROFILE '.gemini'; New-Item -ItemType Directory -Force $dirGem | Out-Null
+  [IO.File]::WriteAllText((Join-Path $dirGem 'settings.json'),'{"model":{"name":"gemini-3.5-flash-lite"},"security":{"auth":{"selectedType":"gemini-api-key"}}}',(New-Object Text.UTF8Encoding $false))
+  if (-not (Get-NetTCPConnection -LocalPort 4000 -State Listen -ErrorAction SilentlyContinue)) {
+    $proxy = Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py'
+    if (-not (Test-Path $proxy)) { Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $proxy -Force -ErrorAction SilentlyContinue }
+    $pyw = 'C:\Users\Emily\AppData\Local\Programs\Python\Python312\pythonw.exe'; if (-not (Test-Path $pyw)) { $pyw='pythonw.exe' }
+    Start-Process $pyw -ArgumentList "`"$proxy`"" -WindowStyle Hidden
+    Start-Sleep -Seconds 3
+  }
+  Registar 'Gemini CLI local: Unsloth http://127.0.0.1:8888/v1 modelo fast-chat via proxy 127.0.0.1:4000.'
+}
+function ConfigurarGeminiOutra {
+  [Environment]::SetEnvironmentVariable('GOOGLE_GEMINI_BASE_URL',$null,'User')
+  [Environment]::SetEnvironmentVariable('GEMINI_API_KEY',$null,'User')
+  Remove-Item Env:GOOGLE_GEMINI_BASE_URL -ErrorAction SilentlyContinue
+  Registar 'Gemini CLI: outra IA (Google). Fecha e reabre o terminal para aplicar.'
+}
+function TestarGeminiLocal {
+  $res = Ctl 'TxtResultadoGemini'
+  $gem = CaminhoGemini
+  if (-not $gem) { $res.Text='Gemini CLI nao instalado. Guia Instalar > Gemini CLI > Instalar.'; Registar $res.Text; return }
+  ConfigurarGeminiLocal
+  $res.Text='A correr: gemini -p "Responde apenas OK local" -m gemini-3.5-flash-lite --skip-trust (modelo local CPU, pode demorar)...'
+  Registar $res.Text
+  $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+  $out = Join-Path $env:TEMP 'gemini-teste.txt'; $err = Join-Path $env:TEMP 'gemini-teste-err.txt'
+  $sw=[Diagnostics.Stopwatch]::StartNew()
+  $proc = Start-Process -FilePath $gem -ArgumentList '-p "Responde apenas OK local" -m gemini-3.5-flash-lite --skip-trust' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+  $txt = (Get-Content $out -Raw -ErrorAction SilentlyContinue)
+  if (-not $txt) { $txt = (Get-Content $err -Tail 6 -ErrorAction SilentlyContinue) -join "`r`n" }
+  $res.Text = "exit=$($proc.ExitCode) tempo=$([int]$sw.Elapsed.TotalSeconds)s`r`n$txt"
+  Registar ("Teste Gemini CLI local: " + $res.Text)
+}
+
+function Instalar {
+  Registar 'Installing selected...'
+  if ($checks[0].IsChecked) {
+    if (-not (Test-Path 'C:\Program Files\Tailscale\tailscale.exe')) {
+      winget install --id Tailscale.Tailscale --exact --silent --accept-package-agreements --accept-source-agreements
+    }
+    Registar 'Tailscale installed. Opening sign-in in the browser...'
+    $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+    Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
+    $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }
+    if (Wait-Job $job -Timeout 20) { Receive-Job $job | Out-Null; Registar 'Tailscale connected.' }
+    else { Stop-Job $job; Registar 'Tailscale sign-in pending in the browser. Finish sign-in, then press Check everything is OK. Continuing install...' }
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
+  }
+  if ($checks[1].IsChecked) {
+    $cap = Get-WindowsCapability -Online -Name 'OpenSSH.Server*' | Select-Object -First 1
+    if ($cap.State -ne 'Installed') { Add-WindowsCapability -Online -Name $cap.Name }
+    Set-Service sshd -StartupType Automatic; Start-Service sshd
+    Registar 'SSH running.'
+  }
+  if ($checks[2].IsChecked) {
+    if (-not (Test-Path 'C:\Program Files\uvnc\UltraVNC\winvnc.exe')) {
+      winget install --id uvncbvba.UltraVNC --exact --silent --accept-package-agreements --accept-source-agreements
+    }
+    & 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -install
+    Start-Sleep -Seconds 3
+    Get-NetFirewallRule -DisplayName 'UltraVNC Server*' -ErrorAction SilentlyContinue | ForEach-Object {
+      $_ | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress '100.64.0.0/10'
+    }
+    Get-NetFirewallRule -DisplayName 'UltraVNC Viewer*' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
+    Registar 'UltraVNC running, firewall Tailscale only. Set the VNC password in settings.'
+  }
+  if ($checks[3].IsChecked) { InstalarGeminiCli }
+  if ($checks[4].IsChecked) {
+    Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $env:USERPROFILE -Force -ErrorAction SilentlyContinue
+    Registar 'Local Gemini proxy copied to your folder.'
+  }
+  if ($checks[5].IsChecked) {
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    foreach ($f in 'VISAO-ENABLE-ACCESS-v1.0.0.bat','VISAO-DISABLE-ACCESS-v1.0.0.bat','visao-enable-access-v1.0.0.ps1','visao-disable-access-v1.0.0.ps1') {
+      Copy-Item (Join-Path $PSScriptRoot $f) $desktop -Force -ErrorAction SilentlyContinue
+    }
+    Registar 'Enable/disable scripts on desktop.'
+  }
+  if ($checks[6].IsChecked) {
+    $uitars = Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe'
+    if (-not (Test-Path $uitars)) {
+      Registar 'Installing UI-TARS Desktop...'
+      $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+      winget install --id ByteDance.UI-TARS --exact --silent --accept-package-agreements --accept-source-agreements
+    }
+    if (Test-Path $uitars) { Registar 'UI-TARS installed.' } else { Registar 'UI-TARS install did not finish. Check winget and try again.' }
+  }
+  if ($checks[7].IsChecked) {
+    if (PortaAberta 8888) { Registar 'Unsloth already running on port 8888.' }
+    else {
+      $unslothLog = Join-Path $PSScriptRoot 'unsloth-install.log'
+      Registar 'Installing Unsloth Studio in a separate visible window (official installer, this can take a while)...'
+      Registar "Unsloth install log: $unslothLog"
+      $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+      $runUnsloth = Join-Path $PSScriptRoot 'unsloth-install-run.ps1'
+      @"
+Start-Transcript -Path '$unslothLog' -Force
+try { irm https://unsloth.ai/install.ps1 | iex } catch { Write-Host ('ERROR: ' + `$_.Exception.Message) }
+Write-Host ''
+Write-Host 'Unsloth installer finished. You can close this window.'
+Stop-Transcript
+pause
+"@ | Set-Content $runUnsloth -Encoding UTF8
+      $procUnsloth = Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',$runUnsloth -PassThru
+      while (-not $procUnsloth.HasExited) {
+        Start-Sleep -Seconds 5
+        [System.Windows.Forms.Application]::DoEvents()
+        if (PortaAberta 8888) { break }
+      }
+      Start-Sleep -Seconds 3
+      $unslothExe = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') -Recurse -Filter '*unsloth*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if (PortaAberta 8888) { Registar 'Unsloth Studio installed and running on port 8888. Open it and load a model.' }
+      elseif ($unslothExe) { Registar "Unsloth Studio installed ($($unslothExe.FullName)). Open it and load a model." }
+      else { Registar "Unsloth Studio did NOT install. Open the log $unslothLog and send the last lines to the assistant." }
+      if (Test-Path $unslothLog) { Get-Content $unslothLog -Tail 5 -ErrorAction SilentlyContinue | ForEach-Object { Registar "  log: $_" } }
+    }
+  }
+  if ($checks[8].IsChecked) {
+    if (PortaAberta 11434) { Registar 'Ollama already running on port 11434.' }
+    elseif (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'))) { winget install --id Ollama.Ollama --exact --silent --accept-package-agreements --accept-source-agreements; Registar 'Ollama installed.' }
+    else { Registar 'Ollama installed.' }
+  }
+  if ($checks[9].IsChecked) {
+    $jarvisCmd = Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd'
+    if (Test-Path $jarvisCmd) { Registar 'OpenJarvis installed (jarvis.cmd found).' }
+    else { Registar 'OpenJarvis not found. Install it from its official source, then press Install again.' }
+  }
+  Registar '=== DONE === Now read CONNECT-TO-AI.md.'
+}
+
+$btnInstalar.Add_Click({ Instalar })
+(Ctl 'BtnTestarGemini').Add_Click({ if ((Ctl 'ComboModoIA').SelectedIndex -eq 1) { ConfigurarGeminiOutra; (Ctl 'TxtResultadoGemini').Text='Modo Outra IA (Google) aplicado. O teste local so corre no modo Local.'; Registar (Ctl 'TxtResultadoGemini').Text } else { TestarGeminiLocal } })
+(Ctl 'ComboModoIA').Add_SelectionChanged({ if ((Ctl 'ComboModoIA').SelectedIndex -eq 1) { ConfigurarGeminiOutra } else { ConfigurarGeminiLocal } })
+$nomesInstalar = @('Tailscale','OpenSSH Server','UltraVNC','Gemini CLI','Proxy Gemini local','Scripts ativar/desativar','UI-TARS Desktop','Unsloth Studio','Ollama','OpenJarvis')
+function InstalarItem($i) {
+  $antes = @($checks | ForEach-Object { $_.IsChecked })
+  for ($j=0; $j -lt $checks.Count; $j++) { $checks[$j].IsChecked = ($j -eq $i) }
+  Registar "=== INSTALAR $($nomesInstalar[$i]) ==="
+  try { Instalar } finally { for ($j=0; $j -lt $checks.Count; $j++) { $checks[$j].IsChecked = $antes[$j] } }
+  AtualizarEstados
+}
+function LigarUiTarsRelogio {
+  Registar '=== LIGAR UI-TARS RELOGIO (manual) ==='
+  $tray = Join-Path $PSScriptRoot 'UITARS-TRAY.ps1'
+  if (-not (Test-Path $tray)) { Registar "Lancador nao encontrado: $tray"; return }
+  try {
+    if (-not (Get-ScheduledTask -TaskName 'VisaoUiTarsManual' -ErrorAction SilentlyContinue)) {
+      $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$tray`""
+      $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+      $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 0)
+      Register-ScheduledTask -TaskName 'VisaoUiTarsManual' -Action $action -Principal $principal -Settings $settings -Description 'Ligar manualmente UI-TARS junto ao relogio, sem janela' -Force | Out-Null
+      Registar 'Tarefa manual VisaoUiTarsManual criada.'
+    }
+    Start-ScheduledTask -TaskName 'VisaoUiTarsManual'
+    Start-Sleep -Seconds 3
+    $procs = @(Get-Process 'UI-TARS' -ErrorAction SilentlyContinue).Count
+    (Ctl 'EstadoUiTarsRelogio').Text = if ($procs -gt 0) { '● junto ao relógio' } else { '○ a iniciar…' }
+    Registar "UI-TARS ligado junto ao relogio, sem janela (processos: $procs). Mostrar/esconder no icone junto ao relogio."
+  } catch { Registar "ERRO a ligar UI-TARS relogio: $($_.Exception.Message)" }
+  AtualizarEstados
+}
+function FecharUiTarsRelogio {
+  Registar '=== FECHAR UI-TARS RELOGIO ==='
+  # Fecha primeiro o lancador (icone junto ao relogio), para nao voltar a esconder/reabrir,
+  # depois todas as janelas/processos UI-TARS, incluindo duplicadas.
+  $lancadores = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*UITARS-TRAY.ps1*' -and $_.ProcessId -ne $PID })
+  foreach ($l in $lancadores) { Stop-Process -Id $l.ProcessId -Force -ErrorAction SilentlyContinue }
+  Stop-Process -Name 'UI-TARS' -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Milliseconds 800
+  $restam = @(Get-Process 'UI-TARS' -ErrorAction SilentlyContinue).Count
+  $restamTray = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*UITARS-TRAY.ps1*' -and $_.ProcessId -ne $PID }).Count
+  (Ctl 'EstadoUiTarsRelogio').Text = if ($restam -eq 0 -and $restamTray -eq 0) { '○ fechado' } else { '● ainda aberto' }
+  Registar "UI-TARS relogio fechado: icone=$restamTray processos=$restam."
+  AtualizarEstados
+}
+(Ctl 'BtnLigarUiTarsRelogio').Add_Click({ LigarUiTarsRelogio })
+(Ctl 'BtnFecharUiTarsRelogio').Add_Click({ FecharUiTarsRelogio })
+function IniciarItem($i) {
+  Registar "=== INICIAR $($nomesInstalar[$i]) ==="
+  switch ($i) {
+    0 { Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue; $job=Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }; if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job; Registar 'Tailscale sign-in pending.' }; Remove-Job $job -Force -ErrorAction SilentlyContinue }
+    1 { try { Start-Service sshd -ErrorAction Stop; Registar 'sshd a correr.' } catch { Registar 'sshd ja corria ou precisa de administrador.' } }
+    2 { try { Start-Service uvnc_service -ErrorAction Stop; Registar 'UltraVNC a correr.' } catch { Registar 'UltraVNC ja corria ou precisa de administrador.' } }
+    3 { $gem=CaminhoGemini; if ($gem) { ConfigurarGeminiLocal; Start-Process powershell.exe -ArgumentList '-NoExit','-Command',("& '$gem'"); Registar 'Gemini CLI iniciado (local Unsloth fast-chat).' } else { Registar 'Gemini CLI nao instalado; prime Instalar primeiro (instala Node.js LTS + @google/gemini-cli).' } }
+    4 { $proxy=Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py'; if (Test-Path $proxy) { Start-Process python.exe -ArgumentList $proxy -WindowStyle Hidden; Registar 'Proxy Gemini iniciado.' } else { Registar 'Proxy Gemini nao encontrado; instala primeiro.' } }
+    5 { Registar 'Scripts ativar/desativar prontos na area de trabalho.' }
+    6 { LigarUiTarsRelogio }
+    7 { $checksIA[3].IsChecked=$true; IniciarServicosIA }
+    8 { $checksIA[0].IsChecked=$true; IniciarServicosIA }
+    9 { $jarvisCmd=Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd'; $jarvisBat=Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'; if (Test-Path $jarvisBat) { Start-Process $jarvisBat; Registar 'OpenJarvis iniciado.' } elseif (Test-Path $jarvisCmd) { Start-Process powershell.exe -ArgumentList '-NoExit','-Command',("& '$jarvisCmd' chat"); Registar 'OpenJarvis iniciado (jarvis chat).' } else { Registar 'OpenJarvis nao encontrado; instala primeiro.' } }
+  }
+  AtualizarEstados
+}
+function PararItem($i) {
+  Registar "=== PARAR $($nomesInstalar[$i]) ==="
+  switch ($i) {
+    0 { & 'C:\Program Files\Tailscale\tailscale.exe' down 2>$null; Registar 'Tailscale desligado.' }
+    1 { try { Stop-Service sshd -Force -ErrorAction Stop; Registar 'sshd parado.' } catch { Registar 'sshd ja parado ou precisa de administrador.' } }
+    2 { try { Stop-Service uvnc_service -Force -ErrorAction Stop } catch {}; Stop-Process -Name winvnc -Force -ErrorAction SilentlyContinue; Registar 'UltraVNC parado (winvnc fechado).' }
+    3 { PararPorPadrao 'Gemini CLI' @('*gemini*') }
+    4 { PararPorPadrao 'Proxy Gemini' @('*proxy-gemini*') }
+    5 { Registar 'Scripts nao sao um servico em execucao.' }
+    6 { FecharUiTarsRelogio }
+    7 { PararPorPorta 'Unsloth' 8888; PararPorPadrao 'Unsloth' @('*unsloth*','*llama-server*') }
+    8 { Stop-Process -Name 'ollama','ollama app' -Force -ErrorAction SilentlyContinue; PararPorPorta 'Ollama' 11434; Registar 'Ollama parado.' }
+    9 { PararPorPadrao 'OpenJarvis' @('*openjarvis*','*jarvis.cmd*','*jarvis chat*') }
+  }
+  AtualizarEstados
+}
+function AtualizarEstados {
+  $estados = @()
+  $estados += $(if (Get-Service Tailscale -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running') {'● pronto'} else {'○ parado'})
+  $estados += $(if (Get-Service sshd -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running') {'● pronto'} else {'○ parado'})
+  $estados += $(if (Get-Service uvnc_service -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running') {'● pronto'} else {'○ parado'})
+  $estados += $(if (CaminhoGemini) {'● pronto'} else {'○ em falta'})
+  $estados += $(if (Test-Path (Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py')) {'● pronto'} else {'○ em falta'})
+  $estados += '● pronto'
+  $estados += $(if (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue) {'● pronto'} else {'○ fechado'})
+  $estados += $(if (PortaAberta 8888) {'● pronto'} else {'○ parado'})
+  $estados += $(if (PortaAberta 11434) {'● pronto'} else {'○ parado'})
+  $pJarvis = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*openjarvis*' -or $_.CommandLine -like '*jarvis chat*' }
+  $estados += $(if ($pJarvis) {'● pronto'} elseif (Test-Path (Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd')) {'○ fechado'} else {'○ em falta'})
+  for ($i=0; $i -lt 10; $i++) { $tb=Ctl ("Estado$i"); if ($tb) { $tb.Text=$estados[$i]; $tb.Foreground=if ($estados[$i] -like '●*') {'#15803D'} else {'#B45309'} } }
+}
+for ($i=0; $i -lt 10; $i++) {
+  $idx=$i
+  (Ctl ("BtnInst$idx")).Add_Click({ InstalarItem $idx }.GetNewClosure())
+  (Ctl ("BtnStart$idx")).Add_Click({ IniciarItem $idx }.GetNewClosure())
+  (Ctl ("BtnStop$idx")).Add_Click({ PararItem $idx }.GetNewClosure())
+}
+
+function SouAdmin { $id=[Security.Principal.WindowsIdentity]::GetCurrent(); return (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
+function ServicosAcesso($acao) {
+  # Sem .bat externo, sem pause e sem prompt a bloquear: uma so elevacao escondida, espera e verifica.
+  if ($acao -eq 'parar') {
+    $cmd = "Stop-Service uvnc_service -Force -ErrorAction SilentlyContinue; Stop-Process -Name winvnc -Force -ErrorAction SilentlyContinue; Stop-Service sshd -Force -ErrorAction SilentlyContinue"
+  } else {
+    $cmd = "Start-Service sshd -ErrorAction SilentlyContinue; Start-Service uvnc_service -ErrorAction SilentlyContinue"
+  }
+  if (SouAdmin) { Invoke-Expression $cmd }
+  else {
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+    try {
+      $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$enc
+      Registar "Administrador: codigo $($p.ExitCode)."
+    } catch { Registar "Sem permissao de administrador: $($_.Exception.Message)" }
+  }
+  Start-Sleep -Milliseconds 800
+}
+function EstadoAcesso {
+  foreach ($s in 'sshd','uvnc_service') {
+    $svc = Get-Service $s -ErrorAction SilentlyContinue
+    if ($svc) { Registar "$s : $($svc.Status)" } else { Registar "$s : NAO INSTALADO" }
+  }
+  if (Get-Process winvnc -ErrorAction SilentlyContinue) { Registar 'winvnc : open' } else { Registar 'winvnc : closed' }
+}
+function LigarAcesso {
+  Registar '=== ATIVAR ACESSO ==='
+  $ts = 'C:\Program Files\Tailscale\tailscale.exe'
+  if (Test-Path $ts) {
+    $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }
+    if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job; Registar 'Tailscale sign-in pending in the browser.' } else { Registar 'Tailscale ligado.' }
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
+    Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
+  }
+  ServicosAcesso 'iniciar'
+  EstadoAcesso
+  Registar 'Acesso ativado.'
+  AtualizarEstados
+}
+function DesligarAcesso {
+  Registar '=== DESATIVAR ACESSO ==='
+  ServicosAcesso 'parar'
+  $ts = 'C:\Program Files\Tailscale\tailscale.exe'
+  if (Test-Path $ts) { & $ts down 2>$null; Registar 'Tailscale desligado.' }
+  EstadoAcesso
+  Registar 'Acesso desativado: SSH e VNC fechados.'
+  AtualizarEstados
+}
+$btnLigar.Add_Click({ LigarAcesso })
+$btnDesligar.Add_Click({ DesligarAcesso })
+
+function IniciarTudo {
+  Registar '=== INICIAR TUDO ==='
+  $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }; if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job; Registar 'Tailscale sign-in pending in the browser.' }; Remove-Job $job -Force -ErrorAction SilentlyContinue
+  Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
+  Registar 'Tailscale open.'
+  foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
+  if (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue) { Registar 'UI-TARS already running.' }
+  else { try { Start-Process (Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe') -ErrorAction Stop; Registar 'UI-TARS started.' } catch { Registar "UI-TARS FAILED to start: $($_.Exception.Message)" } }
+  try { Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-TRAY-v1.0.0.ps1') -ErrorAction Stop; Registar 'Tray icon started.' } catch { Registar "Tray icon FAILED to start: $($_.Exception.Message)" }
+  IniciarServicosIA
+  Registar 'Everything enabled.'
+}
+function PararPorPadrao($nome, $padroes) {
+  $achou = $false
+  Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+    Where-Object { $proc = $_; $proc.ProcessId -ne $PID -and $proc.CommandLine -notlike '*MENU-VISAO-PC*' -and (@($padroes | Where-Object { $proc.CommandLine -like $_ -or $proc.ExecutablePath -like $_ }).Count -gt 0) } |
+    ForEach-Object { $achou = $true; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Registar "$nome stopped (PID $($_.ProcessId))." }
+  if (-not $achou) { Registar "$nome was not running." }
+}
+function PararPorPorta($nome, $porta) {
+  $achou = $false
+  Get-NetTCPConnection -LocalPort $porta -State Listen -ErrorAction SilentlyContinue |
+    Select-Object -ExpandProperty OwningProcess -Unique |
+    Where-Object { $_ -ne $PID } |
+    ForEach-Object { $achou = $true; Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue; Registar "$nome stopped (port $porta, PID $_)." }
+  if (-not $achou) { Registar "$nome was not listening on port $porta." }
+}
+function PararTudo {
+  $pt = ($lang.SelectedIndex -eq 0)
+  if ($pt) { $msg = 'Parar tudo descarrega/para o Unsloth, ComfyUI, Ollama/OpenJarvis e OpenCode, fecha o UI-TARS e o icone do relogio e para UltraVNC, SSH e Tailscale. Liberta RAM e VRAM para jogar. O assistente perde o acesso a este PC ate carregares em Iniciar tudo. Continuar?' ; $tit = 'Parar tudo' }
+  else { $msg = 'Stop everything unloads/stops Unsloth, ComfyUI, Ollama/OpenJarvis and OpenCode, closes UI-TARS and the tray icon and stops UltraVNC, SSH and Tailscale. It frees RAM and VRAM for gaming. The assistant loses access to this PC until you press Start everything. Continue?' ; $tit = 'Stop everything' }
+  $r = [System.Windows.Forms.MessageBox]::Show($msg, $tit, 'YesNo', 'Warning')
+  if ($r -ne 'Yes') { Registar 'Stop everything cancelled.'; return }
+  Registar '=== STOP EVERYTHING ==='
+  # 1. Unsloth (only if selected): try to unload the model via API, then stop the server (frees VRAM)
+  if ($checksIA[3].IsChecked) {
+  $unloaded = $false
+  foreach ($u in 'http://127.0.0.1:8888/models/unload','http://127.0.0.1:8888/v1/models/unload','http://127.0.0.1:8888/unload') {
+    try {
+      $h = @{}; if ($env:UNSLOTH_API_KEY) { $h['Authorization'] = 'Bearer ' + $env:UNSLOTH_API_KEY }
+      Invoke-WebRequest $u -Method Post -Headers $h -TimeoutSec 5 -UseBasicParsing | Out-Null
+      Registar "Unsloth model unloaded via $u"; $unloaded = $true; break
+    } catch { }
+  }
+  if (-not $unloaded) { Registar 'Unsloth unload endpoint not available; stopping the server instead.' }
+  PararPorPorta 'Unsloth' 8888
+  PararPorPadrao 'Unsloth' @('*unsloth*','*llama-server*')
+  } else { Registar 'Unsloth not selected; left running.' }
+  # 2. ComfyUI (only if selected, frees VRAM)
+  if ($checksIA[1].IsChecked) {
+    PararPorPorta 'ComfyUI' 8188
+    PararPorPadrao 'ComfyUI' @('*ComfyUI*main.py*','*ComfyUI_windows_portable*')
+  } else { Registar 'ComfyUI not selected; left running.' }
+  # 3. Ollama and OpenJarvis (only if selected)
+  if ($checksIA[2].IsChecked) { PararPorPadrao 'OpenJarvis' @('*openjarvis*','*jarvis.cmd*','*jarvis chat*') }
+  else { Registar 'OpenJarvis not selected; left running.' }
+  if ($checksIA[0].IsChecked) {
+    Stop-Process -Name 'ollama','ollama app' -Force -ErrorAction SilentlyContinue
+    PararPorPorta 'Ollama' 11434
+    Registar 'Ollama stopped.'
+  } else { Registar 'Ollama not selected; left running.' }
+  # 4. OpenCode local
+  Stop-Process -Name 'opencode' -Force -ErrorAction SilentlyContinue
+  PararPorPadrao 'OpenCode' @('*opencode*')
+  # 5. UI-TARS and tray icon
+  Stop-Process -Name 'UI-TARS' -Force -ErrorAction SilentlyContinue
+  Registar 'UI-TARS closed.'
+  Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like '*VISAO-PC-TRAY*' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Registar 'Tray icon closed.'
+  # 6. Access services last, so the log above completes before access is cut
+  foreach ($s in 'uvnc_service','sshd') { try { Stop-Service $s -Force -ErrorAction Stop; Registar "$s stopped." } catch { Registar "$s already stopped or needs administrator." } }
+  Stop-Process -Name winvnc -Force -ErrorAction SilentlyContinue; Registar 'winvnc closed.'
+  & 'C:\Program Files\Tailscale\tailscale.exe' down 2>$null
+  Registar 'Tailscale disconnected. Everything stopped. RAM and VRAM freed for gaming.'
+}
+function Verificar {
+  Registar '=== VERIFICAR ==='
+  foreach ($s in 'Tailscale','sshd','uvnc_service') {
+    $svc = Get-Service $s -ErrorAction SilentlyContinue
+    if ($svc) { Registar "$s : $($svc.Status)" } else { Registar "$s : NAO INSTALADO" }
+  }
+  foreach ($proc in 'tailscale-ipn','UI-TARS','winvnc') {
+    if (Get-Process $proc -ErrorAction SilentlyContinue) { Registar "$proc : open" } else { Registar "$proc : closed" }
+  }
+  $portasIA = @(11434,8188,0,8888)
+  for ($i = 0; $i -lt 4; $i++) {
+    if (-not $checksIA[$i].IsChecked) { Registar "$($servicosIA[$i]) : not selected"; continue }
+    if ($portasIA[$i] -gt 0) {
+      if (PortaAberta $portasIA[$i]) { Registar "$($servicosIA[$i]) : running (port $($portasIA[$i]))" }
+      else { Registar "$($servicosIA[$i]) : NOT running (port $($portasIA[$i]))" }
+    } else {
+      $pJarvis = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*openjarvis*' -or $_.CommandLine -like '*jarvis chat*' }
+      if ($pJarvis) { Registar 'OpenJarvis : open' } else { Registar 'OpenJarvis : closed' }
+    }
+  }
+  Registar 'Check finished.'
+}
+$btnIniciar.Add_Click({ IniciarTudo })
+$btnVerificar.Add_Click({ Verificar })
+$btnParar.Add_Click({ PararTudo })
+
+# Restore saved choices if present
+try {
+  $cfgPath = Join-Path $PSScriptRoot 'visao-pc-config.json'
+  if (Test-Path $cfgPath) {
+    $cfgSaved = Get-Content $cfgPath -Raw | ConvertFrom-Json
+    if ($null -ne $cfgSaved.ollama) { $checksIA[0].IsChecked = [bool]$cfgSaved.ollama }
+    if ($null -ne $cfgSaved.comfyui) { $checksIA[1].IsChecked = [bool]$cfgSaved.comfyui }
+    if ($null -ne $cfgSaved.openjarvis) { $checksIA[2].IsChecked = [bool]$cfgSaved.openjarvis }
+    if ($null -ne $cfgSaved.unsloth) { $checksIA[3].IsChecked = [bool]$cfgSaved.unsloth }
+  }
+} catch { }
+function PortaAberta($porta) {
+  return [bool](Get-NetTCPConnection -LocalPort $porta -State Listen -ErrorAction SilentlyContinue)
+}
+function IniciarServicosIA {
+  if ($checksIA[0].IsChecked) {
+    if (PortaAberta 11434) { Registar 'Ollama already running.' }
+    else {
+      $ollamaExe = (Get-Command ollama -ErrorAction SilentlyContinue).Source
+      if (-not $ollamaExe) { $ollamaExe = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe' }
+      if (Test-Path $ollamaExe) { Start-Process $ollamaExe -ArgumentList 'serve' -WindowStyle Hidden; Registar 'Ollama started.' }
+      else { Registar 'Ollama not found.' }
+    }
+  }
+  if ($checksIA[1].IsChecked) {
+    if (PortaAberta 8188) { Registar 'ComfyUI already running.' }
+    elseif (Test-Path (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat')) { Start-Process (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat') -WindowStyle Hidden; Registar 'ComfyUI started.' }
+    else { Registar 'ComfyUI.bat not found.' }
+  }
+  if ($checksIA[2].IsChecked) {
+    if (Test-Path (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat')) { Start-Process (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'); Registar 'OpenJarvis started.' }
+    else { Registar 'OpenJarvis.bat not found.' }
+  }
+  if ($checksIA[3].IsChecked) {
+    if (PortaAberta 8888) { Registar 'Unsloth already running.' }
+    else {
+      $task = Get-ScheduledTask -TaskName 'VisaoUnslothStart' -ErrorAction SilentlyContinue
+      if ($task) { Start-ScheduledTask -TaskName 'VisaoUnslothStart'; Registar 'Unsloth started (scheduled task).' }
+      else { Registar 'Unsloth start task not found; open Unsloth Studio manually.' }
+    }
+  }
+}
+# Start with Windows (tray) + start all services with Windows
+$atalhoArranque = Join-Path ([Environment]::GetFolderPath('Startup')) 'Visao PC Tray.lnk'
+$chkArranqueSistema.IsChecked = (Test-Path $atalhoArranque)
+$chkArranqueSistema.Add_Checked({ AtualizarArranqueSistema }); $chkArranqueSistema.Add_Unchecked({ AtualizarArranqueSistema })
+function AtualizarArranqueSistema {
+  try {
+    if ($chkArranqueSistema.IsChecked) {
+      $wsh = New-Object -ComObject WScript.Shell
+      $atalho = $wsh.CreateShortcut($atalhoArranque)
+      $atalho.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
+      $atalho.Arguments = '"' + (Join-Path $PSScriptRoot 'VISAO-PC-TRAY.vbs') + '"'
+      $atalho.WorkingDirectory = $PSScriptRoot
+      $atalho.Description = 'Visao PC tray (start with Windows)'
+      $atalho.Save()
+      Registar "Start with Windows: ON ($atalhoArranque)"
+    } else {
+      Remove-Item $atalhoArranque -Force -ErrorAction SilentlyContinue
+      Registar 'Start with Windows: OFF (startup shortcut removed)'
+    }
+  } catch {
+    Registar "Start with Windows FAILED: $($_.Exception.Message)"
+  }
+}
+function IniciarTodosServicos {
+  Registar '=== START ALL SERVICES ==='
+  foreach ($cIA in $checksIA) { $cIA.IsChecked = $true }
+  IniciarTudo
+}
+$atalhoArranqueServicos = Join-Path ([Environment]::GetFolderPath('Startup')) 'Visao PC Servicos.lnk'
+$chkArranqueServicos.IsChecked = (Test-Path $atalhoArranqueServicos)
+$chkArranqueServicos.Add_Checked({ AtualizarArranqueServicos }); $chkArranqueServicos.Add_Unchecked({ AtualizarArranqueServicos })
+function AtualizarArranqueServicos {
+  try {
+    if ($chkArranqueServicos.IsChecked) {
+      $wsh = New-Object -ComObject WScript.Shell
+      $atalho = $wsh.CreateShortcut($atalhoArranqueServicos)
+      $atalho.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+      $atalho.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $PSScriptRoot 'MENU-VISAO-PC-COMPACTO.ps1') + '" -IniciarServicosArranque'
+      $atalho.WorkingDirectory = $PSScriptRoot
+      $atalho.Description = 'Visao PC: start all services with Windows'
+      $atalho.Save()
+      Registar "Start all services with Windows: ON ($atalhoArranqueServicos)"
+    } else {
+      Remove-Item $atalhoArranqueServicos -Force -ErrorAction SilentlyContinue
+      Registar 'Start all services with Windows: OFF (startup shortcut removed)'
+    }
+  } catch {
+    Registar "Start all services with Windows FAILED: $($_.Exception.Message)"
+  }
+}
+
+function GuardarDefinicoes {
+  $cfg = @{ unsloth_url=$txtDef[0].Text; ollama_url=$txtDef[1].Text; modelo_local=$txtDef[2].Text; modelo_gemini=$txtDef[3].Text; ollama=$checksIA[0].IsChecked; comfyui=$checksIA[1].IsChecked; openjarvis=$checksIA[2].IsChecked; unsloth=$checksIA[3].IsChecked }
+  $cfg | ConvertTo-Json | Set-Content (Join-Path $PSScriptRoot 'visao-pc-config.json') -Encoding UTF8
+  Registar 'Definicoes guardadas em visao-pc-config.json'
+}
+function TestarModelos {
+  foreach ($u in $txtDef[0].Text,$txtDef[1].Text) {
+    try { $r = Invoke-WebRequest ($u.TrimEnd('/') + '/models') -TimeoutSec 5 -UseBasicParsing; Registar "$u : OK ($($r.StatusCode))" }
+    catch { Registar "$u : sem resposta" }
+  }
+}
+$btnGuardar.Add_Click({ GuardarDefinicoes })
+$btnTestar.Add_Click({ TestarModelos })
+
+
+# Assistant connection module: autonomous check + summary to send the assistant
+$script:resumoAssistente = ''
+function EhAdmin {
+  # Conta administradora, mesmo sem elevacao: o sshd le administrators_authorized_keys
+  # para contas do grupo Administradores (S-1-5-32-544), nao so com token elevado.
+  $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+  if ((New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { return $true }
+  if ($id.Groups | Where-Object { $_.Value -eq 'S-1-5-32-544' }) { return $true }
+  try {
+    $membros = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop | ForEach-Object { $_.Name })
+    return ($membros -contains "$env:COMPUTERNAME\$env:USERNAME" -or $membros -contains $env:USERNAME)
+  } catch { return $false }
+}
+function CaminhoChave {
+  if (EhAdmin) { return 'C:\ProgramData\ssh\administrators_authorized_keys' }
+  return (Join-Path $env:USERPROFILE '.ssh\authorized_keys')
+}
+function MostrarLigacaoAssistente {
+  $pt = ($lang.SelectedIndex -eq 0)
+  [xml]$x2 = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Ligação do assistente" Width="776" Height="686" MinWidth="656" MinHeight="560" WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI" FontSize="12" Foreground="#17242B" Background="#F4F7F8">
+ <Window.Resources>
+  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D7E1E5"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="12,10"/></Style>
+  <Style x:Key="H2" TargetType="TextBlock"><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#52707B"/><Setter Property="Margin" Value="0,0,0,8"/></Style>
+  <Style x:Key="Btn" TargetType="Button">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#17242B"/><Setter Property="Background" Value="White"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="10,0"/><Setter Property="Height" Value="38"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="#AEBFC6" BorderThickness="1" CornerRadius="7">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#EEF6F5"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.55"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="MainBtn" TargetType="Button" BasedOn="{StaticResource Btn}"><Setter Property="Background" Value="#0F766E"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style TargetType="TextBox">
+   <Setter Property="FontSize" Value="12"/><Setter Property="BorderBrush" Value="#BCCBD1"/><Setter Property="Background" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
+     <ScrollViewer x:Name="PART_ContentHost" Margin="7,4,7,4"/>
+    </Border></ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/><RowDefinition Height="66"/></Grid.RowDefinitions>
+  <Border Grid.Row="0" Background="White" BorderBrush="#D7E1E5" BorderThickness="0,0,0,1" Padding="14,0">
+   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Width="30" Height="30" CornerRadius="8" Background="#0F766E" VerticalAlignment="Center"><TextBlock Text="V" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+     <TextBlock x:Name="Titulo2" Text="Ligação do assistente" FontSize="16" FontWeight="Bold" LineHeight="19"/>
+     <TextBlock x:Name="Subtitulo2" Text="Resumo e QR sem palavras-passe · rede privada Tailscale" FontSize="11" Foreground="#63757D" LineHeight="14"/>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <Grid Grid.Row="1" Margin="12,10,12,10">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="252"/></Grid.ColumnDefinitions>
+   <Grid Grid.Column="0">
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="10"/><RowDefinition Height="Auto"/><RowDefinition Height="10"/><RowDefinition Height="104"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource Card}">
+     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock x:Name="HEstado" Text="ESTADO" Style="{StaticResource H2}"/>
+      <TextBox x:Name="InfoBox" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"/>
+     </Grid>
+    </Border>
+    <Border Grid.Row="2" Style="{StaticResource Card}">
+     <StackPanel>
+      <TextBlock x:Name="HChave" Text="CHAVE PÚBLICA DO ASSISTENTE (COLA AQUI)" Style="{StaticResource H2}"/>
+      <TextBox x:Name="TxtChave" Height="52" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11"/>
+     </StackPanel>
+    </Border>
+    <Border Grid.Row="4" Style="{StaticResource Card}">
+     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock x:Name="HResumo" Text="RESUMO PARA ENVIAR" Style="{StaticResource H2}"/>
+      <TextBox x:Name="ResumoBox" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11"/>
+     </Grid>
+    </Border>
+   </Grid>
+   <Border Grid.Column="2" Style="{StaticResource Card}">
+    <StackPanel>
+     <TextBlock x:Name="HQr" Text="QR PARA O ASSISTENTE" Style="{StaticResource H2}"/>
+     <Border Background="White" BorderBrush="#D7E1E5" BorderThickness="1" CornerRadius="8" Padding="6">
+      <Image x:Name="PicQr" Width="214" Height="214" Stretch="Uniform"/>
+     </Border>
+     <TextBlock x:Name="NotaQr" Text="Sem palavras-passe. Mostra ao assistente ou fotografa com o telemóvel." FontSize="11" Foreground="#63757D" TextWrapping="Wrap" Margin="0,8,0,0"/>
+     <Button x:Name="BtnQr" Style="{StaticResource Btn}" Content="Atualizar QR" Margin="0,10,0,0"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+  <Border Grid.Row="2" Background="White" BorderBrush="#D7E1E5" BorderThickness="0,1,0,0" Padding="12,10">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Button x:Name="BtnVer2" Grid.Column="0" Style="{StaticResource MainBtn}" Content="Verificar"/>
+    <Button x:Name="BtnChave2" Grid.Column="2" Style="{StaticResource Btn}" Content="Guardar chave"/>
+    <Button x:Name="BtnCopiar2" Grid.Column="4" Style="{StaticResource Btn}" Content="Copiar resumo"/>
+    <Button x:Name="BtnFechar2" Grid.Column="6" Style="{StaticResource Btn}" Content="Fechar"/>
+   </Grid>
+  </Border>
+ </Grid>
+</Window>
+"@
+  $f2 = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $x2))
+  function C2($n){ return $f2.FindName($n) }
+  if (-not $pt) {
+    $f2.Title='Assistant connection'; (C2 'Titulo2').Text='Assistant connection'
+    (C2 'Subtitulo2').Text='Summary and QR with no passwords · private Tailscale network'
+    (C2 'HEstado').Text='STATUS'; (C2 'HChave').Text='ASSISTANT PUBLIC KEY (PASTE HERE)'; (C2 'HResumo').Text='SUMMARY TO SEND'
+    (C2 'HQr').Text='QR FOR THE ASSISTANT'; (C2 'NotaQr').Text='No passwords. Show it to the assistant or photograph it with the phone.'
+    (C2 'BtnQr').Content='Refresh QR'; (C2 'BtnVer2').Content='Check'; (C2 'BtnChave2').Content='Save key'
+    (C2 'BtnCopiar2').Content='Copy summary'; (C2 'BtnFechar2').Content='Close'
+  }
+  $info = C2 'InfoBox'; $txtChave = C2 'TxtChave'; $resumo = C2 'ResumoBox'; $picQr = C2 'PicQr'; $btnQr = C2 'BtnQr'
+  function Dizer($m){ $info.AppendText($m + "`r`n"); $info.ScrollToEnd(); $info.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background) }
+  $script:qrBusy = $false
+  function TestarPythonReal($exe, $argsExtra) {
+    if (-not $exe) { return $null }
+    if ($exe -like '*\Microsoft\WindowsApps\*') { return $null }
+    if (-not (Test-Path $exe)) { return $null }
+    try {
+      $v = & $exe @argsExtra --version 2>$null
+      if ($LASTEXITCODE -eq 0 -and "$v" -match 'Python 3') { return @{ Exe = $exe; Args = @($argsExtra); Versao = "$v".Trim() } }
+    } catch { }
+    return $null
+  }
+  function ObterPythonReal {
+    $candidatos = @()
+    foreach ($raiz in 'HKCU:\Software\Python\PythonCore','HKLM:\Software\Python\PythonCore','HKLM:\Software\WOW6432Node\Python\PythonCore') {
+      try {
+        foreach ($k in (Get-ChildItem $raiz -ErrorAction SilentlyContinue)) {
+          $ip = (Get-ItemProperty (Join-Path $k.PSPath 'InstallPath') -ErrorAction SilentlyContinue).'(default)'
+          if ($ip) { $candidatos += @{ Exe = (Join-Path $ip 'python.exe'); Args = @() } }
+        }
+      } catch { }
+    }
+    foreach ($v in '313','312','311','310','39') {
+      $candidatos += @{ Exe = "$env:LOCALAPPDATA\Programs\Python\Python$v\python.exe"; Args = @() }
+      $candidatos += @{ Exe = "C:\Program Files\Python$v\python.exe"; Args = @() }
+    }
+    foreach ($nome in 'python','python3') {
+      foreach ($c in @(Get-Command $nome -All -ErrorAction SilentlyContinue)) { $candidatos += @{ Exe = $c.Source; Args = @() } }
+    }
+    foreach ($c in @(Get-Command py -All -ErrorAction SilentlyContinue)) { $candidatos += @{ Exe = $c.Source; Args = @('-3') } }
+    $vistos = @{}
+    foreach ($cand in $candidatos) {
+      $chave = "$($cand.Exe)|$($cand.Args -join ' ')"
+      if ($vistos.ContainsKey($chave)) { continue }
+      $vistos[$chave] = $true
+      $ok = TestarPythonReal $cand.Exe $cand.Args
+      if ($ok) { return $ok }
+    }
+    return $null
+  }
+  function InstalarPythonQr($dirQr) {
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+      Dizer $(if ($pt) { 'QR: este PC não tem Python real nem winget. Usa Copiar resumo e envia ao assistente.' } else { 'QR: this PC has no real Python and no winget. Use Copy summary and send it to the assistant.' })
+      return $null
+    }
+    Dizer $(if ($pt) { 'QR: a instalar o Python 3.12 oficial pelo winget, numa janela visível. Pode demorar alguns minutos, não feches essa janela.' } else { 'QR: installing official Python 3.12 with winget, in a visible window. It can take a few minutes, do not close that window.' })
+    $logPy = Join-Path $dirQr 'python-install.log'
+    $scriptPy = Join-Path $dirQr 'install-python.ps1'
+    $msgPy = if ($pt) { 'A instalar Python 3.12 oficial (winget). Não feches esta janela.' } else { 'Installing official Python 3.12 (winget). Do not close this window.' }
+    $conteudoPy = @"
+`$Host.UI.RawUI.WindowTitle = 'Visao PC - Python'
+Start-Transcript -Path '$logPy' -Force | Out-Null
+Write-Host '$msgPy'
+winget install --id Python.Python.3.12 --exact --silent --scope user --accept-package-agreements --accept-source-agreements
+Write-Host "winget exit code: `$LASTEXITCODE"
+Stop-Transcript | Out-Null
+"@
+    Set-Content -Path $scriptPy -Value $conteudoPy -Encoding ASCII
+    try { Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$scriptPy`"" -Wait }
+    catch {
+      Dizer $(if ($pt) { 'QR: não consegui abrir a janela de instalação do Python. Usa Copiar resumo.' } else { 'QR: could not open the Python install window. Use Copy summary.' })
+      return $null
+    }
+    try { $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') } catch { }
+    $py = ObterPythonReal
+    if ($py) { Dizer "$(if ($pt) { 'Python instalado e verificado' } else { 'Python installed and verified' }): $($py.Versao)"; return $py }
+    Dizer "$(if ($pt) { 'QR: a instalação do Python não terminou bem. Detalhe em' } else { 'QR: Python installation did not finish well. Details in' }) $logPy"
+    return $null
+  }
+  function AtualizarQr {
+    if (-not $script:resumoAssistente) { return }
+    if ($script:qrBusy) { return }
+    $script:qrBusy = $true
+    $btnQr.IsEnabled = $false
+    try {
+      $instrucoes = if ($pt) { 'Assistente: liga por SSH via Tailscale ao utilizador e endereço acima. Envia a tua chave pública ao dono para colar em Guardar chave. Nunca peças palavras-passe nem chaves privadas.' } else { 'Assistant: connect by SSH over Tailscale to the user and address above. Send your public key to the owner to paste in Save key. Never ask for passwords or private keys.' }
+      $conteudo = $script:resumoAssistente + "`n" + $instrucoes
+      $dirQr = Join-Path $env:TEMP 'visao-qr'
+      if (-not (Test-Path $dirQr)) { New-Item -ItemType Directory -Path $dirQr -Force | Out-Null }
+      $txtQr = Join-Path $dirQr 'qr.txt'; $pngQr = Join-Path $dirQr 'qr.png'; $pyQr = Join-Path $dirQr 'qr_gen.py'; $logQr = Join-Path $dirQr 'qr.log'
+      Set-Content -Path $txtQr -Value $conteudo -Encoding UTF8
+      $codigo = @'
+import sys, subprocess
+try:
+    import segno
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "segno"])
+    import segno
+texto = open(sys.argv[1], encoding="utf-8-sig").read()
+segno.make(texto, error="m").save(sys.argv[2], scale=8, border=2)
+'@
+      Set-Content -Path $pyQr -Value $codigo -Encoding ASCII
+      if (Test-Path $pngQr) { Remove-Item $pngQr -Force -ErrorAction SilentlyContinue }
+      $python = ObterPythonReal
+      if (-not $python) { $python = InstalarPythonQr $dirQr }
+      if (-not $python) { return }
+      Dizer $(if ($pt) { 'A gerar QR localmente...' } else { 'Generating QR locally...' })
+      $saida = & $python.Exe @($python.Args) $pyQr $txtQr $pngQr 2>&1
+      $codigoSaida = $LASTEXITCODE
+      Set-Content -Path $logQr -Value ($saida | Out-String) -Encoding UTF8
+      if ($codigoSaida -eq 0 -and (Test-Path $pngQr) -and ((Get-Item $pngQr).Length -gt 0)) {
+        $bytes = [System.IO.File]::ReadAllBytes($pngQr)
+        $ms = New-Object System.IO.MemoryStream(,$bytes)
+        $bmp = New-Object System.Windows.Media.Imaging.BitmapImage
+        $bmp.BeginInit(); $bmp.CacheOption = 'OnLoad'; $bmp.StreamSource = $ms; $bmp.EndInit(); $bmp.Freeze()
+        $picQr.Source = $bmp
+        Dizer $(if ($pt) { 'QR pronto. Mostra ao assistente ou fotografa com o telemóvel.' } else { 'QR ready. Show it to the assistant or photograph it with the phone.' })
+      } else {
+        Dizer "$(if ($pt) { 'QR não foi gerado desta vez. Carrega Atualizar QR outra vez. Detalhe em' } else { 'QR was not generated this time. Press Refresh QR again. Details in' }) $logQr"
+      }
+    } catch {
+      Dizer $(if ($pt) { 'QR não foi gerado desta vez. Carrega Atualizar QR outra vez, ou usa Copiar resumo.' } else { 'QR was not generated this time. Press Refresh QR again, or use Copy summary.' })
+    } finally {
+      $script:qrBusy = $false
+      $btnQr.IsEnabled = $true
+    }
+  }
+  $btnQr.Add_Click({ AtualizarQr })
+  function VerificarLigacao {
+    $info.Clear(); $resumo.Clear()
+    $admin = EhAdmin
+    $tipoUser = if ($admin) { if ($pt) {'administrador'} else {'administrator'} } else { if ($pt) {'normal'} else {'standard'} }
+    Dizer "$(if ($pt) {'PC'} else {'PC name'}): $env:COMPUTERNAME"
+    Dizer "$(if ($pt) {'Utilizador Windows'} else {'Windows user'}): $env:USERNAME ($tipoUser)"
+    $tsExe = 'C:\Program Files\Tailscale\tailscale.exe'
+    $tsIp = ''; $tsEstado = ''
+    if (-not (Test-Path $tsExe)) {
+      Dizer $(if ($pt) { 'Tailscale: NÃO INSTALADO. Guia Instalar > Tailscale > Instalar.' } else { 'Tailscale: NOT INSTALLED. Install tab > Tailscale > Install.' })
+      $tsEstado = 'not installed'
+    } else {
+      try {
+        $st = (& $tsExe status --json 2>$null | ConvertFrom-Json)
+        $tsEstado = $st.BackendState
+        if ($st.Self.TailscaleIPs) { $tsIp = $st.Self.TailscaleIPs[0] }
+      } catch { $tsEstado = 'unknown' }
+      Dizer "Tailscale: $tsEstado"
+      if ($tsIp) { Dizer "$(if ($pt) {'Endereço Tailscale'} else {'Tailscale address'}): $tsIp" }
+      if ($tsEstado -ne 'Running' -or -not $tsIp) {
+        Dizer $(if ($pt) { 'A abrir o login/aprovação do Tailscale no navegador. Termina o login e aprova este aparelho, depois carrega Verificar outra vez.' } else { 'Opening Tailscale sign-in/approval in the browser. Finish sign-in and approve this device, then press Check again.' })
+        Start-Process 'https://login.tailscale.com/admin/machines'
+        $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }
+        if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job }
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+      }
+    }
+    $sshd = Get-Service sshd -ErrorAction SilentlyContinue
+    if ($sshd) { Dizer "SSH (sshd): $($sshd.Status)" } else { Dizer $(if ($pt) { 'SSH: NÃO INSTALADO. Guia Instalar > OpenSSH Server > Instalar.' } else { 'SSH: NOT INSTALLED. Install tab > OpenSSH Server > Install.' }) }
+    $kp = CaminhoChave
+    Dizer "$(if ($pt) {'Ficheiro da chave'} else {'Key file'}): $kp"
+    $temChave = $false
+    if (Test-Path $kp) {
+      $linhas = @(Get-Content $kp -ErrorAction SilentlyContinue | Where-Object { $_ -match '(ssh-|ecdsa-)' })
+      $temChave = ($linhas.Count -gt 0)
+      Dizer "$(if ($pt) {'Chaves públicas guardadas'} else {'Public keys saved'}): $($linhas.Count)"
+    } else { Dizer $(if ($pt) { 'Chaves públicas guardadas: 0 (ficheiro ainda não existe)' } else { 'Public keys saved: 0 (file does not exist yet)' }) }
+    $script:resumoAssistente = @"
+$(if ($pt) {'Ligação do assistente'} else {'Assistant connection'})
+PC: $env:COMPUTERNAME
+$(if ($pt) {'Utilizador Windows'} else {'Windows user'}): $env:USERNAME ($tipoUser)
+Tailscale: $tsEstado
+$(if ($pt) {'Endereço Tailscale'} else {'Tailscale address'}): $(if ($tsIp) {$tsIp} else {'?'})
+SSH: $(if ($sshd) {$sshd.Status} else {'not installed'})
+$(if ($pt) {'Chave do assistente guardada'} else {'Assistant key saved'}): $(if ($temChave) {'yes'} else {'no'})
+"@
+    $resumo.Text = ($script:resumoAssistente -replace "`n","`r`n")
+    Dizer $(if ($pt) { 'Resumo pronto abaixo. Carrega Copiar resumo e envia ao assistente. Nunca envies palavras-passe nem chaves privadas.' } else { 'Summary ready below. Press Copy summary and send it to the assistant. Never send passwords or private keys.' })
+    AtualizarQr
+  }
+  function AdicionarChave {
+    $chave = $txtChave.Text.Trim()
+    if ($chave -notmatch '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-\S+)\s+\S+') {
+      Dizer $(if ($pt) { 'Isso não parece uma chave pública. Cola a linha completa que começa por ssh-ed25519.' } else { 'That does not look like a public key. Paste the full line starting with ssh-ed25519.' })
+      return
+    }
+    $kp = CaminhoChave
+    $dir = Split-Path $kp
+    try {
+      if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+      $existentes = @()
+      if (Test-Path $kp) { $existentes = @(Get-Content $kp -ErrorAction SilentlyContinue) }
+      $material = ($chave -split '\s+')[1]
+      if ($existentes | Where-Object { $_ -like "*$material*" }) {
+        Dizer $(if ($pt) { 'Essa chave já estava guardada, não dupliquei.' } else { 'That key was already saved, not duplicated.' })
+      } else {
+        Add-Content -Path $kp -Value $chave -Encoding ASCII -ErrorAction Stop
+        Dizer $(if ($pt) { 'Chave guardada.' } else { 'Key saved.' })
+      }
+      if (EhAdmin) { icacls $kp /inheritance:r /grant 'Administrators:F' /grant 'SYSTEM:F' | Out-Null }
+      else { icacls $kp /inheritance:r /grant "${env:USERNAME}:F" | Out-Null }
+    } catch {
+      Dizer $(if ($pt) { 'Sem permissão para escrever no ficheiro da chave. Fecha o menu, abre-o como administrador e guarda outra vez.' } else { 'No permission to write the key file. Close the menu, open it as administrator and save again.' })
+      return
+    }
+    Dizer $(if ($pt) { 'Permissões do ficheiro corrigidas. A verificar outra vez...' } else { 'File permissions fixed. Checking again...' })
+    VerificarLigacao
+  }
+  (C2 'BtnVer2').Add_Click({ VerificarLigacao })
+  (C2 'BtnChave2').Add_Click({ AdicionarChave })
+  (C2 'BtnCopiar2').Add_Click({ if ($script:resumoAssistente) { [System.Windows.Clipboard]::SetText($script:resumoAssistente); Dizer $(if ($pt) { 'Resumo copiado.' } else { 'Summary copied.' }) } })
+  (C2 'BtnFechar2').Add_Click({ $f2.Close() })
+  $f2.Add_ContentRendered({ VerificarLigacao })
+  [void]$f2.ShowDialog()
+}
+
+$btnLigacao.Add_Click({ MostrarLigacaoAssistente })
+
+
+$lang.Add_SelectionChanged({
+  $pt = ($lang.SelectedIndex -eq 0)
+  if ($pt) {
+    (Ctl 'Subtitulo').Text='Dar acesso ao assistente · rede privada Tailscale'; (Ctl 'EstadoLigacao').Text='Ligado'
+    (Ctl 'TabPrincipal').Header='Principal'; (Ctl 'TabInstalar').Header='Instalar'; (Ctl 'TabDefinicoes').Header='Definições'; (Ctl 'HInstalar').Text='INSTALAR'; (Ctl 'HModelos').Text='MODELOS LOCAIS'; (Ctl 'HServicos').Text='SERVIÇOS LOCAIS DE IA'; (Ctl 'HRegisto').Text='REGISTO'
+    (Ctl 'LblModeloLocal').Text='Modelo local'; (Ctl 'LblModeloGemini').Text='Modelo Gemini'
+    (Ctl 'TxtArranqueSistema').Text='Iniciar com o Windows'; (Ctl 'TxtArranqueServicos').Text='Iniciar todos os serviços com o Windows'
+    (Ctl 'NotaServicos').Text='Sem janelas abertas: fechado sem matar, sempre disponível junto ao relógio.'
+    $btnInstalar.Content='Instalar selecionados'; $btnLigar.Content='Ativar acesso'; $btnDesligar.Content='Desativar acesso'
+    $btnIniciar.Content='Iniciar tudo'; $btnVerificar.Content='Verificar tudo'; $btnParar.Content='Parar tudo'
+    $btnGuardar.Content='Guardar definições'; $btnTestar.Content='Testar modelos'; $btnLigacao.Content='Ligação do assistente'
+    $descPt=@('rede privada','comandos remotos','ecrã, rato e teclado','agente local · Node.js','modelo Unsloth','ambiente de trabalho','agente gráfico local','modelos locais','modelos locais · porta 11434','assistente local')
+    for($i=0;$i -lt 10;$i++){ (Ctl "Desc$i").Text=$descPt[$i] }; AtualizarEstados
+    (Ctl 'Nome4').Text='Proxy Gemini local'; (Ctl 'Nome5').Text='Scripts ativar/desativar'
+  } else {
+    (Ctl 'Subtitulo').Text='Give the assistant access · private Tailscale network'; (Ctl 'EstadoLigacao').Text='Connected'
+    (Ctl 'TabPrincipal').Header='Main'; (Ctl 'TabDefinicoes').Header='Settings'; (Ctl 'HInstalar').Text='INSTALL'; (Ctl 'HModelos').Text='LOCAL MODELS'; (Ctl 'HServicos').Text='LOCAL AI SERVICES'; (Ctl 'HRegisto').Text='LOG'
+    (Ctl 'LblModeloLocal').Text='Local model'; (Ctl 'LblModeloGemini').Text='Gemini model'
+    (Ctl 'TxtArranqueSistema').Text='Start with Windows'; (Ctl 'TxtArranqueServicos').Text='Start all services with Windows'
+    (Ctl 'NotaServicos').Text='No open windows: closed without killing, always available in the tray.'
+    $btnInstalar.Content='Install selected'; $btnLigar.Content='Enable access'; $btnDesligar.Content='Disable access'
+    $btnIniciar.Content='Start everything'; $btnVerificar.Content='Check everything'; $btnParar.Content='Stop everything'
+    $btnGuardar.Content='Save settings'; $btnTestar.Content='Test models'; $btnLigacao.Content='Assistant connection'
+    $descEn=@('private network','remote commands','screen, mouse and keyboard','local agent · Node.js','Unsloth model','desktop','local graphical agent','local models','local models · port 11434','local assistant')
+    for($i=0;$i -lt 10;$i++){ (Ctl "Desc$i").Text=$descEn[$i] }; AtualizarEstados
+    (Ctl 'Nome4').Text='Local Gemini proxy'; (Ctl 'Nome5').Text='Enable/disable scripts'
+  }
+})
+if ($IniciarServicosArranque) { IniciarTodosServicos; return }
+AtualizarEstados
+[void]$form.ShowDialog()

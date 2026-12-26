@@ -1,60 +1,117 @@
-# Visao PC - icone no relogio v1.0.0 (um so icone: SSH, VNC, Tailscale)
+# Visao PC - unico icone junto ao relogio: mostrar menu compacto, esconder sem matar, sair
 # Copyright (c) 2026 Wagner Guimaraes Cilento Junior (GitHub: Sabichin-hub)
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName System.Drawing
-
-$icone = New-Object System.Windows.Forms.NotifyIcon
-$ficheiroIcone = Join-Path $PSScriptRoot 'VISAO-PC.ico'
-if (Test-Path $ficheiroIcone) { $icone.Icon = New-Object System.Drawing.Icon($ficheiroIcone) } else { $icone.Icon = [System.Drawing.SystemIcons]::Shield }
-$icone.Text = 'Visao PC - assistant access'
-$icone.Visible = $true
-
-function Estado {
-  $ssh = (Get-Service sshd -ErrorAction SilentlyContinue).Status
-  $vnc = (Get-Service uvnc_service -ErrorAction SilentlyContinue).Status
-  $ts  = (Get-Service Tailscale -ErrorAction SilentlyContinue).Status
-  return "SSH: $ssh | VNC: $vnc | Tailscale: $ts"
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class VisaoWin { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n); [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n); [DllImport("user32.dll")] public static extern IntPtr GetWindowLongPtr(IntPtr h,int i); [DllImport("user32.dll")] public static extern IntPtr SetWindowLongPtr(IntPtr h,int i,IntPtr v); public delegate bool EnumProc(IntPtr h, IntPtr l); }
+"@
+$mutex = New-Object System.Threading.Mutex($false,'VisaoPCTrayUnico')
+if (-not $mutex.WaitOne(0)) { exit }
+$pasta = $PSScriptRoot
+$menuScript = Join-Path $pasta 'MENU-VISAO-PC-COMPACTO.ps1'
+function ProcessoMenu {
+  Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'MENU-VISAO-PC-COMPACTO\.ps1' } | Select-Object -First 1
 }
-function Avisar($m){ $icone.ShowBalloonTip(4000,'Visao PC',$m,[System.Windows.Forms.ToolTipIcon]::Info) }
-function Ligar {
-  & 'C:\Program Files\Tailscale\tailscale.exe' up
-  Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue 2>$null
-  Start-Service sshd -ErrorAction SilentlyContinue
-  Start-Service uvnc_service -ErrorAction SilentlyContinue
-  AbrirUITars
-  Avisar ('Access enabled, UI-TARS open. ' + (Estado))
-}
-function AbrirUITars {
-  if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) {
-    Start-Process (Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe') -ErrorAction SilentlyContinue
+function MostrarMenu {
+  $p = ProcessoMenu
+  if (-not $p) {
+    Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $menuScript + '"')
+    return
   }
-  Avisar 'UI-TARS open.'
+  $proc = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+  if ($proc -and $proc.MainWindowHandle -ne [IntPtr]::Zero) {
+    [void][VisaoWin]::ShowWindow($proc.MainWindowHandle,9)
+    [void][VisaoWin]::SetForegroundWindow($proc.MainWindowHandle)
+  }
 }
-function Desligar {
-  Stop-Service sshd -ErrorAction SilentlyContinue
-  Stop-Service uvnc_service -ErrorAction SilentlyContinue
-  & 'C:\Program Files\Tailscale\tailscale.exe' down 2>$null
-  Avisar 'Acesso desligado.'
+function EsconderMenu {
+  $p = ProcessoMenu
+  if ($p) {
+    $proc = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+    if ($proc -and $proc.MainWindowHandle -ne [IntPtr]::Zero) { [void][VisaoWin]::ShowWindow($proc.MainWindowHandle,0) }
+  }
 }
-
+$icone = New-Object System.Windows.Forms.NotifyIcon
+$ficheiroIcone = Join-Path $pasta 'VISAO-PC.ico'
+if (Test-Path $ficheiroIcone) { $icone.Icon = New-Object System.Drawing.Icon($ficheiroIcone) } else { $icone.Icon = [System.Drawing.SystemIcons]::Shield }
+$icone.Text = 'Visao PC'
+$icone.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-$itemEstado = $menu.Items.Add('Status')
-$itemEstado.Add_Click({ Avisar (Estado) })
-$itemLigar = $menu.Items.Add('Enable access (SSH + VNC)')
-$itemLigar.Add_Click({ Ligar })
-$itemDesligar = $menu.Items.Add('Disable access')
-$itemDesligar.Add_Click({ Desligar })
+$mMostrar = $menu.Items.Add('Mostrar menu Visao PC'); $mMostrar.Add_Click({ MostrarMenu })
+$mEsconder = $menu.Items.Add('Esconder menu (sem matar)'); $mEsconder.Add_Click({ EsconderMenu })
 [void]$menu.Items.Add('-')
-$itemMenu = $menu.Items.Add('Installation menu')
-$itemMenu.Add_Click({ Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'MENU-VISAO-PC-v1.0.0.ps1') })
-$itemTars = $menu.Items.Add('Open UI-TARS')
-$itemTars.Add_Click({ AbrirUITars })
-$itemVnc = $menu.Items.Add('UltraVNC settings')
-$itemVnc.Add_Click({ Start-Process 'C:\Program Files\uvnc\UltraVNC\winvnc.exe' -ArgumentList '-settings' -Verb RunAs })
-[void]$menu.Items.Add('-')
-$itemSair = $menu.Items.Add('Exit')
-$itemSair.Add_Click({ $icone.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+$mSair = $menu.Items.Add('Sair'); $mSair.Add_Click({ $icone.Visible=$false; $icone.Dispose(); [System.Windows.Forms.Application]::Exit(); [Environment]::Exit(0) })
 $icone.ContextMenuStrip = $menu
-$icone.Add_DoubleClick({ Start-Process 'wscript.exe' -ArgumentList ('"' + (Join-Path $PSScriptRoot 'MENU-VISAO-PC.vbs') + '"') })
-Avisar ('Visao PC in tray. ' + (Estado))
+$icone.Add_DoubleClick({ MostrarMenu })
+$icone.ShowBalloonTip(5000,'Visao PC','Icone junto ao relogio ativo. Clique direito: mostrar, esconder, sair.',[System.Windows.Forms.ToolTipIcon]::Info)
+# Esconder janelas internas WPF/consolas que poluem a barra de tarefas, sem matar servicos
+function EsconderLixo {
+  $cb=[VisaoWin+EnumProc]{ param($h,$l)
+    if([VisaoWin]::IsWindowVisible($h)){
+      $t=New-Object System.Text.StringBuilder 512; [void][VisaoWin]::GetWindowText($h,$t,512)
+      $c=New-Object System.Text.StringBuilder 256; [void][VisaoWin]::GetClassName($h,$c,256)
+      if($t.ToString() -match 'SystemResourceNotify|MediaContextNotification|CiceroUIWndFrame|MSCTFIME|Default IME' -or $c.ToString() -match 'PseudoConsoleWindow|ConsoleWindowClass|CASCADIA'){
+        $ex=[VisaoWin]::GetWindowLongPtr($h,-20).ToInt64(); $ex=($ex -bor 0x80) -band (-bnot 0x40000); [void][VisaoWin]::SetWindowLongPtr($h,-20,[IntPtr]$ex)
+        [void][VisaoWin]::ShowWindow($h,0)
+      }
+    }; return $true }
+  [void][VisaoWin]::EnumWindows($cb,[IntPtr]::Zero)
+}
+$timer=New-Object System.Windows.Forms.Timer; $timer.Interval=1500; $timer.Add_Tick({ EsconderLixo }); $timer.Start(); EsconderLixo
+
+# Alerta de ligacoes novas de entrada (SSH/VNC): som + pop-up junto ao relogio,
+# so na primeira vez que cada origem+servico aparece. Origens conhecidas ficam
+# guardadas em ficheiro e nao repetem o alerta. Log sem segredos: hora, servico,
+# origem e porta. Nunca regista palavras-passe, chaves ou conteudo da ligacao.
+$ficheiroConhecidas = Join-Path $pasta 'visao-pc-conexoes-conhecidas.txt'
+$ficheiroLogAlertas = Join-Path $pasta 'visao-pc-alertas-conexoes.log'
+$script:conhecidas = @{}
+$script:primeiraLeitura = -not (Test-Path $ficheiroConhecidas)
+if (Test-Path $ficheiroConhecidas) {
+  Get-Content $ficheiroConhecidas -ErrorAction SilentlyContinue | ForEach-Object {
+    $linha = $_.Trim(); if ($linha) { $script:conhecidas[$linha] = $true }
+  }
+}
+function RegistarAlerta([string]$texto) {
+  $agora = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+  Add-Content -Path $ficheiroLogAlertas -Value "$agora $texto" -Encoding UTF8
+}
+function GuardarConhecidas {
+  $script:conhecidas.Keys | Sort-Object | Set-Content -Path $ficheiroConhecidas -Encoding UTF8
+}
+function VerificarConexoesNovas {
+  try {
+    $ligacoes = Get-NetTCPConnection -State Established -ErrorAction Stop |
+      Where-Object { $_.LocalPort -in 22,5900,5800 }
+  } catch { return }
+  $mudou = $false
+  foreach ($lig in $ligacoes) {
+    $servico = switch ($lig.LocalPort) { 22 {'SSH'} 5900 {'VNC'} 5800 {'VNC web'} default {"porta $($lig.LocalPort)"} }
+    $origem = $lig.RemoteAddress
+    # Chave sem porta remota: reconexoes da mesma origem ao mesmo servico nao repetem.
+    $chave = "$servico|$origem|$($lig.LocalPort)"
+    if ($script:conhecidas.ContainsKey($chave)) { continue }
+    $script:conhecidas[$chave] = $true; $mudou = $true
+    if ($script:primeiraLeitura) {
+      RegistarAlerta "CONHECIDA (sem alerta, leitura inicial) servico=$servico origem=$origem porta=$($lig.LocalPort)"
+    } else {
+      RegistarAlerta "NOVA LIGACAO servico=$servico origem=$origem porta=$($lig.LocalPort)"
+      try { [System.Media.SystemSounds]::Exclamation.Play() } catch {}
+      try { [Console]::Beep(880,250) } catch {}
+      $icone.ShowBalloonTip(10000,'Visao PC - nova ligacao',
+        "Nova ligacao $servico de $origem (porta $($lig.LocalPort)). Se nao foste tu, desliga o acesso no menu.",
+        [System.Windows.Forms.ToolTipIcon]::Warning)
+    }
+  }
+  if ($mudou) { GuardarConhecidas }
+  if ($script:primeiraLeitura) {
+    $script:primeiraLeitura = $false
+    if (-not (Test-Path $ficheiroConhecidas)) { GuardarConhecidas }
+    RegistarAlerta "ALERTA ATIVO servicos=SSH,VNC conhecidas=$($script:conhecidas.Count)"
+  }
+}
+$icone.Add_BalloonTipClicked({ MostrarMenu })
+$timerAlertas=New-Object System.Windows.Forms.Timer; $timerAlertas.Interval=3000
+$timerAlertas.Add_Tick({ VerificarConexoesNovas }); $timerAlertas.Start(); VerificarConexoesNovas
 [System.Windows.Forms.Application]::Run()

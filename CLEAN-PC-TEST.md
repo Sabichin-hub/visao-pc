@@ -25,6 +25,13 @@
       (None) was not offered, so empty/no-password access is NOT
       proven — never assume it.
 - [ ] Gemini CLI answers: gemini --version.
+- [ ] Compact menu opens from the single tray icon; tabs Principal /
+      Instalar / Definições, larger log and all nine buttons are
+      reachable at the VM resolution.
+- [ ] Ligar UI-TARS relógio starts `UITARS-TRAY.ps1` hidden by the
+      clock with no taskbar window; Fechar UI-TARS relógio closes
+      icon and UI-TARS processes; Ligar again restores them.
+- [ ] Assistant connection / QR module opens unchanged.
 - [ ] Double-click VISAO-DISABLE-ACCESS-v1.0.0.bat.
 - [ ] Assistant confirms it can no longer connect.
 

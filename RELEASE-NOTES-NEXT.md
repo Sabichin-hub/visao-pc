@@ -1,20 +1,29 @@
-# Visão PC — Release notes (next release, prepared 25 Dec 2026)
+# Visão PC — Release notes (next release, prepared 26 Dec 2026)
 
 Not published yet. Publish only after Wagner confirms and the clean-PC
 VM test passes on Windows.
 
 ## Changes
 
-- **Menu v1.1.0** (`MENU-VISAO-PC-v1.1.0.ps1`): approved layout kept
-  exactly — **Local AI services (Start/Stop/Check)** row (Ollama,
-  ComfyUI, OpenJarvis, Unsloth), then **Start with Windows** beside
-  **Start all services with Windows**. No per-service Start-with-Windows
-  checkboxes are shown and no loose ComfyUI CPU option; to stop a
-  service starting, uninstall or disable it. Existing
-  `Visao<service>Start` tasks are never deleted by Save settings
-  unless Start all is explicitly unchecked after being checked.
-  Single tray launcher: `VISAO-PC-TRAY.vbs` (hidden) starts
-  `VISAO-PC-TRAY-v1.0.0.ps1`; no alternative menus.
+- **Compact menu** (`MENU-VISAO-PC-COMPACTO.ps1`, byte-identical copy
+  as `MENU-VISAO-PC-v1.1.0.ps1` for existing launchers): clean
+  professional cards, tabs **Principal / Instalar / Definições**,
+  local-model fields in Definições, larger black log always visible
+  beside the nine buttons, green state dots for Ollama / ComfyUI /
+  OpenJarvis / Unsloth, **Start with Windows** beside **Start all
+  services with Windows**, and **Ligar/Fechar UI-TARS relógio**
+  buttons. Existing `Visao<service>Start` tasks are never deleted by
+  Save settings unless Start all is explicitly unchecked after being
+  checked. Single tray: `VISAO-PC-TRAY.vbs` (hidden) starts
+  `VISAO-PC-TRAY.ps1` (byte-identical copy as
+  `VISAO-PC-TRAY-v1.0.0.ps1`); no alternative menus. Assistant
+  connection / QR module unchanged.
+- **UI-TARS by the clock** (`UITARS-TRAY.ps1` + `UITARS-TRAY.vbs`):
+  hidden launcher, show/hide without killing, no taskbar window.
+  Proven on the main PC on 26 Dec 2026 from the menu buttons:
+  Fechar → tray icon 0, UI-TARS processes 0; Ligar → tray launcher
+  running, UI-TARS 4 processes, state “junto ao relógio”, log shows
+  both actions and Tailscale/SSH/UltraVNC stayed Running.
 - **Unsloth**: launcher `visao-local\start-unsloth.ps1` (changes to the
   user folder, runs `unsloth studio -p 8888`, logs to
   `visao-local\unsloth-start.log`); logon task `VisaoUnslothStart` runs it.
@@ -56,5 +65,11 @@ VM test passes on Windows.
 
 ## Verification still needed
 
-- Clean Windows VM: full install from zero, menu checkboxes, startup
-  tasks preserved on Save, VNC loopback + tunnel, launchers created.
+- Clean Windows VM: full install from zero with this exact package,
+  compact menu tabs/buttons at small resolution, UI-TARS clock
+  buttons, startup tasks preserved on Save, VNC loopback + tunnel,
+  launchers created, QR module unchanged.
+- Known cosmetic defect in the exact compact menu: the last button
+  label reads “Ligação do assisten” (cut off). Not changed here
+  because Wagner ordered the Tempestade file installed exactly as
+  sent; fix only with his confirmation.

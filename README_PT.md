@@ -39,6 +39,15 @@ O registo da instalação fica em `install-visao-pc.log`.
   SSH, UltraVNC, proxy local e UI-TARS.
 - `VISAO-DISABLE-ACCESS-v1.0.0.bat`: para SSH e UltraVNC e desliga o
   Tailscale. O assistente deixa de ter acesso até ligares outra vez.
+- Menu compacto (`MENU-VISAO-PC-COMPACTO.ps1`, também aberto como
+  `MENU-VISAO-PC-v1.1.0.ps1` pelo ícone junto ao relógio): abas
+  **Principal / Instalar / Definições**, modelos locais nas
+  Definições, registo maior junto aos botões, pontos verdes nos
+  serviços locais de IA e botões **Ligar/Fechar UI-TARS relógio**.
+  O UI-TARS fica escondido junto ao relógio, sem janela na barra de
+  tarefas; `UITARS-TRAY.ps1` mostra/esconde sem o matar. Um só ícone:
+  `VISAO-PC-TRAY.vbs` arranca `VISAO-PC-TRAY.ps1`. O módulo Ligação
+  do assistente / QR não foi alterado.
 
 ## Cliente VNC
 
@@ -50,7 +59,7 @@ interface gráfica como num navegador: ver, clicar, escrever, confirmar.
 
 - Nada fica exposto à internet: tudo dentro da rede privada Tailscale.
 - VNC restrito a localhost, só por túnel SSH; porta 5800 fechada.
-- Palavra-passe VNC definida pelo dono do PC.
+- Palavra-passe VNC vazia só em localhost; o acesso é a chave SSH + túnel. Nunca expor a porta 5900 para fora de localhost.
 - Revogável a qualquer momento: script desligar, parar os serviços
   `sshd`/`uvnc_service`, ou remover o dispositivo no Tailscale.
 - Regras do assistente: nunca apagar sem lista aprovada, nunca enviar
@@ -104,4 +113,12 @@ e ele diz o que falta, em linguagem simples.
 
 ## Próxima release
 
-Menu v1.1.0 com Start all services with Windows, tarefas de arranque existentes preservadas no Save, lançadores `start-unsloth.ps1` e `ComfyUI.bat`, ini VNC nas secções certas, instalador idempotente com log de verificação. Ver RELEASE-NOTES-NEXT.md.
+Preparada, não publicada: menu compacto com abas e registo maior,
+botões UI-TARS relógio provados no PC principal em 26 de dezembro
+de 2026 (fechar: 0 processos; ligar outra vez: lançador junto ao
+relógio + 4 processos UI-TARS, sem janela), iniciar todos os
+serviços com o Windows, tarefas de arranque existentes preservadas
+ao guardar, VNC localhost nas secções certas com prova dos sockets,
+OpenSSH oficial Win32 e instalador idempotente com log de
+verificação. Publicar só depois de o Wagner confirmar e de o teste
+na máquina virtual Windows limpa passar. Ver RELEASE-NOTES-NEXT.md.

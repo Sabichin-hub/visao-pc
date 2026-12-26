@@ -37,6 +37,15 @@ remotely by an assistant:
 - `VISAO-DISABLE-ACCESS-v1.0.0.bat`: stops SSH and UltraVNC and
   disconnects Tailscale. The assistant loses access until you turn
   it on again.
+- Compact menu (`MENU-VISAO-PC-COMPACTO.ps1`, also opened as
+  `MENU-VISAO-PC-v1.1.0.ps1` by the tray): tabs **Principal /
+  Instalar / Definições**, local-model fields in Definições, a larger
+  log beside the buttons, green state dots for local AI services,
+  and **Ligar/Fechar UI-TARS relógio** buttons. UI-TARS stays hidden
+  by the clock with no taskbar window; `UITARS-TRAY.ps1` shows/hides
+  it without killing it. One tray only: `VISAO-PC-TRAY.vbs` starts
+  `VISAO-PC-TRAY.ps1`. The assistant-connection / QR module is
+  unchanged.
 
 ## Clean-PC test status (25 December 2026)
 
@@ -91,4 +100,11 @@ and UI-TARS remains a complementary local GUI agent.
 
 ## Next release
 
-Menu v1.1.0 with Start all services with Windows, existing startup tasks preserved on Save, `start-unsloth.ps1` and `ComfyUI.bat` launchers, section-correct VNC ini, idempotent installer with verification log. See RELEASE-NOTES-NEXT.md.
+Prepared, not published: compact menu with tabs and larger log,
+UI-TARS clock buttons proven on the main PC on 26 December 2026
+(close: 0 processes; start again: tray launcher + 4 UI-TARS
+processes, no window), Start all services with Windows, existing
+startup tasks preserved on Save, section-correct VNC loopback with
+socket proof, official Win32-OpenSSH installer and idempotent
+installer with verification log. Publish only after Wagner confirms
+and the clean-Windows VM test passes. See RELEASE-NOTES-NEXT.md.
