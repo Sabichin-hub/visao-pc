@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Olhos e Maos - ferramenta local para o Visao ver e controlar este PC.
+"""Olhos e Maos - ferramenta local para o Visão ver e controlar este PC.
 
 Arquitetura:
   agente  - corre na sessao interativa (consola), recolhido no system tray
@@ -641,7 +641,7 @@ class Painel:
             self.root, text=status_text(),
             font=("Segoe UI", 12, "bold"))
         self.status_label.pack(anchor="w", padx=8, pady=(6, 0))
-        tk.Label(self.root, text="Visao a ver/controlar este PC (registo visivel)",
+        tk.Label(self.root, text="Visão a ver/controlar este PC (registo visivel)",
                  font=("Segoe UI", 10)).pack(anchor="w", padx=8, pady=2)
         self.label = tk.Label(self.root, text="", font=("Consolas", 9),
                               justify="left", anchor="nw")
