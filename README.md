@@ -61,7 +61,7 @@ on screen unproven). Full checklist: `CLEAN-PC-TEST.md`.
 `COMPLETE-GUIDE.md` reproduces the whole setup step by step
 (Portuguese): installation, SSH key, VNC password, operating the PC
 like a browser, Gemini CLI, local model in Unsloth, local proxy,
-training builder agents, security and troubleshooting.
+training builder agents, security and troubleshooting. Assistant connection installation/configuration process: [ASSISTANT-CONNECTION.md](ASSISTANT-CONNECTION.md) (Portuguese: [docs/pt/LIGACAO-ASSISTENTE.md](docs/pt/LIGACAO-ASSISTENTE.md)); no secrets.
 
 ## Security
 
@@ -98,13 +98,13 @@ guide explains where it fits and its limits: the remote assistant's
 vision and clicking are done through the VNC client and screenshots,
 and UI-TARS remains a complementary local GUI agent.
 
-## Next release
+## Latest release: v1.2.0 (published)
 
-Prepared, not published: compact menu with tabs and larger log,
+Published: [v1.2.0](https://github.com/Sabichin-hub/visao-pc/releases/tag/v1.2.0) — compact menu with tabs and larger log,
 UI-TARS clock buttons proven on the main PC on 26 December 2026
 (close: 0 processes; start again: tray launcher + 4 UI-TARS
 processes, no window), Start all services with Windows, existing
 startup tasks preserved on Save, section-correct VNC loopback with
 socket proof, official Win32-OpenSSH installer and idempotent
-installer with verification log. Publish only after Wagner confirms
-and the clean-Windows VM test passes. See RELEASE-NOTES-NEXT.md.
+installer with verification log. See the release page for downloads and notes. Details:
+[RELEASE-NOTES-NEXT.md](RELEASE-NOTES-NEXT.md).
