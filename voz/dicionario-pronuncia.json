@@ -1,0 +1,26 @@
+{
+ "base": "Kokoro mistura pm_santa+pm_alex (local, audiocpp/Unsloth, CPU)",
+ "grafias": {
+  "2K": "dois cá",
+  "360 graus": "trezentos e sessenta graus",
+  "Alexa": "aléksa",
+  "Philips": "fílips",
+  "Tapo C210": "tápo cê duzentos e dez",
+  "checkout": "tchécáute",
+  "choro do bebê": "chóru do bebê",
+  "cêntimos": "séntimos",
+  "link": "linque",
+  "soundcore P31i": "sáundicór pê trinta e um i",
+  "tira-borbotos": "tira-borbotos"
+ },
+ "idioma_modelo": "pt-br",
+ "notas": [
+  "checkout tchécáute aprovado perfeito pelo Wagner em 2026-12-26; nao alterar.",
+  "choro: chóru do bebê foi a grafia com melhor transcricao local na frase completa; Wagner ainda vai julgar a ouvir.",
+  "Precos sempre por extenso, sem virgula decimal: ex. vinte e tres euros e trinta e sete sentimos (com acentos no texto real).",
+  "Alexa /əˈlɛksə/ a-LEK-sa (nao Alexcia): grafia aléksa escolhida 2026-12-26 apos testes locais com Whisper (aléksa/a-léksa/a léksa -> 'a lexa'; alexa simples -> 'alecha'); frase completa transcrita 'comando por voz Alexa'."
+ ],
+ "pos_processamento": "ffmpeg local: pitch 0.97 (rubberband), graves +2dB, loudnorm -16 LUFS, 24kHz mono",
+ "velocidade": 0.98,
+ "voz": "voz-nossa-v1"
+}
