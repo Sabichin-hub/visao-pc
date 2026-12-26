@@ -23,6 +23,26 @@ remotamente por um assistente:
 - **Scripts ligar/desligar** — dois cliques para dar acesso, dois
   cliques para o cortar.
 
+## Capturas e demonstração
+
+Capturas reais da versão local instalada (26 de dezembro de 2026), sem segredos:
+
+![Menu compacto, separador Principal](docs/images/visao-pc-menu.jpg)
+
+![Separador Instalar: 18 componentes com estados reais](docs/images/visao-pc-instalar.jpg)
+
+![Separador Definições: modelos locais e Olhos e Mãos (UI-TARS)](docs/images/visao-pc-definicoes.jpg)
+
+![Botão flutuante vermelho Parar Agente](docs/images/parar-agente.jpg)
+
+Olhos e Mãos a fazer uma tarefa real (Calculadora 12 x 34 = 408):
+
+![Tarefa Calculadora do Olhos e Mãos](docs/images/olhos-maos-task.gif)
+
+Menu compacto em ação (Principal, Instalar, Definições):
+
+![Menu compacto em ação](docs/images/visao-pc-menu.gif)
+
 ## Instalação
 
 1. Descarrega este repositório (Code → Download ZIP).

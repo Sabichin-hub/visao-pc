@@ -32,6 +32,36 @@ function EsconderMenu {
     if ($proc -and $proc.MainWindowHandle -ne [IntPtr]::Zero) { [void][VisaoWin]::ShowWindow($proc.MainWindowHandle,0) }
   }
 }
+# UI-TARS junto com o Visao PC: ao arrancar o tray, liga o lancador do UI-TARS
+# escondido (so icone junto ao relogio, sem janela). Desliga-se na caixa
+# "Iniciar UI-TARS junto com o Visao PC" do menu (olhos_arranque_junto=false
+# em visao-pc-config.json). O mutex do UITARS-TRAY evita duplicados.
+$ficheiroLogArranque = Join-Path $pasta 'visao-pc-arranque-uitars.log'
+function RegistarArranque([string]$texto) {
+  try { Add-Content -Path $ficheiroLogArranque -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $texto) -Encoding UTF8 } catch {}
+}
+function IniciarUiTarsJunto {
+  try {
+    $cfgPath = Join-Path $pasta 'visao-pc-config.json'
+    if (Test-Path $cfgPath) {
+      $cfg = Get-Content $cfgPath -Raw | ConvertFrom-Json
+      if ($null -ne $cfg.olhos_arranque_junto -and -not [bool]$cfg.olhos_arranque_junto) {
+        RegistarArranque 'UI-TARS junto: desligado na configuracao, nao arrancou.'
+        return
+      }
+    }
+  } catch {}
+  $lancador = Join-Path $pasta 'UITARS-TRAY.ps1'
+  $exeUiTars = Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe'
+  if (-not (Test-Path $lancador)) { RegistarArranque "UI-TARS junto: lancador nao encontrado: $lancador"; return }
+  if (-not (Test-Path $exeUiTars)) { RegistarArranque 'UI-TARS junto: UI-TARS.exe nao encontrado, nao arrancou.'; return }
+  $ja = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*UITARS-TRAY.ps1*' -and $_.ProcessId -ne $PID })
+  if ($ja.Count -gt 0) { RegistarArranque "UI-TARS junto: lancador ja a correr (PID $($ja[0].ProcessId)), sem duplicar."; return }
+  try {
+    Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $lancador + '"')
+    RegistarArranque 'UI-TARS junto: lancador arrancado com o Visao PC (escondido, so no relogio).'
+  } catch { RegistarArranque "UI-TARS junto: ERRO a arrancar: $($_.Exception.Message)" }
+}
 $icone = New-Object System.Windows.Forms.NotifyIcon
 $ficheiroIcone = Join-Path $pasta 'VISAO-PC.ico'
 if (Test-Path $ficheiroIcone) { $icone.Icon = New-Object System.Drawing.Icon($ficheiroIcone) } else { $icone.Icon = [System.Drawing.SystemIcons]::Shield }
@@ -45,6 +75,7 @@ $mSair = $menu.Items.Add('Sair'); $mSair.Add_Click({ $icone.Visible=$false; $ico
 $icone.ContextMenuStrip = $menu
 $icone.Add_DoubleClick({ MostrarMenu })
 $icone.ShowBalloonTip(5000,'Visao PC','Icone junto ao relogio ativo. Clique direito: mostrar, esconder, sair.',[System.Windows.Forms.ToolTipIcon]::Info)
+IniciarUiTarsJunto
 # Esconder janelas internas WPF/consolas que poluem a barra de tarefas, sem matar servicos
 function EsconderLixo {
   $cb=[VisaoWin+EnumProc]{ param($h,$l)

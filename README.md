@@ -22,6 +22,36 @@ remotely by an assistant:
   offline with your own model.
 - **On/off scripts** — two clicks to grant access, two clicks to
   cut it.
+- **Olhos e Maos** (`olhos-maos/`) — local vision/control agent on
+  `127.0.0.1:18765`: windows, screenshots, UIA controls, human mouse
+  only when acting, tray panel, plus the floating red **Parar Agente**
+  stop button (Ctrl+Alt+P).
+- **Conexoes do PC** (`conexoes-pc/`) — tray alert only on a genuinely
+  new inbound SSH/VNC connection, never repeating known ones.
+- **Local video** — ffmpeg + yt-dlp, FilmCraft/ArtCraft and Shotcut
+  detection, queued local video agents (`agentes/`), editing standard
+  (`edicao/`) and local voice v1 (`voz/`). The Install tab shows all
+  18 components with real states (ready / stopped / missing).
+
+## Screenshots and demo
+
+Real captures from the installed local version (26 December 2026), no secrets:
+
+![Compact menu, Principal tab](docs/images/visao-pc-menu.jpg)
+
+![Install tab: 18 components with real states](docs/images/visao-pc-instalar.jpg)
+
+![Settings tab: local models and Olhos e Maos (UI-TARS)](docs/images/visao-pc-definicoes.jpg)
+
+![Floating red Parar Agente (stop agent) button](docs/images/parar-agente.jpg)
+
+Olhos e Maos doing a real task (Calculator 12 x 34 = 408, frames after each real click):
+
+![Olhos e Maos calculator task](docs/images/olhos-maos-task.gif)
+
+Compact menu in action (Principal, Install, Settings):
+
+![Compact menu in action](docs/images/visao-pc-menu.gif)
 
 ## Installation
 
@@ -61,7 +91,7 @@ on screen unproven). Full checklist: `CLEAN-PC-TEST.md`.
 `COMPLETE-GUIDE.md` reproduces the whole setup step by step
 (Portuguese): installation, SSH key, VNC password, operating the PC
 like a browser, Gemini CLI, local model in Unsloth, local proxy,
-training builder agents, security and troubleshooting. Assistant connection installation/configuration process: [ASSISTANT-CONNECTION.md](ASSISTANT-CONNECTION.md) (Portuguese: [docs/pt/LIGACAO-ASSISTENTE.md](docs/pt/LIGACAO-ASSISTENTE.md)); no secrets.
+training builder agents, security and troubleshooting.
 
 ## Security
 
@@ -98,13 +128,13 @@ guide explains where it fits and its limits: the remote assistant's
 vision and clicking are done through the VNC client and screenshots,
 and UI-TARS remains a complementary local GUI agent.
 
-## Latest release: v1.2.0 (published)
+## Next release
 
-Published: [v1.2.0](https://github.com/Sabichin-hub/visao-pc/releases/tag/v1.2.0) — compact menu with tabs and larger log,
+Prepared, not published: compact menu with tabs and larger log,
 UI-TARS clock buttons proven on the main PC on 26 December 2026
 (close: 0 processes; start again: tray launcher + 4 UI-TARS
 processes, no window), Start all services with Windows, existing
 startup tasks preserved on Save, section-correct VNC loopback with
 socket proof, official Win32-OpenSSH installer and idempotent
-installer with verification log. See the release page for downloads and notes. Details:
-[RELEASE-NOTES-NEXT.md](RELEASE-NOTES-NEXT.md).
+installer with verification log. Publish only after Wagner confirms
+and the clean-Windows VM test passes. See RELEASE-NOTES-NEXT.md.
