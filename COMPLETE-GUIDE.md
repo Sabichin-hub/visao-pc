@@ -1,4 +1,4 @@
-# Complete guide
+# Complete guide — Visao PC v1.2.0
 
 ## 1. What this is
 Visao PC gives an AI assistant complete, revocable access to a
@@ -13,18 +13,18 @@ Gemini CLI. UI-TARS and Unsloth are optional. See REQUIREMENTS.md.
 1. Download the repository ZIP and extract it.
 2. Double-click START-HERE.bat for the menu, or INSTALL-VISAO-PC.bat.
 3. Accept administrator, choose what to install, sign in to Tailscale.
-4. Set the VNC password in UltraVNC Server settings.
+4. No VNC password to set: UltraVNC is loopback-only and reached through an SSH tunnel.
 
 ## 4. SSH key
 Paste the assistant public key into
 `C:\ProgramData\ssh\administrators_authorized_keys`.
 
 ## 5. Daily use
-VISAO-ENABLE-ACCESS-v1.0.0.bat starts Tailscale, SSH, UltraVNC,
-UI-TARS and the tray icon. VISAO-DISABLE-ACCESS-v1.0.0.bat cuts it.
+VISAO-ENABLE-ACCESS.bat starts Tailscale, SSH, UltraVNC,
+UI-TARS and the tray icon. VISAO-DISABLE-ACCESS.bat cuts it.
 
 ## 6. Menu and tray
-MENU-VISAO-PC-v1.0.0.ps1 installs chosen components, enables or
+MENU-VISAO-PC.ps1 installs chosen components, enables or
 disables access, starts everything, checks status and saves local
 model settings. Double-clicking the tray icon opens the menu.
 
@@ -43,15 +43,17 @@ mouse and keyboard. Install dependencies with
 `pip install -r requirements.txt`.
 
 ## 10. Security
-Nothing exposed to the internet. VNC firewall restricted to
-Tailscale addresses. Revoke anytime: disable script, stop sshd and
+Nothing exposed to the internet. VNC listens on localhost only
+(127.0.0.1:5900, web viewer 5800 closed) and is reached through
+an SSH tunnel over Tailscale; no inbound VNC firewall rule. Revoke anytime: disable script, stop sshd and
 uvnc_service, or remove the device from Tailscale. Never delete
 without an approved list; never send messages or spend money
 without express authorization.
 
 ## 11. Troubleshooting
-Run CHECK-REQUIREMENTS-v1.0.0.bat. Check Tailscale login, sshd and
-uvnc_service services, VNC password and firewall scope.
+Run CHECK-REQUIREMENTS.bat. Check Tailscale login, sshd and
+uvnc_service services, and that VNC listens only on
+127.0.0.1:5900 with 5800 closed (connection module warns otherwise).
 
 ## 12. UI-TARS in detail
 Local graphical agent launched by the enable script. Remote vision

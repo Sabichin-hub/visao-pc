@@ -1,5 +1,5 @@
 @echo off
-title Install Visao PC
+title Install Visao PC v1.2.0
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Requesting administrator...

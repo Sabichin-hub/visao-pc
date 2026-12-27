@@ -1,4 +1,4 @@
-﻿# Visão PC - Menu compacto fiel ao protótipo 760x680 (base v1.0.0, todas as funções, botões sempre acessíveis)
+﻿# Visão PC v1.2.0 - Menu compacto (todas as funções, botões sempre acessíveis)
 # Copyright (c) 2026 Wagner Guimaraes Cilento Junior (GitHub: Sabichin-hub)
 param([switch]$IniciarServicosArranque)
 
@@ -7,7 +7,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Visão PC" Width="776" Height="686" MinWidth="656" MinHeight="526" WindowStartupLocation="CenterScreen"
+ Title="Visão PC v1.2.0" Width="776" Height="686" MinWidth="656" MinHeight="526" WindowStartupLocation="CenterScreen"
  FontFamily="Segoe UI" FontSize="12" Foreground="#17242B" Background="#F4F7F8">
  <Window.Resources>
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D7E1E5"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="12,10"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
@@ -71,7 +71,7 @@ Add-Type -AssemblyName System.Drawing
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="14"/><ColumnDefinition Width="104"/></Grid.ColumnDefinitions>
     <Border Width="30" Height="30" CornerRadius="8" Background="#0F766E" VerticalAlignment="Center"><TextBlock Text="V" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-     <TextBlock x:Name="Titulo" Text="Visão PC" FontSize="16" FontWeight="Bold" LineHeight="19"/>
+     <TextBlock x:Name="Titulo" Text="Visão PC v1.2.0" FontSize="16" FontWeight="Bold" LineHeight="19"/>
      <TextBlock x:Name="Subtitulo" Text="Dar acesso ao assistente · rede privada Tailscale" FontSize="11" Foreground="#63757D" LineHeight="14"/>
     </StackPanel>
     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
@@ -105,6 +105,7 @@ Add-Type -AssemblyName System.Drawing
        <Button x:Name="BtnFecharUiTarsRelogio" Style="{StaticResource Btn}" Height="34" Padding="14,0" Margin="8,0,0,0" Content="■ Fechar UI-TARS relógio" ToolTip="Fecha o ícone junto ao relógio e todas as janelas do UI-TARS"/>
        <TextBlock x:Name="EstadoUiTarsRelogio" Text="" Style="{StaticResource State}" Margin="10,0,0,0"/>
       </StackPanel>
+      <CheckBox x:Name="ChkUiTarsJunto" IsChecked="True" Margin="0,7,0,0"><TextBlock x:Name="TxtUiTarsJunto" Text="Iniciar UI-TARS junto com o Visão PC (escondido, só no relógio)" FontSize="12"/></CheckBox>
       <TextBlock x:Name="NotaServicos" Text="Sem janelas abertas: fechado sem matar, sempre disponível junto ao relógio." Style="{StaticResource Small}" Margin="0,3,0,0"/>
      </StackPanel>
     </Border>
@@ -127,7 +128,7 @@ Add-Type -AssemblyName System.Drawing
       <TextBlock x:Name="HInstalar" Text="INSTALAR" Style="{StaticResource H2}"/>
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
        <Grid Grid.Row="0" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk0" IsChecked="True"><StackPanel><TextBlock x:Name="Nome0" Text="Tailscale" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc0" Text="rede privada" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado0" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst0" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart0" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop0" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
        <Grid Grid.Row="0" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk1" IsChecked="True"><StackPanel><TextBlock x:Name="Nome1" Text="OpenSSH Server" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc1" Text="comandos remotos" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado1" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst1" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart1" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop1" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
        <Grid Grid.Row="1" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk2" IsChecked="True"><StackPanel><TextBlock x:Name="Nome2" Text="UltraVNC" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc2" Text="ecrã, rato e teclado" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado2" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst2" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart2" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop2" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
@@ -138,7 +139,7 @@ Add-Type -AssemblyName System.Drawing
        <Grid Grid.Row="3" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk7" IsChecked="True"><StackPanel><TextBlock x:Name="Nome7" Text="Unsloth Studio" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc7" Text="modelos locais" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado7" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst7" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart7" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop7" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
        <Grid Grid.Row="4" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk8" IsChecked="True"><StackPanel><TextBlock x:Name="Nome8" Text="Ollama" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc8" Text="modelos locais · porta 11434" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado8" Grid.Column="1" Text="● pronto" Style="{StaticResource State}"/><Button x:Name="BtnInst8" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart8" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop8" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
        <Grid Grid.Row="4" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk9" IsChecked="True"><StackPanel><TextBlock x:Name="Nome9" Text="OpenJarvis" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc9" Text="assistente local" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado9" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst9" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart9" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop9" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid>
-      </Grid>
+      <Grid Grid.Row="5" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk10" IsChecked="True"><StackPanel><TextBlock x:Name="Nome10" Text="Olhos e Mãos" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc10" Text="visão e controlo local · 18765" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado10" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst10" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart10" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop10" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="5" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk11" IsChecked="True"><StackPanel><TextBlock x:Name="Nome11" Text="Parar Agente" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc11" Text="botão flutuante · Ctrl+Alt+P" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado11" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst11" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart11" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop11" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="6" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk12" IsChecked="True"><StackPanel><TextBlock x:Name="Nome12" Text="Conexões do PC" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc12" Text="alerta de conexão nova" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado12" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst12" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart12" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop12" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="6" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk13" IsChecked="True"><StackPanel><TextBlock x:Name="Nome13" Text="ffmpeg + yt-dlp" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc13" Text="vídeo local" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado13" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst13" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart13" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop13" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="7" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk14" IsChecked="True"><StackPanel><TextBlock x:Name="Nome14" Text="FilmCraft / ArtCraft" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc14" Text="edição local · GUI" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado14" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst14" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart14" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop14" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="7" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk15" IsChecked="True"><StackPanel><TextBlock x:Name="Nome15" Text="Shotcut portable" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc15" Text="edição local · complemento" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado15" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst15" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart15" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop15" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="8" Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk16" IsChecked="True"><StackPanel><TextBlock x:Name="Nome16" Text="Agentes de vídeo" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc16" Text="fila local · rato único" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado16" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst16" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart16" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop16" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid><Grid Grid.Row="8" Grid.Column="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><CheckBox x:Name="Chk17" IsChecked="True"><StackPanel><TextBlock x:Name="Nome17" Text="Voz v1" FontSize="12" LineHeight="15"/><TextBlock x:Name="Desc17" Text="voz local · dicionário" Style="{StaticResource Small}" LineHeight="13"/></StackPanel></CheckBox><TextBlock x:Name="Estado17" Grid.Column="1" Text="○ fechado" Style="{StaticResource State}"/><Button x:Name="BtnInst17" Grid.Column="2" Style="{StaticResource MiniBtn}" Content="↓" ToolTip="Instalar"/><Button x:Name="BtnStart17" Grid.Column="3" Style="{StaticResource MiniBtn}" Content="▶" ToolTip="Iniciar"/><Button x:Name="BtnStop17" Grid.Column="4" Style="{StaticResource MiniBtn}" Content="■" ToolTip="Parar"/></Grid></Grid>
      </StackPanel>
     </Border>
     <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
@@ -166,6 +167,30 @@ Add-Type -AssemblyName System.Drawing
        <StackPanel Grid.Row="2" Grid.Column="0"><TextBlock x:Name="LblModeloLocal" Text="Modelo local" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="Txt2" Height="25" Text="fast-chat"/></StackPanel>
        <StackPanel Grid.Row="2" Grid.Column="2"><TextBlock x:Name="LblModeloGemini" Text="Modelo Gemini" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="Txt3" Height="25" Text="gemini-3.5-flash-lite"/></StackPanel>
       </Grid>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+     <StackPanel>
+      <TextBlock x:Name="HOlhos" Text="OLHOS E MÃOS (UI-TARS) — MODELOS LOCAIS" Style="{StaticResource H2}" Margin="0,0,0,6"/>
+      <TextBlock x:Name="NotaOlhos" Text="Vê o ecrã e controla rato e teclado. Escolhe o modelo local, testa a ligação e aplica ao UI-TARS. A chave nunca aparece no registo." Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="6"/><RowDefinition Height="42"/><RowDefinition Height="6"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+       <StackPanel Grid.Row="0" Grid.Column="0"><TextBlock x:Name="LblOlhosFornecedor" Text="Fornecedor" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><ComboBox x:Name="ComboOlhosFornecedor" Height="25" FontSize="12" IsEditable="True" Text="Hugging Face for UI-TARS-1.5"><ComboBoxItem Content="Hugging Face for UI-TARS-1.5"/><ComboBoxItem Content="Hugging Face for UI-TARS-1.0"/></ComboBox></StackPanel>
+       <StackPanel Grid.Row="0" Grid.Column="2"><TextBlock x:Name="LblOlhosModelo" Text="Modelo (visão)" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="TxtOlhosModelo" Height="25" Text="fast-chat"/></StackPanel>
+       <StackPanel Grid.Row="2" Grid.Column="0"><TextBlock x:Name="LblOlhosUrl" Text="URL base (OpenAI compatível)" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><TextBox x:Name="TxtOlhosUrl" Height="25" Text="http://127.0.0.1:8888/v1"/></StackPanel>
+       <StackPanel Grid.Row="2" Grid.Column="2"><TextBlock x:Name="LblOlhosChave" Text="Chave API (vazio mantém a atual)" FontSize="11" Foreground="#52707B" Margin="0,0,0,2"/><PasswordBox x:Name="PwdOlhosChave" Height="25"/></StackPanel>
+       <StackPanel Grid.Row="4" Grid.Column="0" VerticalAlignment="Center"><CheckBox x:Name="ChkOlhosResponses"><TextBlock x:Name="TxtOlhosResponses" Text="Usar Responses API" FontSize="12"/></CheckBox></StackPanel>
+       <TextBlock x:Name="EstadoOlhosChave" Grid.Row="4" Grid.Column="2" Text="" Style="{StaticResource Small}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      </Grid>
+      <Grid Margin="0,8,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Button x:Name="BtnOlhosUnsloth" Grid.Column="0" Style="{StaticResource Btn}" Height="30" Content="Usar Unsloth"/>
+       <Button x:Name="BtnOlhosOllama" Grid.Column="2" Style="{StaticResource Btn}" Height="30" Content="Usar Ollama"/>
+       <Button x:Name="BtnOlhosTestar" Grid.Column="4" Style="{StaticResource Btn}" Height="30" Content="Testar ligação"/>
+       <Button x:Name="BtnOlhosAplicar" Grid.Column="6" Style="{StaticResource MainBtn}" Height="30" Content="Aplicar ao UI-TARS"/>
+      </Grid>
+      <TextBox x:Name="TxtResultadoOlhos" Margin="0,8,0,0" MinHeight="40" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Text="Valores atuais do UI-TARS carregados ao abrir. Testa antes de aplicar."/>
      </StackPanel>
     </Border>
     <Border Style="{StaticResource Card}" Margin="0,10,0,0">
@@ -215,7 +240,7 @@ $reader = New-Object System.Xml.XmlNodeReader $xaml
 $form = [System.Windows.Markup.XamlReader]::Load($reader)
 function Ctl($n){ return $form.FindName($n) }
 $lang = Ctl 'Lang'; $log = Ctl 'LogBox'; $logInstalar = Ctl 'LogBoxInstalar'
-$checks = @(); for ($i=0; $i -lt 10; $i++) { $checks += Ctl ("Chk$i") }
+$checks = @(); for ($i=0; $i -lt 18; $i++) { $checks += Ctl ("Chk$i") }
 $txtDef = @(); for ($i=0; $i -lt 4; $i++) { $txtDef += Ctl ("Txt$i") }
 $checksIA = @(); for ($i=0; $i -lt 4; $i++) { $checksIA += Ctl ("Chip$i") }
 $servicosIA = @('Ollama','ComfyUI','OpenJarvis','Unsloth')
@@ -242,7 +267,7 @@ function InstalarGeminiCli {
   $nodeExe = 'C:\Program Files\nodejs\node.exe'
   $npmCmd = 'C:\Program Files\nodejs\npm.cmd'
   if (-not (Test-Path $nodeExe) -and -not (Get-Command node -ErrorAction SilentlyContinue)) {
-    Registar 'Node.js nao encontrado. A instalar Node.js LTS oficial (winget OpenJS.NodeJS.LTS)...'
+    Registar 'Node.js não encontrado. A instalar Node.js LTS oficial (winget OpenJS.NodeJS.LTS)...'
     $log.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
     winget install --id OpenJS.NodeJS.LTS --exact --silent --accept-package-agreements --accept-source-agreements
     Registar "winget Node.js terminou (exit $LASTEXITCODE)."
@@ -271,9 +296,26 @@ function InstalarGeminiCli {
   }
   $gem = CaminhoGemini
   if ($gem) { Registar ('Gemini CLI: ' + (& $gem --version) + "  ($gem)") }
-  else { Registar 'ERRO: gemini.cmd nao encontrado em %APPDATA%\npm depois da instalacao. Ve as linhas acima.' }
+  else { Registar 'ERRO: gemini.cmd não encontrado em %APPDATA%\npm depois da instalação. Vê as linhas acima.' }
 }
 
+function IniciarDestacado([string]$nome, [string]$comando) {
+  # NUNCA dentro de um prompt fechavel (26 dez 2026, Wagner): servico a correr
+  # dentro de cmd/powershell morre quando ele fecha esse prompt e o icone some
+  # do tray. CreateNoWindow = sem consola e sem prompt para fechar; a saida
+  # vai para visao-local\logs\<nome>.log. Fechar prompts dele nao toca aqui.
+  $logs = Join-Path $env:USERPROFILE 'visao-local\logs'
+  New-Item -ItemType Directory -Force $logs | Out-Null
+  $logFicheiro = Join-Path $logs ($nome + '.log')
+  $psi = New-Object Diagnostics.ProcessStartInfo
+  $psi.FileName = 'cmd.exe'
+  $psi.Arguments = '/c "' + $comando + ' >> "' + $logFicheiro + '" 2>&1"'
+  $psi.CreateNoWindow = $true
+  $psi.UseShellExecute = $false
+  $proc = [Diagnostics.Process]::Start($psi)
+  Registar "$nome iniciado destacado, sem prompt (log: $logFicheiro)."
+  return $proc
+}
 function ConfigurarGeminiLocal {
   # Chave existente do Unsloth (UI-TARS) reutilizada sem mostrar
   $key = [Environment]::GetEnvironmentVariable('UNSLOTH_API_KEY','User')
@@ -289,8 +331,8 @@ function ConfigurarGeminiLocal {
   if (-not (Get-NetTCPConnection -LocalPort 4000 -State Listen -ErrorAction SilentlyContinue)) {
     $proxy = Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py'
     if (-not (Test-Path $proxy)) { Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $proxy -Force -ErrorAction SilentlyContinue }
-    $pyw = 'C:\Users\Emily\AppData\Local\Programs\Python\Python312\pythonw.exe'; if (-not (Test-Path $pyw)) { $pyw='pythonw.exe' }
-    Start-Process $pyw -ArgumentList "`"$proxy`"" -WindowStyle Hidden
+    $pyw = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\pythonw.exe'; if (-not (Test-Path $pyw)) { $pyw='pythonw.exe' }
+    IniciarDestacado 'proxy-gemini' ('"' + $pyw + '" "' + $proxy + '"') | Out-Null
     Start-Sleep -Seconds 3
   }
   Registar 'Gemini CLI local: Unsloth http://127.0.0.1:8888/v1 modelo fast-chat via proxy 127.0.0.1:4000.'
@@ -304,7 +346,7 @@ function ConfigurarGeminiOutra {
 function TestarGeminiLocal {
   $res = Ctl 'TxtResultadoGemini'
   $gem = CaminhoGemini
-  if (-not $gem) { $res.Text='Gemini CLI nao instalado. Guia Instalar > Gemini CLI > Instalar.'; Registar $res.Text; return }
+  if (-not $gem) { $res.Text='Gemini CLI não instalado. Guia Instalar > Gemini CLI > Instalar.'; Registar $res.Text; return }
   ConfigurarGeminiLocal
   $res.Text='A correr: gemini -p "Responde apenas OK local" -m gemini-3.5-flash-lite --skip-trust (modelo local CPU, pode demorar)...'
   Registar $res.Text
@@ -318,6 +360,73 @@ function TestarGeminiLocal {
   Registar ("Teste Gemini CLI local: " + $res.Text)
 }
 
+
+function EncontrarFilmCraft {
+  $candidatos = @(
+    'D:\ARTCRAFT\filmcraft\filmcraft.exe',
+    'C:\Program Files\ArtCraft\FilmCraft\filmcraft.exe',
+    'C:\Program Files\FilmCraft\filmcraft.exe',
+    (Join-Path $env:LOCALAPPDATA 'Programs\FilmCraft\filmcraft.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\ArtCraft\FilmCraft\filmcraft.exe'),
+    (Join-Path $env:USERPROFILE 'ARTCRAFT\filmcraft\filmcraft.exe'),
+    (Join-Path $PSScriptRoot 'filmcraft\filmcraft.exe')
+  )
+  foreach ($c in $candidatos) { if ($c -and (Test-Path $c)) { return $c } }
+  foreach ($raiz in @('D:\ARTCRAFT','C:\Program Files\ArtCraft')) {
+    if (Test-Path $raiz) {
+      $achado = Get-ChildItem $raiz -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq 'filmcraft' } | ForEach-Object { Join-Path $_.FullName 'filmcraft.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
+      if ($achado) { return $achado }
+    }
+  }
+  return $null
+}
+function EncontrarShotcut {
+  $candidatos = @(
+    'C:\Program Files\Shotcut\shotcut.exe',
+    'C:\Program Files (x86)\Shotcut\shotcut.exe',
+    'D:\Shotcut\shotcut.exe'
+  )
+  if ($env:LOCALAPPDATA) { $candidatos += Join-Path $env:LOCALAPPDATA 'Programs\Shotcut\shotcut.exe' }
+  if ($env:USERPROFILE) {
+    $candidatos += Join-Path $env:USERPROFILE 'ShotcutPortable\Shotcut\shotcut.exe'
+    $candidatos += Join-Path $env:USERPROFILE 'Shotcut\shotcut.exe'
+    $candidatos += Join-Path $env:USERPROFILE 'AppData\Local\Programs\Shotcut\shotcut.exe'
+  }
+  if ($PSScriptRoot) { $candidatos += Join-Path $PSScriptRoot 'shotcut\shotcut.exe' }
+  foreach ($c in $candidatos) { if ($c -and (Test-Path $c)) { return $c } }
+  foreach ($k in @('HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
+    $reg = Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Shotcut*' -and $_.InstallLocation } | Select-Object -First 1
+    if ($reg) { $exe = Join-Path $reg.InstallLocation 'shotcut.exe'; if (Test-Path $exe) { return $exe } }
+  }
+  $cmd = Get-Command shotcut -ErrorAction SilentlyContinue
+  if ($cmd) { return $cmd.Source }
+  return $null
+}
+function InstalarFilmCraft {
+  $fc = EncontrarFilmCraft
+  if ($fc) { Registar "FilmCraft ja existe e ficou ligado sem reinstalar: $fc"; return }
+  Registar 'FilmCraft não encontrado; a descarregar o instalador oficial (GitHub storytold/filmcraft, windows-x64.msi)...'
+  try {
+    $rel = Invoke-RestMethod 'https://api.github.com/repos/storytold/filmcraft/releases/latest' -Headers @{ 'User-Agent'='Visao-PC' }
+    $asset = $rel.assets | Where-Object { $_.name -like '*windows-x64.msi' } | Select-Object -First 1
+    if (-not $asset) { throw 'asset windows-x64.msi não encontrado na release oficial' }
+    $msi = Join-Path $env:TEMP $asset.name
+    Invoke-WebRequest $asset.browser_download_url -OutFile $msi
+    Registar "A instalar $($asset.name) (pode pedir permissão de administrador)..."
+    $proc = Start-Process msiexec.exe -ArgumentList '/i',('"' + $msi + '"'),'/passive','/norestart' -Wait -PassThru
+    $fc = EncontrarFilmCraft
+    if ($fc) { Registar "FilmCraft instalado: $fc" } else { Registar "FilmCraft: instalador terminou com código $($proc.ExitCode) mas o executável nao foi encontrado; abre https://getartcraft.com/apps/filmcraft" }
+  } catch { Registar ('FilmCraft não instalou: ' + $_.Exception.Message + ' | Oficial: https://getartcraft.com/apps/filmcraft') }
+}
+function InstalarShotcut {
+  $sc = EncontrarShotcut
+  if ($sc) { Registar "Shotcut ja existe e ficou ligado sem reinstalar: $sc"; return }
+  Registar 'Shotcut não encontrado; a instalar pelo winget (Meltytech.Shotcut)...'
+  winget install --id Meltytech.Shotcut --exact --silent --accept-package-agreements --accept-source-agreements
+  AtualizarPathProcesso
+  $sc = EncontrarShotcut
+  if ($sc) { Registar "Shotcut instalado: $sc" } else { Registar 'Shotcut não instalou pelo winget; verifica a ligação e prime Instalar outra vez.' }
+}
 function Instalar {
   Registar 'Installing selected...'
   if ($checks[0].IsChecked) {
@@ -357,7 +466,7 @@ function Instalar {
   }
   if ($checks[5].IsChecked) {
     $desktop = [Environment]::GetFolderPath('Desktop')
-    foreach ($f in 'VISAO-ENABLE-ACCESS-v1.0.0.bat','VISAO-DISABLE-ACCESS-v1.0.0.bat','visao-enable-access-v1.0.0.ps1','visao-disable-access-v1.0.0.ps1') {
+    foreach ($f in 'VISAO-ENABLE-ACCESS.bat','VISAO-DISABLE-ACCESS.bat','visao-enable-access.ps1','visao-disable-access.ps1') {
       Copy-Item (Join-Path $PSScriptRoot $f) $desktop -Force -ErrorAction SilentlyContinue
     }
     Registar 'Enable/disable scripts on desktop.'
@@ -411,13 +520,21 @@ pause
     if (Test-Path $jarvisCmd) { Registar 'OpenJarvis installed (jarvis.cmd found).' }
     else { Registar 'OpenJarvis not found. Install it from its official source, then press Install again.' }
   }
+  if ($checks[10].IsChecked) { $inst=Join-Path $PSScriptRoot 'olhos-maos\INSTALAR-OLHOS-MAOS.ps1'; if (Test-Path $inst) { & $inst; Registar 'Olhos e Maos instalado (tarefa OlhosEMaos, porta 18765).' } else { Registar 'Olhos e Maos: pasta olhos-maos em falta.' } }
+  if ($checks[11].IsChecked) { $inst=Join-Path $PSScriptRoot 'olhos-maos\INSTALAR-PARAR-AGENTE.ps1'; if (Test-Path $inst) { & $inst; Registar 'Parar Agente instalado (botao flutuante, Ctrl+Alt+P).' } else { Registar 'Parar Agente: instalador em falta.' } }
+  if ($checks[12].IsChecked) { $vbs=Join-Path $PSScriptRoot 'conexoes-pc\Conexoes-PC.vbs'; if (Test-Path $vbs) { Registar 'Conexoes do PC pronto (alerta so em conexao nova).' } else { Registar 'Conexoes do PC: pasta conexoes-pc em falta.' } }
+  if ($checks[13].IsChecked) { if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { winget install --id Gyan.FFmpeg --exact --silent --accept-package-agreements --accept-source-agreements }; if (-not (Get-Command yt-dlp -ErrorAction SilentlyContinue)) { winget install --id yt-dlp.yt-dlp --exact --silent --accept-package-agreements --accept-source-agreements }; Registar 'ffmpeg + yt-dlp verificados.' }
+  if ($checks[14].IsChecked) { InstalarFilmCraft }
+  if ($checks[15].IsChecked) { InstalarShotcut }
+  if ($checks[16].IsChecked) { if (Test-Path (Join-Path $PSScriptRoot 'agentes\fila_agentes.py')) { Registar 'Agentes de vídeo prontos (fila local, rato unico).' } else { Registar 'Agentes de vídeo: pasta agentes em falta.' } }
+  if ($checks[17].IsChecked) { if (Test-Path (Join-Path $PSScriptRoot 'voz\gerar_voz_nossa.py')) { Registar 'Voz v1 pronta (gerador + dicionario de pronuncia).' } else { Registar 'Voz v1: pasta voz em falta.' } }
   Registar '=== DONE === Now read CONNECT-TO-AI.md.'
 }
 
 $btnInstalar.Add_Click({ Instalar })
 (Ctl 'BtnTestarGemini').Add_Click({ if ((Ctl 'ComboModoIA').SelectedIndex -eq 1) { ConfigurarGeminiOutra; (Ctl 'TxtResultadoGemini').Text='Modo Outra IA (Google) aplicado. O teste local so corre no modo Local.'; Registar (Ctl 'TxtResultadoGemini').Text } else { TestarGeminiLocal } })
 (Ctl 'ComboModoIA').Add_SelectionChanged({ if ((Ctl 'ComboModoIA').SelectedIndex -eq 1) { ConfigurarGeminiOutra } else { ConfigurarGeminiLocal } })
-$nomesInstalar = @('Tailscale','OpenSSH Server','UltraVNC','Gemini CLI','Proxy Gemini local','Scripts ativar/desativar','UI-TARS Desktop','Unsloth Studio','Ollama','OpenJarvis')
+$nomesInstalar = @('Tailscale','OpenSSH Server','UltraVNC','Gemini CLI','Proxy Gemini local','Scripts ativar/desativar','UI-TARS Desktop','Unsloth Studio','Ollama','OpenJarvis','Olhos e Maos','Parar Agente','Conexoes do PC','ffmpeg + yt-dlp','FilmCraft / ArtCraft','Shotcut portable','Agentes de vídeo','Voz v1')
 function InstalarItem($i) {
   $antes = @($checks | ForEach-Object { $_.IsChecked })
   for ($j=0; $j -lt $checks.Count; $j++) { $checks[$j].IsChecked = ($j -eq $i) }
@@ -425,29 +542,36 @@ function InstalarItem($i) {
   try { Instalar } finally { for ($j=0; $j -lt $checks.Count; $j++) { $checks[$j].IsChecked = $antes[$j] } }
   AtualizarEstados
 }
-function LigarUiTarsRelogio {
-  Registar '=== LIGAR UI-TARS RELOGIO (manual) ==='
+function LigarUiTarsRelogio([string]$motivo = 'manual') {
+  $jaTray = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*UITARS-TRAY.ps1*' -and $_.ProcessId -ne $PID })
+  $jaProcs = @(Get-Process 'UI-TARS' -ErrorAction SilentlyContinue).Count
+  if ($jaTray.Count -gt 0 -and $jaProcs -gt 0) {
+    (Ctl 'EstadoUiTarsRelogio').Text = '● junto ao relógio'
+    Registar "UI-TARS já estava junto ao relógio (processos: $jaProcs), sem duplicar."
+    return
+  }
+  Registar "=== LIGAR UI-TARS RELOGIO ($motivo) =="
   $tray = Join-Path $PSScriptRoot 'UITARS-TRAY.ps1'
-  if (-not (Test-Path $tray)) { Registar "Lancador nao encontrado: $tray"; return }
+  if (-not (Test-Path $tray)) { Registar "Lancador não encontrado: $tray"; return }
   try {
     if (-not (Get-ScheduledTask -TaskName 'VisaoUiTarsManual' -ErrorAction SilentlyContinue)) {
       $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$tray`""
       $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
       $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 0)
-      Register-ScheduledTask -TaskName 'VisaoUiTarsManual' -Action $action -Principal $principal -Settings $settings -Description 'Ligar manualmente UI-TARS junto ao relogio, sem janela' -Force | Out-Null
+      Register-ScheduledTask -TaskName 'VisaoUiTarsManual' -Action $action -Principal $principal -Settings $settings -Description 'Ligar manualmente UI-TARS junto ao relógio, sem janela' -Force | Out-Null
       Registar 'Tarefa manual VisaoUiTarsManual criada.'
     }
     Start-ScheduledTask -TaskName 'VisaoUiTarsManual'
     Start-Sleep -Seconds 3
     $procs = @(Get-Process 'UI-TARS' -ErrorAction SilentlyContinue).Count
     (Ctl 'EstadoUiTarsRelogio').Text = if ($procs -gt 0) { '● junto ao relógio' } else { '○ a iniciar…' }
-    Registar "UI-TARS ligado junto ao relogio, sem janela (processos: $procs). Mostrar/esconder no icone junto ao relogio."
-  } catch { Registar "ERRO a ligar UI-TARS relogio: $($_.Exception.Message)" }
+    Registar "UI-TARS ligado junto ao relógio, sem janela (processos: $procs). Mostrar/esconder no ícone junto ao relógio."
+  } catch { Registar "ERRO a ligar UI-TARS relógio: $($_.Exception.Message)" }
   AtualizarEstados
 }
 function FecharUiTarsRelogio {
   Registar '=== FECHAR UI-TARS RELOGIO ==='
-  # Fecha primeiro o lancador (icone junto ao relogio), para nao voltar a esconder/reabrir,
+  # Fecha primeiro o lancador (icone junto ao relógio), para nao voltar a esconder/reabrir,
   # depois todas as janelas/processos UI-TARS, incluindo duplicadas.
   $lancadores = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*UITARS-TRAY.ps1*' -and $_.ProcessId -ne $PID })
   foreach ($l in $lancadores) { Stop-Process -Id $l.ProcessId -Force -ErrorAction SilentlyContinue }
@@ -456,7 +580,7 @@ function FecharUiTarsRelogio {
   $restam = @(Get-Process 'UI-TARS' -ErrorAction SilentlyContinue).Count
   $restamTray = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*UITARS-TRAY.ps1*' -and $_.ProcessId -ne $PID }).Count
   (Ctl 'EstadoUiTarsRelogio').Text = if ($restam -eq 0 -and $restamTray -eq 0) { '○ fechado' } else { '● ainda aberto' }
-  Registar "UI-TARS relogio fechado: icone=$restamTray processos=$restam."
+  Registar "UI-TARS relógio fechado: ícone=$restamTray processos=$restam."
   AtualizarEstados
 }
 (Ctl 'BtnLigarUiTarsRelogio').Add_Click({ LigarUiTarsRelogio })
@@ -467,13 +591,21 @@ function IniciarItem($i) {
     0 { Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue; $job=Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }; if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job; Registar 'Tailscale sign-in pending.' }; Remove-Job $job -Force -ErrorAction SilentlyContinue }
     1 { try { Start-Service sshd -ErrorAction Stop; Registar 'sshd a correr.' } catch { Registar 'sshd ja corria ou precisa de administrador.' } }
     2 { try { Start-Service uvnc_service -ErrorAction Stop; Registar 'UltraVNC a correr.' } catch { Registar 'UltraVNC ja corria ou precisa de administrador.' } }
-    3 { $gem=CaminhoGemini; if ($gem) { ConfigurarGeminiLocal; Start-Process powershell.exe -ArgumentList '-NoExit','-Command',("& '$gem'"); Registar 'Gemini CLI iniciado (local Unsloth fast-chat).' } else { Registar 'Gemini CLI nao instalado; prime Instalar primeiro (instala Node.js LTS + @google/gemini-cli).' } }
-    4 { $proxy=Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py'; if (Test-Path $proxy) { Start-Process python.exe -ArgumentList $proxy -WindowStyle Hidden; Registar 'Proxy Gemini iniciado.' } else { Registar 'Proxy Gemini nao encontrado; instala primeiro.' } }
+    3 { $gem=CaminhoGemini; if ($gem) { ConfigurarGeminiLocal; Start-Process powershell.exe -ArgumentList '-NoExit','-Command',("& '$gem'"); Registar 'Gemini CLI iniciado (local Unsloth fast-chat).' } else { Registar 'Gemini CLI não instalado; prime Instalar primeiro (instala Node.js LTS + @google/gemini-cli).' } }
+    4 { $proxy=Join-Path $env:USERPROFILE 'proxy-gemini-unsloth.py'; if (Test-Path $proxy) { IniciarDestacado 'proxy-gemini' ('python.exe "' + $proxy + '"') | Out-Null; Registar 'Proxy Gemini iniciado.' } else { Registar 'Proxy Gemini não encontrado; instala primeiro.' } }
     5 { Registar 'Scripts ativar/desativar prontos na area de trabalho.' }
     6 { LigarUiTarsRelogio }
     7 { $checksIA[3].IsChecked=$true; IniciarServicosIA }
     8 { $checksIA[0].IsChecked=$true; IniciarServicosIA }
-    9 { $jarvisCmd=Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd'; $jarvisBat=Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'; if (Test-Path $jarvisBat) { Start-Process $jarvisBat; Registar 'OpenJarvis iniciado.' } elseif (Test-Path $jarvisCmd) { Start-Process powershell.exe -ArgumentList '-NoExit','-Command',("& '$jarvisCmd' chat"); Registar 'OpenJarvis iniciado (jarvis chat).' } else { Registar 'OpenJarvis nao encontrado; instala primeiro.' } }
+    9 { $jarvisCmd=Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd'; $jarvisBat=Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'; if (Test-Path $jarvisBat) { IniciarDestacado 'openjarvis' ('call "' + $jarvisBat + '"') | Out-Null; Registar 'OpenJarvis iniciado.' } elseif (Test-Path $jarvisCmd) { IniciarDestacado 'openjarvis' ('call "' + $jarvisCmd + '" chat') | Out-Null; Registar 'OpenJarvis iniciado (jarvis chat, destacado).' } else { Registar 'OpenJarvis não encontrado; instala primeiro.' } }
+    10 { $parar=Join-Path $PSScriptRoot 'olhos-maos\parar_agente.py'; if (Test-Path $parar) { & python.exe $parar ligar | Out-Null; Registar 'Olhos e Maos ligado explicitamente pelo menu (trava removida, 127.0.0.1:18765).' } else { Registar 'Olhos e Maos: instala primeiro (cria a tarefa OlhosEMaos).' } }
+    11 { try { Start-ScheduledTask -TaskName 'OlhosEMaosParar' -ErrorAction Stop; Registar 'Parar Agente visivel (X vermelho, Ctrl+Alt+P).' } catch { Registar 'Parar Agente: instala primeiro.' } }
+    12 { $vbs=Join-Path $PSScriptRoot 'conexoes-pc\Conexoes-PC.vbs'; if (Test-Path $vbs) { Start-Process wscript.exe -ArgumentList ('"'+$vbs+'"'); Registar 'Conexoes do PC iniciado (so alerta conexao nova).' } else { Registar 'Conexoes do PC em falta.' } }
+    13 { Registar ('ffmpeg: ' + [bool](Get-Command ffmpeg -ErrorAction SilentlyContinue) + ' yt-dlp: ' + [bool](Get-Command yt-dlp -ErrorAction SilentlyContinue)) }
+    14 { $fc=EncontrarFilmCraft; if ($fc) { Start-Process $fc; Registar "FilmCraft aberto: $fc" } else { Registar 'FilmCraft não encontrado; prime Instalar.' } }
+    15 { $sc=EncontrarShotcut; if ($sc) { Start-Process $sc; Registar "Shotcut aberto: $sc" } else { Registar 'Shotcut não encontrado; prime Instalar.' } }
+    16 { Registar 'Agentes de vídeo: fila local pronta (agentes\fila_agentes.py), corre por tarefa.' }
+    17 { Registar 'Voz v1: gerador pronto (voz\gerar_voz_nossa.py), corre por tarefa.' }
   }
   AtualizarEstados
 }
@@ -485,11 +617,19 @@ function PararItem($i) {
     2 { try { Stop-Service uvnc_service -Force -ErrorAction Stop } catch {}; Stop-Process -Name winvnc -Force -ErrorAction SilentlyContinue; Registar 'UltraVNC parado (winvnc fechado).' }
     3 { PararPorPadrao 'Gemini CLI' @('*gemini*') }
     4 { PararPorPadrao 'Proxy Gemini' @('*proxy-gemini*') }
-    5 { Registar 'Scripts nao sao um servico em execucao.' }
+    5 { Registar 'Scripts não são um serviço em execução.' }
     6 { FecharUiTarsRelogio }
     7 { PararPorPorta 'Unsloth' 8888; PararPorPadrao 'Unsloth' @('*unsloth*','*llama-server*') }
     8 { Stop-Process -Name 'ollama','ollama app' -Force -ErrorAction SilentlyContinue; PararPorPorta 'Ollama' 11434; Registar 'Ollama parado.' }
     9 { PararPorPadrao 'OpenJarvis' @('*openjarvis*','*jarvis.cmd*','*jarvis chat*') }
+    10 { $parar=Join-Path $PSScriptRoot 'olhos-maos\parar_agente.py'; if (Test-Path $parar) { & python.exe $parar parar | Out-Null; Registar 'Olhos e Maos parado com trava persistente (so Ligar explicito o volta a ativar).' } else { PararPorPadrao 'Olhos e Maos' @('*olhos_maos.py*') } }
+    11 { PararPorPadrao 'Parar Agente' @('*parar_agente.py*') }
+    12 { PararPorPadrao 'Conexoes do PC' @('*Conexoes-PC.ps1*') }
+    13 { Registar 'ffmpeg/yt-dlp são ferramentas, não serviço.' }
+    14 { Stop-Process -Name filmcraft -Force -ErrorAction SilentlyContinue; Registar 'FilmCraft fechado.' }
+    15 { Stop-Process -Name shotcut -Force -ErrorAction SilentlyContinue; Registar 'Shotcut fechado.' }
+    16 { Registar 'Agentes de vídeo correm por tarefa, sem serviço.' }
+    17 { Registar 'Voz v1 corre por tarefa, sem serviço.' }
   }
   AtualizarEstados
 }
@@ -506,9 +646,20 @@ function AtualizarEstados {
   $estados += $(if (PortaAberta 11434) {'● pronto'} else {'○ parado'})
   $pJarvis = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*openjarvis*' -or $_.CommandLine -like '*jarvis chat*' }
   $estados += $(if ($pJarvis) {'● pronto'} elseif (Test-Path (Join-Path $env:LOCALAPPDATA 'OpenJarvis\bin\jarvis.cmd')) {'○ fechado'} else {'○ em falta'})
-  for ($i=0; $i -lt 10; $i++) { $tb=Ctl ("Estado$i"); if ($tb) { $tb.Text=$estados[$i]; $tb.Foreground=if ($estados[$i] -like '●*') {'#15803D'} else {'#B45309'} } }
+  $estados += $(if (PortaAberta 18765) {'● pronto'} elseif (Test-Path (Join-Path $PSScriptRoot 'olhos-maos\app\olhos_maos.py')) {'○ fechado'} else {'○ em falta'})
+  $pParar = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*parar_agente.py*' }
+  $estados += $(if ($pParar) {'● pronto'} elseif (Test-Path (Join-Path $PSScriptRoot 'olhos-maos\parar_agente.py')) {'○ fechado'} else {'○ em falta'})
+  $pConex = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*Conexoes-PC.ps1*' }
+  $estados += $(if ($pConex) {'● pronto'} elseif (Test-Path (Join-Path $PSScriptRoot 'conexoes-pc\Conexoes-PC.ps1')) {'○ fechado'} else {'○ em falta'})
+  $estados += $(if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -and (Get-Command yt-dlp -ErrorAction SilentlyContinue)) {'● pronto'} else {'○ em falta'})
+  $estados += $(if (Get-Process filmcraft -ErrorAction SilentlyContinue) {'● pronto'} elseif (EncontrarFilmCraft) {'○ fechado'} else {'○ em falta'})
+  $scExe=EncontrarShotcut
+  $estados += $(if (Get-Process shotcut -ErrorAction SilentlyContinue) {'● pronto'} elseif ($scExe) {'○ fechado'} else {'○ em falta'})
+  $estados += $(if (Test-Path (Join-Path $PSScriptRoot 'agentes\fila_agentes.py')) {'● pronto'} else {'○ em falta'})
+  $estados += $(if (Test-Path (Join-Path $PSScriptRoot 'voz\gerar_voz_nossa.py')) {'● pronto'} else {'○ em falta'})
+  for ($i=0; $i -lt 18; $i++) { $tb=Ctl ("Estado$i"); if ($tb) { $tb.Text=$estados[$i]; $tb.Foreground=if ($estados[$i] -like '●*') {'#15803D'} else {'#B45309'} } }
 }
-for ($i=0; $i -lt 10; $i++) {
+for ($i=0; $i -lt 18; $i++) {
   $idx=$i
   (Ctl ("BtnInst$idx")).Add_Click({ InstalarItem $idx }.GetNewClosure())
   (Ctl ("BtnStart$idx")).Add_Click({ IniciarItem $idx }.GetNewClosure())
@@ -529,7 +680,7 @@ function ServicosAcesso($acao) {
     try {
       $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$enc
       Registar "Administrador: codigo $($p.ExitCode)."
-    } catch { Registar "Sem permissao de administrador: $($_.Exception.Message)" }
+    } catch { Registar "Sem permissão de administrador: $($_.Exception.Message)" }
   }
   Start-Sleep -Milliseconds 800
 }
@@ -571,17 +722,17 @@ function IniciarTudo {
   $job = Start-Job { & 'C:\Program Files\Tailscale\tailscale.exe' up }; if (-not (Wait-Job $job -Timeout 20)) { Stop-Job $job; Registar 'Tailscale sign-in pending in the browser.' }; Remove-Job $job -Force -ErrorAction SilentlyContinue
   Start-Process 'C:\Program Files\Tailscale\tailscale-ipn.exe' -ErrorAction SilentlyContinue
   Registar 'Tailscale open.'
-  foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s ja estava a correr ou precisa de administrador." } }
-  if (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue) { Registar 'UI-TARS already running.' }
-  else { try { Start-Process (Join-Path $env:LOCALAPPDATA 'UiTars\UI-TARS.exe') -ErrorAction Stop; Registar 'UI-TARS started.' } catch { Registar "UI-TARS FAILED to start: $($_.Exception.Message)" } }
-  try { Start-Process 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'VISAO-PC-TRAY-v1.0.0.ps1') -ErrorAction Stop; Registar 'Tray icon started.' } catch { Registar "Tray icon FAILED to start: $($_.Exception.Message)" }
+  foreach ($s in 'sshd','uvnc_service') { try { Start-Service $s -ErrorAction Stop; Registar "$s a correr." } catch { Registar "$s já estava a correr ou precisa de administrador." } }
+  # UI-TARS sempre pelo lancador junto ao relógio (escondido, sem janela solta)
+  LigarUiTarsRelogio 'iniciar tudo'
+  try { $vbsTray = Join-Path $PSScriptRoot 'VISAO-PC-TRAY.vbs'; if (Test-Path $vbsTray) { Start-Process wscript.exe -ArgumentList ('"' + $vbsTray + '"') } else { IniciarDestacado 'visao-pc-tray' ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'VISAO-PC-TRAY.ps1') + '"') | Out-Null }; Registar 'Tray icon started (destacado, sem prompt).' } catch { Registar "Tray icon FAILED to start: $($_.Exception.Message)" }
   IniciarServicosIA
   Registar 'Everything enabled.'
 }
 function PararPorPadrao($nome, $padroes) {
   $achou = $false
   Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-    Where-Object { $proc = $_; $proc.ProcessId -ne $PID -and $proc.CommandLine -notlike '*MENU-VISAO-PC*' -and (@($padroes | Where-Object { $proc.CommandLine -like $_ -or $proc.ExecutablePath -like $_ }).Count -gt 0) } |
+    Where-Object { $proc = $_; $proc.ProcessId -ne $PID -and $proc.CommandLine -notlike '*MENU-VISAO-PC*' -and $proc.CommandLine -notlike '*VISAO-PC-TRAY*' -and (@($padroes | Where-Object { $proc.CommandLine -like $_ -or $proc.ExecutablePath -like $_ }).Count -gt 0) } |
     ForEach-Object { $achou = $true; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Registar "$nome stopped (PID $($_.ProcessId))." }
   if (-not $achou) { Registar "$nome was not running." }
 }
@@ -595,7 +746,7 @@ function PararPorPorta($nome, $porta) {
 }
 function PararTudo {
   $pt = ($lang.SelectedIndex -eq 0)
-  if ($pt) { $msg = 'Parar tudo descarrega/para o Unsloth, ComfyUI, Ollama/OpenJarvis e OpenCode, fecha o UI-TARS e o icone do relogio e para UltraVNC, SSH e Tailscale. Liberta RAM e VRAM para jogar. O assistente perde o acesso a este PC ate carregares em Iniciar tudo. Continuar?' ; $tit = 'Parar tudo' }
+  if ($pt) { $msg = 'Parar tudo descarrega/para o Unsloth, ComfyUI, Ollama/OpenJarvis e OpenCode, fecha o UI-TARS e o ícone do relógio e para UltraVNC, SSH e Tailscale. Liberta RAM e VRAM para jogar. O assistente perde o acesso a este PC até carregares em Iniciar tudo. Continuar?' ; $tit = 'Parar tudo' }
   else { $msg = 'Stop everything unloads/stops Unsloth, ComfyUI, Ollama/OpenJarvis and OpenCode, closes UI-TARS and the tray icon and stops UltraVNC, SSH and Tailscale. It frees RAM and VRAM for gaming. The assistant loses access to this PC until you press Start everything. Continue?' ; $tit = 'Stop everything' }
   $r = [System.Windows.Forms.MessageBox]::Show($msg, $tit, 'YesNo', 'Warning')
   if ($r -ne 'Yes') { Registar 'Stop everything cancelled.'; return }
@@ -669,6 +820,98 @@ $btnIniciar.Add_Click({ IniciarTudo })
 $btnVerificar.Add_Click({ Verificar })
 $btnParar.Add_Click({ PararTudo })
 
+# Olhos e mãos (UI-TARS): campos de configuração para modelos locais
+$script:caminhoUiTarsSetting = Join-Path $env:APPDATA 'ui-tars-desktop\ui_tars.setting.json'
+function LerSettingUiTars {
+  if (Test-Path $script:caminhoUiTarsSetting) {
+    try { return (Get-Content $script:caminhoUiTarsSetting -Raw | ConvertFrom-Json) } catch { return $null }
+  }
+  return $null
+}
+function CarregarOlhos {
+  $j = LerSettingUiTars
+  if ($j) {
+    if ($j.vlmProvider) { (Ctl 'ComboOlhosFornecedor').Text = [string]$j.vlmProvider }
+    if ($j.vlmBaseUrl) { (Ctl 'TxtOlhosUrl').Text = [string]$j.vlmBaseUrl }
+    if ($j.vlmModelName) { (Ctl 'TxtOlhosModelo').Text = [string]$j.vlmModelName }
+    (Ctl 'ChkOlhosResponses').IsChecked = [bool]$j.useResponsesApi
+    $n = ([string]$j.vlmApiKey).Length
+    if ($n -gt 0) { (Ctl 'EstadoOlhosChave').Text = "Chave atual presente ($n caracteres). Vazio mantem." }
+    else { (Ctl 'EstadoOlhosChave').Text = 'Sem chave guardada no UI-TARS.' }
+  } else {
+    (Ctl 'EstadoOlhosChave').Text = 'UI-TARS ainda sem definições guardadas.'
+  }
+}
+function ChaveOlhosAtual {
+  $nova = (Ctl 'PwdOlhosChave').Password
+  if ($nova) { return $nova }
+  $j = LerSettingUiTars
+  if ($j) { return [string]$j.vlmApiKey }
+  return ''
+}
+function TestarOlhos {
+  $res = Ctl 'TxtResultadoOlhos'
+  $url = (Ctl 'TxtOlhosUrl').Text.Trim().TrimEnd('/')
+  $modelo = (Ctl 'TxtOlhosModelo').Text.Trim()
+  if (-not $url) { $res.Text = 'URL base vazia.'; Registar $res.Text; return }
+  try {
+    $headers = @{}
+    $chave = ChaveOlhosAtual
+    # Ollama local nao precisa de chave; nao enviar a do Unsloth para la
+    if ($chave -and $url -notmatch ':11434') { $headers['Authorization'] = 'Bearer ' + $chave }
+    $r = Invoke-RestMethod ($url + '/models') -Headers $headers -TimeoutSec 20
+    $ids = @($r.data | ForEach-Object { $_.id })
+    $tem = if ($ids -contains $modelo) { 'modelo presente na lista' } else { 'modelo NAO aparece na lista (pode ser alias)' }
+    $res.Text = "OK $($url)/models respondeu. Modelos: $($ids.Count). '$modelo': $tem."
+  } catch {
+    $res.Text = "Sem resposta de $url/models : $($_.Exception.Message)"
+  }
+  Registar ('Olhos e mãos (UI-TARS): ' + $res.Text)
+}
+function AplicarOlhos {
+  $res = Ctl 'TxtResultadoOlhos'
+  try {
+    $j = LerSettingUiTars
+    if (-not $j) { $j = [pscustomobject]@{ language='en'; operator='Local Computer Operator'; maxLoopCount=100; loopIntervalInMs=1000; searchEngineForBrowser='google'; reportStorageBaseUrl=''; utioBaseUrl='' } }
+    $dir = Split-Path $script:caminhoUiTarsSetting -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    if (Test-Path $script:caminhoUiTarsSetting) {
+      $bak = $script:caminhoUiTarsSetting + '.bak-antes-olhos-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+      Copy-Item $script:caminhoUiTarsSetting $bak -Force
+    }
+    $j | Add-Member -NotePropertyName vlmProvider -NotePropertyValue (Ctl 'ComboOlhosFornecedor').Text.Trim() -Force
+    $j | Add-Member -NotePropertyName vlmBaseUrl -NotePropertyValue (Ctl 'TxtOlhosUrl').Text.Trim() -Force
+    $j | Add-Member -NotePropertyName vlmModelName -NotePropertyValue (Ctl 'TxtOlhosModelo').Text.Trim() -Force
+    $j | Add-Member -NotePropertyName useResponsesApi -NotePropertyValue ([bool](Ctl 'ChkOlhosResponses').IsChecked) -Force
+    $nova = (Ctl 'PwdOlhosChave').Password
+    if ($nova) { $j | Add-Member -NotePropertyName vlmApiKey -NotePropertyValue $nova -Force }
+    $json = $j | ConvertTo-Json -Depth 5
+    [IO.File]::WriteAllText($script:caminhoUiTarsSetting, $json, (New-Object Text.UTF8Encoding($false)))
+    (Ctl 'PwdOlhosChave').Clear()
+    CarregarOlhos
+    $res.Text = "Aplicado ao UI-TARS: $((Ctl 'ComboOlhosFornecedor').Text) | $((Ctl 'TxtOlhosUrl').Text) | modelo $((Ctl 'TxtOlhosModelo').Text). Fecha e volta a ligar o UI-TARS (botoes na guia Principal) para ele reler."
+    Registar ('Olhos e mãos (UI-TARS): ' + $res.Text)
+  } catch {
+    $res.Text = "ERRO a aplicar ao UI-TARS: $($_.Exception.Message)"
+    Registar $res.Text
+  }
+}
+(Ctl 'BtnOlhosUnsloth').Add_Click({
+  (Ctl 'ComboOlhosFornecedor').Text = 'Hugging Face for UI-TARS-1.5'
+  (Ctl 'TxtOlhosUrl').Text = $txtDef[0].Text
+  (Ctl 'TxtOlhosModelo').Text = $txtDef[2].Text
+  (Ctl 'TxtResultadoOlhos').Text = 'Predefinição Unsloth: URL e modelo dos Modelos locais. Testa a ligação e aplica.'
+})
+(Ctl 'BtnOlhosOllama').Add_Click({
+  (Ctl 'ComboOlhosFornecedor').Text = 'Hugging Face for UI-TARS-1.5'
+  (Ctl 'TxtOlhosUrl').Text = $txtDef[1].Text
+  (Ctl 'TxtOlhosModelo').Text = 'qwen3.5:2b'
+  (Ctl 'TxtResultadoOlhos').Text = 'Predefinição Ollama: modelo de visão qwen3.5:2b (edita se tiveres outro). Sem chave. Testa a ligação e aplica.'
+})
+(Ctl 'BtnOlhosTestar').Add_Click({ TestarOlhos })
+(Ctl 'BtnOlhosAplicar').Add_Click({ AplicarOlhos })
+CarregarOlhos
+
 # Restore saved choices if present
 try {
   $cfgPath = Join-Path $PSScriptRoot 'visao-pc-config.json'
@@ -678,6 +921,11 @@ try {
     if ($null -ne $cfgSaved.comfyui) { $checksIA[1].IsChecked = [bool]$cfgSaved.comfyui }
     if ($null -ne $cfgSaved.openjarvis) { $checksIA[2].IsChecked = [bool]$cfgSaved.openjarvis }
     if ($null -ne $cfgSaved.unsloth) { $checksIA[3].IsChecked = [bool]$cfgSaved.unsloth }
+    if ($cfgSaved.olhos_fornecedor) { (Ctl 'ComboOlhosFornecedor').Text = [string]$cfgSaved.olhos_fornecedor }
+    if ($cfgSaved.olhos_url) { (Ctl 'TxtOlhosUrl').Text = [string]$cfgSaved.olhos_url }
+    if ($cfgSaved.olhos_modelo) { (Ctl 'TxtOlhosModelo').Text = [string]$cfgSaved.olhos_modelo }
+    if ($null -ne $cfgSaved.olhos_responses) { (Ctl 'ChkOlhosResponses').IsChecked = [bool]$cfgSaved.olhos_responses }
+    if ($null -ne $cfgSaved.olhos_arranque_junto) { (Ctl 'ChkUiTarsJunto').IsChecked = [bool]$cfgSaved.olhos_arranque_junto }
   }
 } catch { }
 function PortaAberta($porta) {
@@ -689,17 +937,17 @@ function IniciarServicosIA {
     else {
       $ollamaExe = (Get-Command ollama -ErrorAction SilentlyContinue).Source
       if (-not $ollamaExe) { $ollamaExe = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe' }
-      if (Test-Path $ollamaExe) { Start-Process $ollamaExe -ArgumentList 'serve' -WindowStyle Hidden; Registar 'Ollama started.' }
+      if (Test-Path $ollamaExe) { IniciarDestacado 'ollama' ('"' + $ollamaExe + '" serve') | Out-Null; Registar 'Ollama started.' }
       else { Registar 'Ollama not found.' }
     }
   }
   if ($checksIA[1].IsChecked) {
     if (PortaAberta 8188) { Registar 'ComfyUI already running.' }
-    elseif (Test-Path (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat')) { Start-Process (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat') -WindowStyle Hidden; Registar 'ComfyUI started.' }
+    elseif (Test-Path (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat')) { IniciarDestacado 'comfyui' ('call "' + (Join-Path $env:USERPROFILE 'visao-local\ComfyUI.bat') + '"') | Out-Null; Registar 'ComfyUI started.' }
     else { Registar 'ComfyUI.bat not found.' }
   }
   if ($checksIA[2].IsChecked) {
-    if (Test-Path (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat')) { Start-Process (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat'); Registar 'OpenJarvis started.' }
+    if (Test-Path (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat')) { IniciarDestacado 'openjarvis' ('call "' + (Join-Path $env:USERPROFILE 'visao-local\OpenJarvis.bat') + '"') | Out-Null; Registar 'OpenJarvis started.' }
     else { Registar 'OpenJarvis.bat not found.' }
   }
   if ($checksIA[3].IsChecked) {
@@ -748,7 +996,7 @@ function AtualizarArranqueServicos {
       $wsh = New-Object -ComObject WScript.Shell
       $atalho = $wsh.CreateShortcut($atalhoArranqueServicos)
       $atalho.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-      $atalho.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $PSScriptRoot 'MENU-VISAO-PC-COMPACTO.ps1') + '" -IniciarServicosArranque'
+      $atalho.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $PSScriptRoot 'MENU-VISAO-PC.ps1') + '" -IniciarServicosArranque'
       $atalho.WorkingDirectory = $PSScriptRoot
       $atalho.Description = 'Visao PC: start all services with Windows'
       $atalho.Save()
@@ -762,8 +1010,9 @@ function AtualizarArranqueServicos {
   }
 }
 
+
 function GuardarDefinicoes {
-  $cfg = @{ unsloth_url=$txtDef[0].Text; ollama_url=$txtDef[1].Text; modelo_local=$txtDef[2].Text; modelo_gemini=$txtDef[3].Text; ollama=$checksIA[0].IsChecked; comfyui=$checksIA[1].IsChecked; openjarvis=$checksIA[2].IsChecked; unsloth=$checksIA[3].IsChecked }
+  $cfg = @{ unsloth_url=$txtDef[0].Text; ollama_url=$txtDef[1].Text; modelo_local=$txtDef[2].Text; modelo_gemini=$txtDef[3].Text; ollama=$checksIA[0].IsChecked; comfyui=$checksIA[1].IsChecked; openjarvis=$checksIA[2].IsChecked; unsloth=$checksIA[3].IsChecked; olhos_fornecedor=(Ctl 'ComboOlhosFornecedor').Text; olhos_url=(Ctl 'TxtOlhosUrl').Text; olhos_modelo=(Ctl 'TxtOlhosModelo').Text; olhos_responses=[bool](Ctl 'ChkOlhosResponses').IsChecked; olhos_arranque_junto=[bool](Ctl 'ChkUiTarsJunto').IsChecked }
   $cfg | ConvertTo-Json | Set-Content (Join-Path $PSScriptRoot 'visao-pc-config.json') -Encoding UTF8
   Registar 'Definicoes guardadas em visao-pc-config.json'
 }
@@ -1103,7 +1352,8 @@ $lang.Add_SelectionChanged({
     (Ctl 'Subtitulo').Text='Dar acesso ao assistente · rede privada Tailscale'; (Ctl 'EstadoLigacao').Text='Ligado'
     (Ctl 'TabPrincipal').Header='Principal'; (Ctl 'TabInstalar').Header='Instalar'; (Ctl 'TabDefinicoes').Header='Definições'; (Ctl 'HInstalar').Text='INSTALAR'; (Ctl 'HModelos').Text='MODELOS LOCAIS'; (Ctl 'HServicos').Text='SERVIÇOS LOCAIS DE IA'; (Ctl 'HRegisto').Text='REGISTO'
     (Ctl 'LblModeloLocal').Text='Modelo local'; (Ctl 'LblModeloGemini').Text='Modelo Gemini'
-    (Ctl 'TxtArranqueSistema').Text='Iniciar com o Windows'; (Ctl 'TxtArranqueServicos').Text='Iniciar todos os serviços com o Windows'
+    (Ctl 'HOlhos').Text='OLHOS E MÃOS (UI-TARS) — MODELOS LOCAIS'; (Ctl 'LblOlhosFornecedor').Text='Fornecedor'; (Ctl 'LblOlhosModelo').Text='Modelo (visão)'; (Ctl 'LblOlhosUrl').Text='URL base (OpenAI compatível)'; (Ctl 'LblOlhosChave').Text='Chave API (vazio mantém a atual)'; (Ctl 'TxtOlhosResponses').Text='Usar Responses API'; (Ctl 'BtnOlhosUnsloth').Content='Usar Unsloth'; (Ctl 'BtnOlhosOllama').Content='Usar Ollama'; (Ctl 'BtnOlhosTestar').Content='Testar ligação'; (Ctl 'BtnOlhosAplicar').Content='Aplicar ao UI-TARS'
+    (Ctl 'TxtArranqueSistema').Text='Iniciar com o Windows'; (Ctl 'TxtArranqueServicos').Text='Iniciar todos os serviços com o Windows'; (Ctl 'TxtUiTarsJunto').Text='Iniciar UI-TARS junto com o Visão PC (escondido, só no relógio)'
     (Ctl 'NotaServicos').Text='Sem janelas abertas: fechado sem matar, sempre disponível junto ao relógio.'
     $btnInstalar.Content='Instalar selecionados'; $btnLigar.Content='Ativar acesso'; $btnDesligar.Content='Desativar acesso'
     $btnIniciar.Content='Iniciar tudo'; $btnVerificar.Content='Verificar tudo'; $btnParar.Content='Parar tudo'
@@ -1115,7 +1365,8 @@ $lang.Add_SelectionChanged({
     (Ctl 'Subtitulo').Text='Give the assistant access · private Tailscale network'; (Ctl 'EstadoLigacao').Text='Connected'
     (Ctl 'TabPrincipal').Header='Main'; (Ctl 'TabDefinicoes').Header='Settings'; (Ctl 'HInstalar').Text='INSTALL'; (Ctl 'HModelos').Text='LOCAL MODELS'; (Ctl 'HServicos').Text='LOCAL AI SERVICES'; (Ctl 'HRegisto').Text='LOG'
     (Ctl 'LblModeloLocal').Text='Local model'; (Ctl 'LblModeloGemini').Text='Gemini model'
-    (Ctl 'TxtArranqueSistema').Text='Start with Windows'; (Ctl 'TxtArranqueServicos').Text='Start all services with Windows'
+    (Ctl 'HOlhos').Text='EYES AND HANDS (UI-TARS) — LOCAL MODELS'; (Ctl 'LblOlhosFornecedor').Text='Provider'; (Ctl 'LblOlhosModelo').Text='Model (vision)'; (Ctl 'LblOlhosUrl').Text='Base URL (OpenAI compatible)'; (Ctl 'LblOlhosChave').Text='API key (empty keeps current)'; (Ctl 'TxtOlhosResponses').Text='Use Responses API'; (Ctl 'BtnOlhosUnsloth').Content='Use Unsloth'; (Ctl 'BtnOlhosOllama').Content='Use Ollama'; (Ctl 'BtnOlhosTestar').Content='Test connection'; (Ctl 'BtnOlhosAplicar').Content='Apply to UI-TARS'
+    (Ctl 'TxtArranqueSistema').Text='Start with Windows'; (Ctl 'TxtArranqueServicos').Text='Start all services with Windows'; (Ctl 'TxtUiTarsJunto').Text='Start UI-TARS together with Visao PC (hidden, tray only)'
     (Ctl 'NotaServicos').Text='No open windows: closed without killing, always available in the tray.'
     $btnInstalar.Content='Install selected'; $btnLigar.Content='Enable access'; $btnDesligar.Content='Disable access'
     $btnIniciar.Content='Start everything'; $btnVerificar.Content='Check everything'; $btnParar.Content='Stop everything'
@@ -1125,6 +1376,22 @@ $lang.Add_SelectionChanged({
     (Ctl 'Nome4').Text='Local Gemini proxy'; (Ctl 'Nome5').Text='Enable/disable scripts'
   }
 })
+# Caixa "Iniciar UI-TARS junto com o Visao PC": guarda logo na configuracao
+# (o tray le olhos_arranque_junto ao arrancar) e, ao marcar, liga ja.
+function GuardarUiTarsJunto {
+  try {
+    $cfgPath = Join-Path $PSScriptRoot 'visao-pc-config.json'
+    $cfg = @{}
+    if (Test-Path $cfgPath) { (Get-Content $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } }
+    $cfg['olhos_arranque_junto'] = [bool](Ctl 'ChkUiTarsJunto').IsChecked
+    $cfg | ConvertTo-Json | Set-Content $cfgPath -Encoding UTF8
+    Registar ("Iniciar UI-TARS junto com o Visao PC: " + $(if ((Ctl 'ChkUiTarsJunto').IsChecked) { 'ON' } else { 'OFF' }))
+  } catch { Registar "ERRO a guardar arranque junto do UI-TARS: $($_.Exception.Message)" }
+}
+(Ctl 'ChkUiTarsJunto').Add_Checked({ GuardarUiTarsJunto; LigarUiTarsRelogio 'junto com o Visao PC' })
+(Ctl 'ChkUiTarsJunto').Add_Unchecked({ GuardarUiTarsJunto })
 if ($IniciarServicosArranque) { IniciarTodosServicos; return }
 AtualizarEstados
+# Abrir o Visao PC tambem liga o UI-TARS escondido, se a caixa estiver marcada
+if ((Ctl 'ChkUiTarsJunto').IsChecked) { LigarUiTarsRelogio 'junto com o Visao PC' }
 [void]$form.ShowDialog()

@@ -1,8 +1,8 @@
 # Teste Shotcut portátil grátis — 2026-12-26
 
-- PC limpo DESKTOP-N7Q161I, conta Emily, identidade verificada.
+- PC limpo PC limpo de teste, conta de teste, identidade verificada.
 - Shotcut 26.11.15 portátil oficial (GitHub mltframework), zip 196.097.953 bytes,
-  extraído para C:\Users\Emily\ShotcutPortable\Shotcut (476 MB), sem pagar, sem conta.
+  extraído para %USERPROFILE%\ShotcutPortable\Shotcut (476 MB), sem pagar, sem conta.
 - Aberto visivelmente com Olhos e Mãos v2.5 em tray, rato humano só quando agir.
 - Clip reel-tapo-c210-voznossa.mp4 acrescentado à timeline com tecla A:
   projeto vertical 1080x1920 30 fps automático.

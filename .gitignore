@@ -4,3 +4,10 @@ __pycache__/
 .env
 *password*
 *senha*
+visao-pc-config.json
+agente-parado.json
+velocidade.json
+token.txt
+*.bak-*
+visao-pc-conexoes-conhecidas.txt
+install-visao-pc.log

@@ -2,7 +2,7 @@
 
 Decisão do Wagner (2026-12-26): criar uma voz nossa treinada
 localmente, adulta masculina rouca e grave tipo Santa, pronúncia
-portuguesa correta. Tudo local no PC limpo DESKTOP-N7Q161I, sem
+portuguesa correta. Tudo local no PC limpo PC limpo de teste, sem
 tokens de geração; tokens só para operar rato/teclado, janela de
 trabalho visível à frente com Olhos e Mãos.
 
@@ -26,7 +26,7 @@ trabalho visível à frente com Olhos e Mãos.
 ## Como gerar com ela (local, nesse PC)
 1. Janela visível: abrir `TRABALHO-VOZ-NOSSA.txt` no Bloco de
    Notas e trazê-la para a frente com Olhos e Mãos.
-2. Correr `python C:\Users\Emily\reels-so\voz-nossa\gerar_voz_nossa.py`
+2. Correr `python voz\gerar_voz_nossa.py`
    — gera amostras em `voz-nossa\amostras\`, regista cada passo na
    janela visível e em `voz-nossa-resultados.txt`, transcreve com
    Whisper local.

@@ -7,7 +7,7 @@
 ## Programas instalados pelo menu/instalador
 - Tailscale (rede privada) — login com a tua conta.
 - OpenSSH Server (comandos remotos) — chave pública do assistente.
-- UltraVNC (ecrã, rato, teclado) — palavra-passe definida por ti.
+- UltraVNC (ecrã, rato, teclado) — só localhost, por túnel SSH.
 - Gemini CLI (agente local) — precisa Node.js 20+.
 - UI-TARS Desktop (agente gráfico local) — opcional, site oficial.
 - Unsloth Studio (modelo local) — opcional, para IA local.
@@ -25,5 +25,5 @@ Instalar: `pip install -r requirements.txt`
 6. Ícone Visão PC no relógio.
 
 ## Verificar
-Corre `CHECK-REQUIREMENTS-v1.0.0.bat`: mostra o que está
+Corre `CHECK-REQUIREMENTS.bat`: mostra o que está
 instalado, a correr, ou em falta, sem alterar nada.

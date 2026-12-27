@@ -1,20 +1,32 @@
-param(
+﻿param(
     [switch]$Once,
     [switch]$InstallStartup
 )
 
-# Conexoes-PC - monitor read-only de ligacoes de entrada ao PC.
-# Mostra quem esta ligado (SSH, VNC, RDP e servicos locais de IA).
-# Alerta (balao + som) SO para um aparelho/servico realmente novo:
-# - ligacoes ja existentes no arranque nunca alertam;
+# Conexões-PC - monitor read-only de ligações de entrada ao PC.
+# Mostra quem esta ligado (SSH, VNC, RDP e serviços locais de IA).
+# Alerta (balão + som) SO para um aparelho/serviço realmente novo:
+# - ligações ja existentes no arranque nunca alertam;
 # - varias sessoes TCP do mesmo aparelho (ex.: comandos SSH seguidos,
-#   cada um com porta remota diferente) contam como a mesma ligacao;
-# - se o mesmo aparelho sair e voltar dentro da janela de silencio,
+#   cada um com porta remota diferente) contam como a mesma ligação;
+# - se o mesmo aparelho sair e voltar dentro da janela de silêncio,
 #   nao volta a alertar. Um alerta por verificacao, no maximo.
 # Nao bloqueia nem corta nada.
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
+# Esconder SO a propria consola (26 dez 2026, Wagner): a ferramenta de tray
+# nunca deixa prompt visivel aberto, e nunca esconde nem fecha prompts ou
+# aplicacoes do utilizador. So esta janela, a deste processo.
+try {
+  Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class ConsolaPropria { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); }
+"@
+  $hConsola = [ConsolaPropria]::GetConsoleWindow()
+  if ($hConsola -ne [IntPtr]::Zero) { [void][ConsolaPropria]::ShowWindow($hConsola,0) }
+} catch {}
+
 
 $script:AlertPorts = @(22, 5900, 5800, 3389)
 $script:Watched = @{
@@ -29,10 +41,10 @@ $script:Watched = @{
     8880  = 'Kokoro'
 }
 $script:LogDir = Join-Path $env:USERPROFILE 'visao-local'
-$script:LogFile = Join-Path $script:LogDir 'conexoes-pc.log'
-# Janela de silencio: o mesmo aparelho a sair e voltar dentro deste
+$script:LogFile = Join-Path $script:LogDir 'conexões-pc.log'
+# Janela de silêncio: o mesmo aparelho a sair e voltar dentro deste
 # tempo nao gera novo alerta. So depois disto ausente e que uma volta
-# conta como ligacao nova.
+# conta como ligação nova.
 $script:AlertCooldownMinutes = 10
 $script:KnownPeers = @{}
 $script:FirstScan = $true
@@ -87,16 +99,16 @@ function Get-CurrentConnections {
         $remote = [string]$c.RemoteAddress
         $name = ''
         if ($peers.ContainsKey($remote)) { $name = $peers[$remote] }
-        elseif ($remote -eq '127.0.0.1' -or $remote -eq '::1') { $name = 'este PC (tunel local)' }
+        elseif ($remote -eq '127.0.0.1' -or $remote -eq '::1') { $name = 'este PC (túnel local)' }
         $rows += [pscustomobject]@{
             Service     = $script:Watched[[int]$c.LocalPort]
             LocalPort   = [int]$c.LocalPort
             Remote      = $remote
             RemotePort  = [int]$c.RemotePort
             Name        = $name
-            # Identidade da ligacao = servico + aparelho. A porta remota
+            # Identidade da ligação = serviço + aparelho. A porta remota
             # fica de fora de proposito: cada sessao SSH nova usa uma
-            # porta remota diferente e isso nao e uma ligacao nova.
+            # porta remota diferente e isso nao e uma ligação nova.
             Key         = '{0}|{1}' -f $c.LocalPort, $remote
         }
     }
@@ -108,7 +120,7 @@ function Get-StatusLine {
     foreach ($svc in @('Tailscale', 'sshd', 'uvnc_service')) {
         $s = Get-Service -Name $svc -ErrorAction SilentlyContinue
         if ($s) { $parts += ('{0}: {1}' -f $svc, $s.Status) }
-        else { $parts += ('{0}: nao instalado' -f $svc) }
+        else { $parts += ('{0}: não instalado' -f $svc) }
     }
     $uitars = @(Get-Process -Name 'UI-TARS' -ErrorAction SilentlyContinue).Count
     $parts += ('UI-TARS: {0} processo(s)' -f $uitars)
@@ -118,14 +130,14 @@ function Get-StatusLine {
 if ($InstallStartup) {
     $shell = New-Object -ComObject WScript.Shell
     $startup = [Environment]::GetFolderPath('Startup')
-    $link = $shell.CreateShortcut((Join-Path $startup 'Conexoes-PC.lnk'))
+    $link = $shell.CreateShortcut((Join-Path $startup 'Conexões-PC.lnk'))
     $link.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $link.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"'
     $link.WorkingDirectory = Split-Path $PSCommandPath
-    $link.Description = 'Monitor de conexoes do PC (Visao PC)'
+    $link.Description = 'Monitor de conexões do PC (Visão PC)'
     $link.Save()
     $desktop = [Environment]::GetFolderPath('Desktop')
-    $link2 = $shell.CreateShortcut((Join-Path $desktop 'Conexoes do PC.lnk'))
+    $link2 = $shell.CreateShortcut((Join-Path $desktop 'Conexões do PC.lnk'))
     $link2.TargetPath = $link.TargetPath
     $link2.Arguments = $link.Arguments
     $link2.WorkingDirectory = $link.WorkingDirectory
@@ -140,19 +152,19 @@ if ($Once) {
     Write-Host (Get-StatusLine)
     $rows = Get-CurrentConnections
     if ($rows.Count -eq 0) {
-        Write-Host 'Sem ligacoes estabelecidas nas portas vigiadas.'
+        Write-Host 'Sem ligações estabelecidas nas portas vigiadas.'
     } else {
         $rows | Format-Table Service, LocalPort, Remote, RemotePort, Name -AutoSize
     }
     return
 }
 
-# Uma so instancia junto ao relogio.
-$mutex = New-Object System.Threading.Mutex($false, 'VisaoPC_Conexoes_PC')
+# Uma so instancia junto ao relógio.
+$mutex = New-Object System.Threading.Mutex($false, 'VisaoPC_Conexões_PC')
 if (-not $mutex.WaitOne(0)) { return }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Conexoes do PC - Visao PC'
+$form.Text = 'Conexões do PC - Visão PC'
 $form.Size = New-Object System.Drawing.Size(760, 480)
 $form.StartPosition = 'CenterScreen'
 $form.MinimumSize = New-Object System.Drawing.Size(560, 360)
@@ -170,7 +182,7 @@ $list.View = 'Details'
 $list.FullRowSelect = $true
 $list.GridLines = $true
 $list.Font = New-Object System.Drawing.Font('Segoe UI', 10)
-[void]$list.Columns.Add('Servico', 130)
+[void]$list.Columns.Add('Serviço', 130)
 [void]$list.Columns.Add('Quem ligou (IP)', 190)
 [void]$list.Columns.Add('Nome', 220)
 [void]$list.Columns.Add('Porta', 80)
@@ -203,11 +215,11 @@ $form.Controls.Add($buttons)
 
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = [System.Drawing.SystemIcons]::Information
-$notify.Text = 'Conexoes do PC'
+$notify.Text = 'Conexões do PC'
 $notify.Visible = $true
 
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-$itemOpen = $menu.Items.Add('Abrir conexoes')
+$itemOpen = $menu.Items.Add('Abrir conexões')
 $itemRefresh = $menu.Items.Add('Atualizar agora')
 [void]$menu.Items.Add('-')
 $itemExit = $menu.Items.Add('Sair')
@@ -236,16 +248,16 @@ function Refresh-Connections {
         [void]$list.Items.Add($item)
     }
     if ($rows.Count -eq 0) {
-        $item = New-Object System.Windows.Forms.ListViewItem('Sem ligacoes')
+        $item = New-Object System.Windows.Forms.ListViewItem('Sem ligações')
         [void]$item.SubItems.Add('-')
-        [void]$item.SubItems.Add('ninguem ligado agora')
+        [void]$item.SubItems.Add('ninguém ligado agora')
         [void]$item.SubItems.Add('-')
         [void]$list.Items.Add($item)
     }
     $list.EndUpdate()
 
-    # Agrupar por aparelho/servico: varias sessoes do mesmo aparelho
-    # sao uma so ligacao para efeitos de alerta.
+    # Agrupar por aparelho/serviço: varias sessoes do mesmo aparelho
+    # sao uma so ligação para efeitos de alerta.
     $current = @{}
     foreach ($row in $rows) {
         if (-not $current.ContainsKey($row.Key)) { $current[$row.Key] = $row }
@@ -255,7 +267,7 @@ function Refresh-Connections {
 
     if ($script:FirstScan) {
         # Linha de base: quem ja estava ligado no arranque fica registado
-        # sem balao e sem som, e nao volta a alertar enquanto ca estiver
+        # sem balão e sem som, e nao volta a alertar enquanto ca estiver
         # (nem em sessoes novas do mesmo aparelho).
         foreach ($key in $current.Keys) {
             $row = $current[$key]
@@ -274,12 +286,12 @@ function Refresh-Connections {
             } else {
                 $known = $script:KnownPeers[$key]
                 if (-not $known.Present -and ($now - $known.LastSeen) -gt $cooldown) {
-                    # Ausente ha mais que a janela de silencio: volta a
-                    # contar como ligacao nova.
+                    # Ausente ha mais que a janela de silêncio: volta a
+                    # contar como ligação nova.
                     Write-Log ('ENTROU  {0} porta {1} de {2} {3}' -f $row.Service, $row.LocalPort, $row.Remote, $row.Name)
                     $newPeers += $row
                 }
-                # Dentro da janela de silencio: mesmo aparelho a voltar,
+                # Dentro da janela de silêncio: mesmo aparelho a voltar,
                 # sem alerta e sem ruido no registo.
                 $known.Row = $row
                 $known.Present = $true
@@ -299,7 +311,7 @@ function Refresh-Connections {
             }
         }
 
-        # Um so balao e um so som por verificacao, mesmo que entrem
+        # Um so balão e um so som por verificacao, mesmo que entrem
         # varios aparelhos ao mesmo tempo. Ligacoes locais (tunel SSH
         # para o VNC) nao alertam: quem entrou ja alertou na linha SSH.
         $alertRows = @($newPeers | Where-Object {
@@ -310,15 +322,15 @@ function Refresh-Connections {
             $row = $alertRows[0]
             $who = $row.Remote
             if ($row.Name) { $who = '{0} ({1})' -f $row.Name, $row.Remote }
-            Show-Alert -Title ('Nova ligacao: ' + $row.Service) -Text ('Entrou ' + $who + ' na porta ' + $row.LocalPort + '.')
+            Show-Alert -Title ('Nova ligação: ' + $row.Service) -Text ('Entrou ' + $who + ' na porta ' + $row.LocalPort + '.')
         } elseif ($alertRows.Count -gt 1) {
             $names = ($alertRows | ForEach-Object {
                 if ($_.Name) { '{0} ({1})' -f $_.Name, $_.Service } else { '{0} ({1})' -f $_.Remote, $_.Service }
             }) -join ', '
-            Show-Alert -Title 'Novas ligacoes' -Text ('Entraram: ' + $names + '.')
+            Show-Alert -Title 'Novas ligações' -Text ('Entraram: ' + $names + '.')
         }
     }
-    $notify.Text = 'Conexoes do PC: ' + $rows.Count + ' ligada(s)'
+    $notify.Text = 'Conexões do PC: ' + $rows.Count + ' ligada(s)'
 }
 
 $timer = New-Object System.Windows.Forms.Timer
@@ -347,7 +359,7 @@ $form.Add_FormClosing({
     }
 })
 
-Write-Log 'Monitor de conexoes iniciado.'
+Write-Log 'Monitor de conexões iniciado.'
 Refresh-Connections
 $timer.Start()
 $form.Show()

@@ -1,23 +1,29 @@
-import struct, subprocess, sys
-sys.path.insert(0,'/tmp/pylibs')
+import os, socket, struct, subprocess, sys
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from PIL import Image
 
 class VNC:
-    def __init__(self, host='pc-gamer', port=5900, password=None):
-        self.p = subprocess.Popen(['python3','/tmp/proxy_connect.py',host,str(port)],
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    def __init__(self, host=None, port=5900, password=''):
+        host = host or os.environ.get('VNC_HOST', '127.0.0.1')
+        proxy = os.environ.get('VISAO_PROXY_CONNECT')
+        if proxy:
+            self.p = subprocess.Popen(['python3', proxy, host, str(port)],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            self._sock = None
+        else:
+            self.p = None
+            self._sock = socket.create_connection((host, port), timeout=15)
         self.password = password
         self._handshake()
     def _recv(self,n):
         data=b''
         while len(data)<n:
-            chunk=self.p.stdout.read(n-len(data))
+            chunk=(self.p.stdout.read(n-len(data)) if self.p else self._sock.recv(n-len(data)))
             if not chunk: raise ConnectionError('ligacao fechada')
             data+=chunk
         return data
     def _send(self,data):
-        self.p.stdin.write(data); self.p.stdin.flush()
+        (self.p.stdin.write(data), self.p.stdin.flush()) if self.p else self._sock.sendall(data)
     def _handshake(self):
         banner=self._recv(12)
         assert banner.startswith(b'RFB'), banner
@@ -85,7 +91,8 @@ class VNC:
             ks=ord(ch)
             self.tecla(ks,True); self.tecla(ks,False)
     def fechar(self):
-        self.p.kill()
+        if self.p: self.p.kill()
+        if self._sock: self._sock.close()
 
 if __name__=='__main__':
     import os; pw=os.environ['VNC_PASSWORD']

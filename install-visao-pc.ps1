@@ -1,8 +1,8 @@
-# VISAO PC - instala tudo o que o Visao precisa para operar este PC
+﻿# VISAO PC v1.2.0 - installs everything Visao needs to operate this PC
 $ErrorActionPreference = 'Continue'
 $log = Join-Path $PSScriptRoot 'install-visao-pc.log'
 function Registar($m){ $linha = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m; Write-Host $linha; Add-Content $log $linha }
-Registar '=== VISAO PC ==='
+Registar '=== VISAO PC v1.2.0 ==='
 
 function RegistarProgresso($m){ Registar $m; try { $log.Refresh() } catch { } }
 function EsperarProcesso($proc,$timeout,$nome){
@@ -220,7 +220,7 @@ Start-Sleep -Seconds 3
 $vncLocal = ConfigurarUltraVncLocalhost
 Get-NetFirewallRule -DisplayName 'UltraVNC*' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
 if ($vncLocal) { Registar 'UltraVNC localhost only (127.0.0.1:5900), web viewer 5800 closed, SSH tunnel access' } else { Registar 'WARNING: UltraVNC NOT confirmed localhost-only, check Loopback Only in settings' }
-Registar 'VNC sem palavra-passe, so localhost; entrada apenas por tunel SSH'
+Registar 'VNC sem palavra-passe, só localhost; entrada apenas por túnel SSH'
 
 # 4. Gemini CLI
 if (Get-Command node -ErrorAction SilentlyContinue) {
@@ -230,20 +230,20 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
     }
     Registar ('Gemini CLI: ' + (gemini --version))
 } else {
-    Registar 'Node.js nao encontrado, Gemini CLI nao instalado'
+    Registar 'Node.js não encontrado, Gemini CLI não instalado'
 }
 
 # 5. Scripts ligar/desligar no ambiente de trabalho
 $desktop = [Environment]::GetFolderPath('Desktop')
-Copy-Item (Join-Path $PSScriptRoot 'VISAO-ENABLE-ACCESS-v1.0.0.bat') $desktop -Force
-Copy-Item (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS-v1.0.0.bat') $desktop -Force
-Copy-Item (Join-Path $PSScriptRoot 'visao-enable-access-v1.0.0.ps1') $desktop -Force
-Copy-Item (Join-Path $PSScriptRoot 'visao-disable-access-v1.0.0.ps1') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'VISAO-ENABLE-ACCESS.bat') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'VISAO-DISABLE-ACCESS.bat') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'visao-enable-access.ps1') $desktop -Force
+Copy-Item (Join-Path $PSScriptRoot 'visao-disable-access.ps1') $desktop -Force
 Copy-Item (Join-Path $PSScriptRoot 'proxy-gemini-unsloth.py') $env:USERPROFILE -Force -ErrorAction SilentlyContinue
 Registar 'Access scripts copied to desktop'
 
 # 6. Idempotent verification (safe to re-run; never overwrites user settings or keys)
-Registar '=== VERIFICACAO ==='
+Registar '=== VERIFICAÇÃO ==='
 foreach ($s in 'Tailscale','sshd','uvnc_service') {
   $svc = Get-Service $s -ErrorAction SilentlyContinue
   if ($svc) { Registar "$s : $($svc.Status), startup $($svc.StartType)" } else { Registar "$s : NAO INSTALADO" }
@@ -254,8 +254,8 @@ foreach ($porta in 22,5900,5800,8188,8888,11434) {
   else { Registar "porta $porta : fechada" }
 }
 $vncEscuta = Get-NetTCPConnection -LocalPort 5900 -State Listen -ErrorAction SilentlyContinue
-if ($vncEscuta -and ($vncEscuta.LocalAddress -notcontains '0.0.0.0')) { Registar 'VNC OK: so localhost, tunel SSH obrigatorio, sem palavra-passe' }
-elseif ($vncEscuta) { Registar 'AVISO VNC: a escutar fora de localhost, nao usar ate corrigir LoopbackOnly' }
+if ($vncEscuta -and ($vncEscuta.LocalAddress -notcontains '0.0.0.0')) { Registar 'VNC OK: só localhost, túnel SSH obrigatório, sem palavra-passe' }
+elseif ($vncEscuta) { Registar 'AVISO VNC: a escutar fora de localhost, não usar até corrigir LoopbackOnly' }
 # Unsloth start task (created once, replaced on re-run)
 $pastaLocal0 = Join-Path $env:USERPROFILE 'visao-local'; New-Item -ItemType Directory -Force $pastaLocal0 | Out-Null
 $unslothExe = Join-Path $env:USERPROFILE '.unsloth\studio\bin\unsloth.exe'
@@ -271,14 +271,14 @@ if (Test-Path $unslothBat) {
     Register-ScheduledTask -TaskName 'VisaoUnslothStart' -Action $a -Trigger $t -Force | Out-Null
     Registar 'Tarefa VisaoUnslothStart registada (arranque com o Windows)'
   } catch { Registar "Tarefa Unsloth falhou: $($_.Exception.Message)" }
-} else { Registar 'start-unsloth.ps1 nao criado (Unsloth nao encontrado); tarefa nao criada' }
+} else { Registar 'start-unsloth.ps1 não criado (Unsloth não encontrado); tarefa não criada' }
 # UI-TARS local preset (no keys, never overwrites)
 $pastaLocal = Join-Path $env:USERPROFILE 'visao-local'; New-Item -ItemType Directory -Force $pastaLocal | Out-Null
 $preset = Join-Path $pastaLocal 'ui-tars-preset.json'
 if (-not (Test-Path $preset)) {
   @{ preset='Hugging Face for UI-TARS-1.5'; base_url='http://127.0.0.1:8888/v1'; model='fast-chat'; recommended_cpu_model='Qwen2.5-VL-3B-Instruct GGUF Q4_K_M + mmproj-F16'; note='Create key inside Unsloth Settings > API; Check Model Availability must pass.' } | ConvertTo-Json | Set-Content $preset -Encoding UTF8
   Registar "Preset UI-TARS criado: $preset"
-} else { Registar 'Preset UI-TARS ja existe, mantido' }
+} else { Registar 'Preset UI-TARS já existe, mantido' }
 Registar "Log completo: $log"
 
 Set-Content (Join-Path $env:USERPROFILE 'visao-local\.visao-pc-configured') (Get-Date -Format o) -Encoding ASCII

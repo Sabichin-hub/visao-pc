@@ -17,7 +17,7 @@ em `REGISTO-EQUIPA.txt` e `relatorio-equipa.json`:
 | 4-Texto/Arte | banda inferior sólida com nome/preço/desconto, sem #pub no vídeo | nome/preço | texto da banda |
 | 5-Revisor | renderiza, verifica frames pretos, resolução, som, regras; aprova ou chumba | MLT | mp4 + veredito com provas |
 
-Exemplo provado no PC limpo DESKTOP-N7Q161I (i5-9500T, 11,8 GB, UHD 630,
+Exemplo provado no PC limpo PC limpo de teste (i5-9500T, 11,8 GB, UHD 630,
 sem NVIDIA): anúncio Tapo C210, 6 segmentos escolhidos de 8 clips,
 1080×1920, 13,8 s, voz + música, banda com 23,37 € −42%, revisor APROVADO
 (frames sem preto, volume médio −18,4 dB). Projeto aberto visivelmente no
@@ -63,7 +63,7 @@ quando agir. Nada publicado, nada enviado ao Visão.
 ## Como usar
 
 ```
-cd C:\Users\Emily\ia-editor-local
+cd agentes
 python equipa.py anuncio-exemplo-pc.json exemplo-equipa
 python editor_ia.py treinar feedback-semente.json modelo.json
 python editor_ia.py analisar clip.mp4 imagem.jpg

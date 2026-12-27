@@ -22,8 +22,8 @@ import concurrent.futures as cf
 import json, os, queue, socket, subprocess, sys, threading, time
 import editor_ia as E
 
-OLHOS_DIR = r"C:\Users\Emily\Documents\Craft Anything\Olhos-e-Maos"
-SHOTCUT = r"C:\Users\Emily\ShotcutPortable\Shotcut\shotcut.exe"
+OLHOS_DIR = os.environ.get("VISAO_OLHOS_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "olhos-maos"))
+SHOTCUT = os.environ.get("SHOTCUT_EXE", os.path.join(os.path.expanduser("~"), "ShotcutPortable", "Shotcut", "shotcut.exe"))
 
 # ---------- cliente Olhos e Maos (loopback, token local nunca registado) ----------
 def _token():
@@ -266,7 +266,7 @@ def main():
     t0 = time.perf_counter()
     mp4 = os.path.join(saida, "anuncio-fila.mp4")
     melt = anuncio.get("melt",
-                       r"C:\Users\Emily\ShotcutPortable\Shotcut\melt.exe")
+                       os.path.join(os.path.dirname(SHOTCUT), "melt.exe"))
     r = subprocess.run([melt, estado["mlt"], "-consumer",
                         f"avformat:{os.path.abspath(mp4)}", "vcodec=libx264",
                         "crf=23", "preset=veryfast", "threads=4",

@@ -2,7 +2,12 @@
 """Constroi reel no FilmCraft via filmcraft-cli. Uso: fc_build.py config.json"""
 import json, os, subprocess, sys
 
-FC = r"C:\Program Files\ArtCraft\FilmCraft\filmcraft-cli.exe"
+_FC_CANDIDATOS = [
+    r"D:\ARTCRAFT\filmcraft\filmcraft-cli.exe",
+    r"C:\Program Files\ArtCraft\FilmCraft\filmcraft-cli.exe",
+    r"C:\Program Files\FilmCraft\filmcraft-cli.exe",
+]
+FC = next((c for c in _FC_CANDIDATOS if os.path.exists(c)), _FC_CANDIDATOS[0])
 TICKS = 254016000000
 cfg = json.load(open(sys.argv[1], encoding="utf-8"))
 proj = cfg["project"]

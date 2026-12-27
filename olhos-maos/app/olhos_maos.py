@@ -32,6 +32,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LOG = os.path.join(ROOT, "olhos-maos.log")
 TOKEN_FILE = os.path.join(ROOT, "token.txt")
+# Trava persistente do botao Parar Agente (Wagner 2026-12-26): enquanto
+# existir, o agente recusa arrancar e recusa operar, mesmo que uma tarefa,
+# watchdog ou subagente o tente rearrancar. So o Ligar explicito de Wagner
+# (pillula verde/Ctrl+Alt+P, via parar_agente.py ligar) remove a trava.
+STOPPED_FILE = os.path.join(ROOT, "agente-parado.json")
 CAP_DIR = os.path.join(ROOT, "capturas")
 HOST, PORT = "127.0.0.1", 18765
 # Estado visivel no painel (pedido Wagner 2026-12-26, como na versao do
@@ -641,7 +646,7 @@ class Painel:
             self.root, text=status_text(),
             font=("Segoe UI", 12, "bold"))
         self.status_label.pack(anchor="w", padx=8, pady=(6, 0))
-        tk.Label(self.root, text="Visão a ver/controlar este PC (registo visivel)",
+        tk.Label(self.root, text="Visão a ver/controlar este PC (registo visível)",
                  font=("Segoe UI", 10)).pack(anchor="w", padx=8, pady=2)
         self.label = tk.Label(self.root, text="", font=("Consolas", 9),
                               justify="left", anchor="nw")
@@ -772,7 +777,7 @@ class TrayIcon:
             wc.lpszClassName = "OlhosMaosTrayWindow"
             user32.RegisterClassW(ctypes.byref(wc))
             self.hwnd = user32.CreateWindowExW(
-                0, wc.lpszClassName, "Olhos e Maos Tray", 0,
+                0, wc.lpszClassName, "Olhos e Mãos Tray", 0,
                 0, 0, 0, 0, None, None, wc.hInstance, None)
             if not self.hwnd:
                 raise OSError("CreateWindowExW falhou para o tray")
@@ -882,10 +887,20 @@ def announce(msg):
 
 
 # ---------- agente ----------
+def stopped_latch():
+    return os.path.exists(STOPPED_FILE)
+
+
 def handle(req):
     cmd = req.get("cmd")
     a = req.get("args", {})
     STATS["requests"] += 1
+    if stopped_latch() and cmd not in ("ping", "stats", "log"):
+        # Parado por Wagner: nao operar, nem se este processo tiver sido
+        # rearrancado por tarefa/subagente com a trava ativa.
+        return {"ok": False, "stopped_by_user": True,
+                "error": "agente parado por Wagner (trava ativa); "
+                         "so o Ligar explicito o volta a ativar"}
     if cmd == "ping":
         return {"ok": True, "agent": "olhos-e-maos", "version": VERSION,
                 "status": status_text(), "state": AGENT_STATUS["state"],
@@ -1076,6 +1091,9 @@ def handle(req):
 
 
 def serve():
+    if stopped_latch():
+        log("ARRANQUE RECUSADO: trava de parado ativa (Wagner parou o agente); so o Ligar explicito remove a trava")
+        return
     os.makedirs(CAP_DIR, exist_ok=True)
     if not os.path.exists(TOKEN_FILE):
         with open(TOKEN_FILE, "w") as f:

@@ -23,4 +23,4 @@ Ferramenta só de leitura: mostra quem está ligado ao PC e avisa quando entra u
    `powershell -ExecutionPolicy Bypass -File .\Conexoes-PC.ps1 -InstallStartup`
 3. Para ver a lista uma vez no terminal: `powershell -ExecutionPolicy Bypass -File .\Conexoes-PC.ps1 -Once`
 
-Exemplo: o assistente entra por SSH → aparece balão «Nova ligacao: SSH — Entrou assistente (100.x.x.x) na porta 22» e fica registado no log.
+Exemplo: o assistente entra por SSH → aparece balão «Nova ligacao: SSH — Entrou o assistente (100.x.x.x) na porta 22» e fica registado no log.

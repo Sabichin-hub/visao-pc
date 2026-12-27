@@ -43,6 +43,16 @@ HOST, PORT = "127.0.0.1", 18765
 TASK_AGENT = "OlhosEMaos"
 HOTKEY_TEXT = "Ctrl+Alt+P"
 CREATE_NO_WINDOW = 0x08000000
+VERSION = "1.2.0-menu-seguro"
+# Wagner 2026-12-26: Parar Agente fechou o menu Visao PC e deixou-o sem
+# acesso as Configuracoes. Causa: taskkill /T matava a ARVORE toda do
+# agente; o menu/tray abertos pelo agente (launch) eram filhos dele e
+# morriam juntos. Regra nova: parar mata SO o agente e os ajudantes dele
+# (uia-worker/olhos_maos), nunca menu, tray, pillula ou Conexoes, e no
+# fim garante que menu ou tray continuam acessiveis.
+PROTECTED_MARKERS = ("menu-visao-pc", "visao-pc-tray", "uitars-tray",
+                     "parar_agente.py", "conexoes-pc")
+HELPER_MARKERS = ("uia-worker", "olhos_maos.py")
 
 
 def log(msg):
@@ -116,6 +126,102 @@ def stopped_latch():
     return os.path.exists(STOPPED_FILE)
 
 
+def _process_table():
+    """[(pid, ppid, cmdline)] via CIM; [] se falhar (parar continua)."""
+    try:
+        ps = ("Get-CimInstance Win32_Process | ForEach-Object { "
+              "'{0}|{1}|{2}' -f $_.ProcessId,$_.ParentProcessId,"
+              "($_.CommandLine -replace '[\\r\\n|]',' ') }")
+        out = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-Command", ps],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=20,
+            creationflags=CREATE_NO_WINDOW).stdout
+        rows = []
+        for line in out.splitlines():
+            parts = line.split("|", 2)
+            if len(parts) == 3 and parts[0].strip().isdigit():
+                rows.append((int(parts[0]), int(parts[1] or 0),
+                             parts[2].lower()))
+        return rows
+    except Exception:
+        return []
+
+
+def _descendants(rows, root_pid):
+    children = {}
+    for pid, ppid, cmd in rows:
+        children.setdefault(ppid, []).append((pid, cmd))
+    found, stack = [], [root_pid]
+    while stack:
+        for pid, cmd in children.get(stack.pop(), []):
+            found.append((pid, cmd))
+            stack.append(pid)
+    return found
+
+
+def kill_agent_only(pid):
+    """Mata o agente e os ajudantes dele. NUNCA /T: menu/tray abertos
+    pelo agente sao filhos dele e tem de sobreviver ao Parar."""
+    rows = _process_table()
+    killed, spared = [], []
+    for dpid, cmd in _descendants(rows, pid):
+        if any(m in cmd for m in PROTECTED_MARKERS):
+            spared.append(dpid)
+        elif any(m in cmd for m in HELPER_MARKERS):
+            subprocess.run(["taskkill", "/PID", str(dpid), "/F"],
+                           capture_output=True,
+                           creationflags=CREATE_NO_WINDOW)
+            killed.append(dpid)
+    subprocess.run(["taskkill", "/PID", str(pid), "/F"],
+                   capture_output=True, creationflags=CREATE_NO_WINDOW)
+    killed.append(pid)
+    if spared:
+        log(f"PARAR AGENTE: menu/tray preservados (pids {spared})")
+    return killed, spared
+
+
+def _menu_or_tray_running(rows=None):
+    rows = _process_table() if rows is None else rows
+    return any(("menu-visao-pc" in cmd or "visao-pc-tray" in cmd)
+               for _, _, cmd in rows)
+
+
+def _find_tray_script():
+    user = os.environ.get("USERNAME", "")
+    roots = [os.path.dirname(ROOT), ROOT,
+             os.path.join(os.path.expanduser("~"), "Desktop", "Visao-PC")]
+    for drive in ("D:", "C:"):
+        if user:
+            roots.append(os.path.join(drive + os.sep, "Users", user,
+                                      "Desktop", "Visao-PC"))
+    for root in roots:
+        for name in ("VISAO-PC-TRAY.ps1",):
+            path = os.path.join(root, name)
+            if os.path.isfile(path):
+                return path
+    return None
+
+
+def ensure_menu_access():
+    """Depois de parar, Configuracoes tem de continuar acessivel:
+    se nem menu nem tray estiverem a correr, arranca so o tray
+    (icone junto ao relogio, sem abrir janela)."""
+    if _menu_or_tray_running():
+        return {"menu_acessivel": True, "tray_arrancado": False}
+    tray = _find_tray_script()
+    if not tray:
+        log("PARAR AGENTE: menu/tray ausentes e tray nao encontrado")
+        return {"menu_acessivel": False, "tray_arrancado": False}
+    subprocess.Popen(
+        ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden",
+         "-ExecutionPolicy", "Bypass", "-File", tray],
+        creationflags=CREATE_NO_WINDOW | 0x00000200,  # NEW_PROCESS_GROUP
+        close_fds=True)
+    log(f"PARAR AGENTE: tray arrancado para manter Configuracoes ({tray})")
+    return {"menu_acessivel": True, "tray_arrancado": True}
+
+
 def stop_agent(origem="botao flutuante"):
     """Para ja: trava persistente + termina o processo do agente.
     E a unica forma de interromper um clique/escrita a meio, porque o
@@ -125,18 +231,20 @@ def stop_agent(origem="botao flutuante"):
     ping = agent_ping()
     if not ping:
         log(f"PARAR AGENTE ({origem}): ja parado; trava persistente ativa")
-        return {"ok": True, "already_stopped": True, "latch": True}
+        return {"ok": True, "already_stopped": True, "latch": True,
+                **ensure_menu_access()}
     pid = int(ping["pid"])
     exe = _exe_name(pid)
     if not exe.startswith("python"):
         return {"ok": False, "error": f"pid {pid} nao e python ({exe}); nao matei"}
-    log(f"PARAR AGENTE ({origem}): a terminar pid {pid} v{ping.get('version')}")
-    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
-                   capture_output=True, creationflags=CREATE_NO_WINDOW)
+    log(f"PARAR AGENTE ({origem}): a terminar pid {pid} v{ping.get('version')} "
+        f"(so agente, sem arvore; menu/tray preservados)")
+    kill_agent_only(pid)
     for _ in range(20):
         if agent_ping(timeout=0.5) is None:
             log(f"PARAR AGENTE ({origem}): agente parado; trava persistente ativa")
-            return {"ok": True, "stopped_pid": pid, "latch": True}
+            return {"ok": True, "stopped_pid": pid, "latch": True,
+                    **ensure_menu_access()}
         time.sleep(0.15)
     return {"ok": False, "error": "agente continua a responder apos taskkill"}
 

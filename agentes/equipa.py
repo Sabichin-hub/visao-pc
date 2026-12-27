@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Equipa de agentes locais local para editar anúncios.
 
@@ -93,7 +94,7 @@ def main():
 
     def f_revisor(a):
         mp4 = os.path.join(saida, 'anuncio-ia.mp4')
-        melt = anuncio.get('melt', r'C:\Users\Emily\ShotcutPortable\Shotcut\melt.exe')
+        melt = anuncio.get('melt', os.path.join(os.path.expanduser('~'), 'ShotcutPortable', 'Shotcut', 'melt.exe'))
         r = subprocess.run([melt, estado['mlt'], '-consumer',
                             f'avformat:{mp4}', 'vcodec=libx264', 'crf=23', 'preset=veryfast', 'threads=4',
                             'acodec=aac', 'ab=160k'], capture_output=True, text=True)

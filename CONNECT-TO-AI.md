@@ -1,4 +1,4 @@
-# Connect the AI to a new PC
+# Connect the AI to a new PC — Visao PC v1.2.0
 
 The installer does the technical part. Only four things are yours,
 because they are your accounts and your keys.
@@ -13,13 +13,13 @@ enable/disable scripts on the desktop.
 2. Invite the assistant to your Tailscale network.
 3. Paste the assistant public SSH key into
    `C:\ProgramData\ssh\administrators_authorized_keys`.
-4. Set the VNC password in UltraVNC Server settings and share it
-   through a secure channel. Never put it in project files.
+4. No VNC password to set or share: UltraVNC listens only on
+   127.0.0.1 and the assistant reaches it through an SSH tunnel.
 
 ## After that
-- Double-click `VISAO-ENABLE-ACCESS-v1.0.0.bat`: SSH for commands,
+- Double-click `VISAO-ENABLE-ACCESS.bat`: SSH for commands,
   VNC to see the screen, click and type.
-- Double-click `VISAO-DISABLE-ACCESS-v1.0.0.bat`: access cut.
+- Double-click `VISAO-DISABLE-ACCESS.bat`: access cut.
 - Local Gemini CLI: `gemini` in a terminal, authenticate with your
   AI Studio API key in its own field.
 

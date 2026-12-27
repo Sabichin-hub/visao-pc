@@ -7,7 +7,7 @@
 ## Installed by the menu/installer
 - Tailscale (private network), login with your account.
 - OpenSSH Server (remote commands), assistant public key.
-- UltraVNC (screen, mouse, keyboard), password set by you.
+- UltraVNC (screen, mouse, keyboard), loopback-only through an SSH tunnel.
 - Gemini CLI (local agent), needs Node.js 20+.
 - UI-TARS Desktop (local graphical agent), optional.
 - Unsloth Studio (local model), optional.
@@ -25,5 +25,5 @@ Install: `pip install -r requirements.txt`
 6. Visao PC tray icon.
 
 ## Check
-Run `CHECK-REQUIREMENTS-v1.0.0.bat`: shows what is installed,
+Run `CHECK-REQUIREMENTS.bat`: shows what is installed,
 running or missing, without changing anything.

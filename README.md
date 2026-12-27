@@ -1,4 +1,4 @@
-# Visao PC
+# Visao PC v1.2.0
 
 [Portugues](README_PT.md) | English
 
@@ -78,43 +78,42 @@ Local video editing, queued agents and local voice:
 
 ## Installation
 
-1. Download this repository (Code → Download ZIP).
-2. Double-click `INSTALL-VISAO-PC.bat` and accept administrator.
+1. Download the **v1.2.0** release ZIP (or Code → Download ZIP from `main`) and extract it.
+2. Double-click `START-HERE.bat` to open the **Visão PC v1.2.0** menu, or `INSTALL-VISAO-PC.bat` for the direct installer. Accept administrator.
 3. Sign in to Tailscale when the browser opens.
 4. No VNC password to set: UltraVNC listens on 127.0.0.1 only (empty password, driver off) and the assistant enters through an SSH tunnel with key authentication.
 
 ## Daily use
 
-- `VISAO-ENABLE-ACCESS-v1.0.0.bat` on the desktop: starts Tailscale,
+- `VISAO-ENABLE-ACCESS.bat` on the desktop: starts Tailscale,
   SSH, UltraVNC, the local proxy and UI-TARS.
-- `VISAO-DISABLE-ACCESS-v1.0.0.bat`: stops SSH and UltraVNC and
+- `VISAO-DISABLE-ACCESS.bat`: stops SSH and UltraVNC and
   disconnects Tailscale. The assistant loses access until you turn
   it on again.
-- Compact menu (`MENU-VISAO-PC-COMPACTO.ps1`, also opened as
-  `MENU-VISAO-PC-v1.1.0.ps1` by the tray): tabs **Principal /
-  Instalar / Definições**, local-model fields in Definições, a larger
-  log beside the buttons, green state dots for local AI services,
-  and **Ligar/Fechar UI-TARS relógio** buttons. UI-TARS stays hidden
-  by the clock with no taskbar window; `UITARS-TRAY.ps1` shows/hides
-  it without killing it. One tray only: `VISAO-PC-TRAY.vbs` starts
-  `VISAO-PC-TRAY.ps1`. The assistant-connection / QR module is
-  unchanged.
+- Compact menu (`MENU-VISAO-PC.ps1`, opened by `START-HERE.bat`,
+  `MENU-VISAO-PC.vbs` or the tray icon): title **Visão PC v1.2.0**,
+  tabs **Principal / Instalar / Definições**, local-model fields in
+  Definições, a larger log beside the buttons, green state dots for
+  local AI services, and **Ligar/Fechar UI-TARS relógio** buttons.
+  UI-TARS stays hidden by the clock with no taskbar window;
+  `UITARS-TRAY.ps1` shows/hides it without killing it. One tray only:
+  `VISAO-PC-TRAY.vbs` starts `VISAO-PC-TRAY.ps1`.
 
-## Clean-PC test status (25 December 2026)
+## Clean-PC test status
 
-Tested on the clean test PC: Tailscale, SSH by key, menu 1.0.0 with
-Stop everything and local-AI checkboxes, Ollama responding.
-Running but not yet used end to end: UI-TARS and UltraVNC.
-Not working yet there: OpenJarvis (shortcut only, `jarvis` command
-missing) and Unsloth Studio (installed, not running/responding, model
-on screen unproven). Full checklist: `CLEAN-PC-TEST.md`.
+The connection layer was tested on a clean test PC on 25 December
+2026 (Tailscale and SSH by key; Ollama responding). A full clean
+Windows VM install of this exact v1.2.0 package has **not** been
+proven yet, so do not treat replication as guaranteed until every
+box in `CLEAN-PC-TEST.md` passes with the current ZIP.
 
 ## Full guide
 
-`COMPLETE-GUIDE.md` reproduces the whole setup step by step
-(Portuguese): installation, SSH key, VNC password, operating the PC
-like a browser, Gemini CLI, local model in Unsloth, local proxy,
-training builder agents, security and troubleshooting.
+`COMPLETE-GUIDE.md` reproduces the whole setup step by step:
+installation, SSH key, loopback-only VNC through an SSH tunnel,
+operating the PC like a browser, Gemini CLI, local model in
+Unsloth, local proxy, security and troubleshooting. Portuguese:
+`docs/pt/COMPLETE-GUIDE_PT.md`.
 
 ## Security
 
@@ -151,13 +150,11 @@ guide explains where it fits and its limits: the remote assistant's
 vision and clicking are done through the VNC client and screenshots,
 and UI-TARS remains a complementary local GUI agent.
 
-## Next release
+## Release v1.2.0
 
-Prepared, not published: compact menu with tabs and larger log,
-UI-TARS clock buttons proven on the main PC on 26 December 2026
-(close: 0 processes; start again: tray launcher + 4 UI-TARS
-processes, no window), Start all services with Windows, existing
-startup tasks preserved on Save, section-correct VNC loopback with
-socket proof, official Win32-OpenSSH installer and idempotent
-installer with verification log. Publish only after Wagner confirms
-and the clean-Windows VM test passes. See RELEASE-NOTES-NEXT.md.
+This is the coherent v1.2.0 package: one compact menu
+(`MENU-VISAO-PC.ps1`), one tray, current launchers with no old
+version suffixes, corrected accents, FilmCraft/Shotcut detection,
+detached services that do not die when a prompt is closed, and the
+persistent **Parar Agente** stop latch that never closes the menu or
+settings. See `RELEASE-NOTES-v1.2.0.md`.

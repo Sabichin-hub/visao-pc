@@ -6,7 +6,7 @@ sem assumir que só existe SSH.
 
 Regra de ouro: **não assumir o que está instalado. Verificar primeiro,
 com evidência, e registar instalado / não instalado e testado / não testado.**
-Foi exatamente essa falha que aconteceu: a Tempestade trabalhou só por SSH
+Foi exatamente essa falha que aconteceu: o assistente trabalhou só por SSH
 e disse que não via o ecrã, sem saber que o UI-TARS e o VNC já lá estavam.
 
 ## PC de teste (limpo)
@@ -22,20 +22,21 @@ e disse que não via o ecrã, sem saber que o UI-TARS e o VNC já lá estavam.
 
 ## Mapa de ferramentas
 
-| Ferramenta | Para quê | Estado verificado em 2026-12-24 |
+| Ferramenta | Para quê | Estado verificado em 2026-12-25 |
 |---|---|---|
-| Tailscale | Chegar ao PC pela rede privada | Ligado; aparelho do assistente aprovado |
-| SSH (porta 22) | Comandos, ficheiros, instalações, logs | A funcionar, só por chave |
-| UltraVNC (portas 5900 e 5800) | Ver o ecrã e controlar rato e teclado diretamente | Serviço `uvnc_service` a correr, automático; processo na sessão do utilizador |
-| UI-TARS Desktop 0.2.4 | Controlo visual por modelo de visão: ler o ecrã e decidir onde clicar | Instalado e a correr na sessão do utilizador; ainda não usado pela Tempestade |
+| Tailscale | Chegar ao PC pela rede privada | Ligado e testado; aparelho do assistente aprovado |
+| SSH (porta 22) | Comandos, ficheiros, instalações, logs | Testado, só por chave |
+| Menu Visão PC v1.2.0 | Instalar, ligar/desligar, Stop everything | Presente, com Stop everything, checkboxes de IA local e opção UI-TARS |
+| UltraVNC (só localhost 5900, por túnel SSH; 5800 fechada) | Ver o ecrã e controlar rato e teclado diretamente | Serviço `uvnc_service` a correr; no PC limpo ainda escutava 5900+5800 fora de localhost, ligação VNC por fazer e restrição por aplicar/provar |
+| UI-TARS Desktop 0.2.4 | Controlo visual por modelo de visão: ler o ecrã e decidir onde clicar | Preset Hugging Face for UI-TARS-1.5 provado contra Unsloth local (base 127.0.0.1:8888/v1, modelo fast-chat, chave criada no Unsloth) |
 | Python 3.12 / pip / uv | Base das ferramentas de IA | Instalados |
 | Git | Clonar repositórios | Instalado durante a instalação do OpenJarvis |
 | Visual Studio Build Tools 2022 (C++) | Compilar extensões nativas | Instalado em 2026-12-24 |
 | Ollama 0.40.25 (porta 11434, só local) | Modelos locais | Instalado e a responder localmente |
-| OpenJarvis | Assistente local | Dependências instaladas; passo final retomado, funcionamento ainda por confirmar |
-| Unsloth Studio (porta 8888, só local) | Interface de modelos/treino | Interface responde; sem GPU visível ao torch |
+| OpenJarvis | Assistente local | Lançador `visao-local\OpenJarvis.bat` criado pelo menu/instalador quando `jarvis.cmd`/`jarvis.exe` existe |
+| Unsloth Studio (porta 8888, só local) | Interface de modelos/treino | A responder na porta 8888 via tarefa VisaoUnslothStart + `visao-local\start-unsloth.ps1`; Qwen2.5-VL-3B provado sem GPU |
 | Hydra Neo 5.0.4 | Launcher de jogos | Atualizou e aparentemente não herdou as fontes de download |
-| Jogo Tempestade 1.2 | Jogo infantil | Exportado para Windows e a ser copiado para o Ambiente de Trabalho |
+| Jogo infantil 1.2 | Jogo infantil | Exportado para Windows e a ser copiado para o Ambiente de Trabalho |
 
 Caminhos verificados:
 
@@ -94,14 +95,34 @@ Dependências: UltraVNC Server instalado como serviço, Tailscale ligado,
 password do VNC definida pelo Wagner.
 
 - Serviço: `uvnc_service`, arranque automático.
-- Portas verificadas a escutar: `5900` (VNC) e `5800` (viewer Java/HTTP).
+- **Modelo correto: VNC só interno.** `LoopbackOnly=1`,
+  `AllowLoopback=1`, `HTTPConnect=0`, `AuthRequired=1` no
+  `ultravnc.ini`; escuta só `127.0.0.1:5900` e a porta `5800`
+  (viewer web/Java) fica fechada. O menu/instalador aplica isto e
+  desativa as regras de firewall de entrada do UltraVNC.
+- O assistente chega ao VNC por **túnel SSH** sobre o Tailscale,
+  por exemplo `ssh -L 5901:localhost:5900 <utilizador>@<pc>` e
+  depois liga o cliente VNC a `localhost::5901`. Nunca ligar
+  direto à porta 5900 na rede, nem expor 5900/5800 à internet.
+- No PC limpo de teste, antes desta correção, verificou-se escuta
+  em `5900` e `5800` fora de localhost: isso é o estado a corrigir,
+  não o estado desejado. O módulo **Ligação do assistente** agora
+  verifica o VNC e avisa se não estiver restrito ou se a 5800
+  estiver aberta.
+- Autenticação observada no PC limpo: tipos de segurança RFB
+  `17` (Ultra), `117` e `2` (autenticação VNC por palavra-passe).
+  O tipo `1` (None, sem autenticação) **não foi oferecido**, por
+  isso acesso com palavra-passe vazia/sem palavra-passe **não
+  está provado** — nenhuma IA deve assumi-lo nem tentá-lo como
+  atalho. Palavra-passe definida pelo dono, entregue só por canal
+  seguro.
 - É esta a via para uma IA ver o ecrã e controlar rato e teclado
   diretamente, sem depender de capturas por SSH.
 - **A password do VNC não está neste documento** e nunca deve ir para o
   repositório, para a memória ou para o chat em texto simples. O Wagner
   entrega-a pelo canal seguro que escolher, e cada IA usa-a só para a
   ligação autorizada.
-- Ligar só pela rede Tailscale, nunca expor a porta 5900 à internet.
+- Ligar só por túnel SSH sobre o Tailscale; nunca expor 5900/5800.
 - Antes de clicar ou escrever qualquer coisa no ecrã do Wagner, a IA deve
   dizer o que vai fazer; controlo visual não é autorização para agir sem
   ele saber.
@@ -137,18 +158,19 @@ Dependências verificadas: Python, Git, uv, Visual Studio Build Tools 2022
 com carga C++ (sem isto a extensão nativa não compila) e Ollama.
 
 - Instalador oficial Windows descarregado e inspecionado antes de executar.
-- Estado em 2026-12-24: dependências e Ollama instalados, passo final
-  retomado; **funcionamento ainda por confirmar** com comando real
-  (`jarvis` / `jarvis doctor`). Não declarar sucesso só porque o instalador
-  terminou.
+- Estado em 2026-12-25: só existe o atalho; **falta o comando `jarvis`
+  no PATH**, por isso ainda não arranca. Não declarar sucesso só porque
+  o instalador terminou ou o atalho existe; provar com `jarvis doctor`.
 - Nota para o guia: o instalador do Ollama ficou preso na sessão SSH;
   instalar na sessão do utilizador resolveu.
 
 ## 7. Unsloth Studio
 
-- Interface local em `http://127.0.0.1:8888/`, respondeu HTTP 200.
-- `unsloth doctor` confirma: torch só CPU, sem GPU visível. Interface a
-  responder não é treino validado.
+- Estado em 2026-12-25: instalado, mas **sem correr nem responder** na
+  porta 8888. Arrancar pelo menu/atalho e confirmar resposta antes de
+  prometer uso.
+- Carregar um modelo no ecrã continua **por provar** neste PC: sem GPU
+  NVIDIA, torch só CPU. Interface a responder não é treino validado.
 
 ## Ordem recomendada para uma IA nova
 
@@ -156,7 +178,8 @@ com carga C++ (sem isto a extensão nativa não compila) e Ollama.
 2. Ligar ao Tailscale e aprovar o aparelho do assistente.
 3. Provar SSH com `whoami` e `hostname`.
 4. Inventariar ferramentas instaladas e portas a escutar, sem assumir.
-5. Para ecrã/rato/teclado, usar UltraVNC (password entregue em segurança)
+5. Para ecrã/rato/teclado, usar UltraVNC por túnel SSH para
+   `127.0.0.1:5900` (password entregue em segurança; 5800 fechada)
    ou UI-TARS, dizendo antes o que se vai fazer.
 6. Para modelos locais, verificar Ollama e os limites de hardware.
 7. Registar no fim: instalado / não instalado, testado / não testado,
@@ -164,7 +187,13 @@ com carga C++ (sem isto a extensão nativa não compila) e Ollama.
 
 ## Pendentes conhecidos neste PC
 
-- Confirmar OpenJarvis a funcionar com comando real.
+- OpenJarvis: confirmar `visao-local\OpenJarvis.bat` e o comando `jarvis` com
+  `jarvis doctor`; hoje só há o atalho.
+- Unsloth: confirmar tarefa/launcher e resposta na porta 8888 com um
+  modelo carregado no ecrã.
+- UI-TARS: preset provado; usar numa tarefa visual real completa.
+- UltraVNC: aplicar/provar localhost-only com 5800 fechada e fazer
+  uma ligação VNC real por túnel SSH; hoje o serviço só está a correr.
 - Áudio: placa e serviços OK, mas o Windows não deteta nada na ficha;
   falta confirmar como as caixas externas estão ligadas.
 - Hydra Neo 5.0.4: confirmar se a lista de fontes de download ficou vazia
@@ -187,3 +216,17 @@ com carga C++ (sem isto a extensão nativa não compila) e Ollama.
 - Menu instala UI-TARS Desktop e Unsloth Studio; Stop everything para serviços e liberta VRAM; checkboxes Ollama, ComfyUI, OpenJarvis e Unsloth.
 - Kokoro-FastAPI local voz `pm_santa` para MoneyPrinterTurbo e OpenJarvis.
 - MoneyPrinterTurbo ligado ao Unsloth `fast-chat`; OpenJarvis ligado ao Unsloth pelo motor OpenAI-compatível, ferramentas seguras por lista branca em `jarvis-tools.ps1` (abrir programas, captura, estado; sem apagar, enviar ou gastar).
+
+## Atualizações 2026-12-25 — teste no PC limpo
+
+Dados de teste para melhoria; aplicação e correções
+da Visão, com confirmação do Wagner para publicar.
+
+- Testado: Tailscale ligado, SSH por chave, menu da altura com Stop
+  everything, checkboxes de IA local e opção UI-TARS, Ollama a responder.
+- Provado depois: VNC loopback por túnel SSH (tipos [17, 117, 1]),
+  Unsloth/Qwen e preset UI-TARS. A correr sem uso completo:
+  UltraVNC (nenhuma ligação VNC ainda).
+- OpenJarvis: lançador criado quando o comando existe; confirmar no VM limpo.
+- Replicação completa por um amador continua por provar até estes
+  pendentes fecharem no PC limpo com o ZIP atual.

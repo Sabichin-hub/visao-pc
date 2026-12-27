@@ -1,4 +1,4 @@
-# Clean PC test checklist
+# Clean PC test checklist — Visao PC v1.2.0
 
 ## Before
 - [ ] Windows 11 PC, administrator account, internet.
@@ -14,7 +14,7 @@
 - [ ] Enable/disable scripts on the desktop.
 
 ## Verify
-- [ ] Double-click VISAO-ENABLE-ACCESS-v1.0.0.bat.
+- [ ] Double-click VISAO-ENABLE-ACCESS.bat.
 - [ ] Assistant connects by SSH key, no password.
 - [ ] VNC listens only on `127.0.0.1:5900`; port `5800` closed
       (`Get-NetTCPConnection -LocalPort 5900,5800 -State Listen`).
@@ -25,14 +25,14 @@
       (None) was not offered, so empty/no-password access is NOT
       proven — never assume it.
 - [ ] Gemini CLI answers: gemini --version.
-- [ ] Compact menu opens from the single tray icon; tabs Principal /
+- [ ] Compact menu opens with title **Visão PC v1.2.0** from the single tray icon; tabs Principal /
       Instalar / Definições, larger log and all nine buttons are
       reachable at the VM resolution.
 - [ ] Ligar UI-TARS relógio starts `UITARS-TRAY.ps1` hidden by the
       clock with no taskbar window; Fechar UI-TARS relógio closes
       icon and UI-TARS processes; Ligar again restores them.
 - [ ] Assistant connection / QR module opens unchanged.
-- [ ] Double-click VISAO-DISABLE-ACCESS-v1.0.0.bat.
+- [ ] Double-click VISAO-DISABLE-ACCESS.bat.
 - [ ] Assistant confirms it can no longer connect.
 
 ## Record
@@ -40,11 +40,11 @@
 
 ## Verified on the clean test PC — 25 December 2026
 
-Data supplied by Tempestade for improvement; corrections applied by Visão.
+Data supplied by o assistente for improvement; corrections applied by Visão.
 
 Passed / tested:
 - [x] Tailscale connected and SSH login by key tested.
-- [x] Menu 1.0.0 present, with Stop everything, local-AI service checkboxes
+- [x] Menu version tested then present, with Stop everything, local-AI service checkboxes
       and the UI-TARS install option.
 - [x] Ollama installed and responding locally.
 

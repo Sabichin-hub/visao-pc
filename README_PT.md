@@ -1,6 +1,6 @@
-# Visao PC
+# Visão PC v1.2.0
 
-Portugues | [English](README.md)
+Português | [English](README.md)
 
 Dar a um assistente de IA acesso completo e revogável a um PC Windows,
 replicável com um único instalador.
@@ -68,9 +68,8 @@ Edição de vídeo local, agentes em fila e voz local:
 
 ## Instalação
 
-1. Descarrega este repositório (Code → Download ZIP).
-2. Dois cliques em `INSTALL-VISAO-PC.bat` e aceita o
-   administrador.
+1. Descarrega o ZIP da release **v1.2.0** (ou Code → Download ZIP da `main`) e extrai.
+2. Dois cliques em `COMECAR-AQUI.bat` para abrir o menu **Visão PC v1.2.0**, ou em `INSTALAR-VISAO-PC.bat` para o instalador direto. Aceita o administrador.
 3. Faz login no Tailscale quando o navegador abrir.
 4. Sem palavra-passe VNC: o UltraVNC escuta só em 127.0.0.1 (password vazia, driver desligado) e o assistente entra por túnel SSH com chave.
 
@@ -78,12 +77,13 @@ O registo da instalação fica em `install-visao-pc.log`.
 
 ## Uso diário
 
-- `VISAO-ENABLE-ACCESS-v1.0.0.bat` no ambiente de trabalho: liga Tailscale,
+- `VISAO-ENABLE-ACCESS.bat` no ambiente de trabalho: liga Tailscale,
   SSH, UltraVNC, proxy local e UI-TARS.
-- `VISAO-DISABLE-ACCESS-v1.0.0.bat`: para SSH e UltraVNC e desliga o
+- `VISAO-DISABLE-ACCESS.bat`: para SSH e UltraVNC e desliga o
   Tailscale. O assistente deixa de ter acesso até ligares outra vez.
-- Menu compacto (`MENU-VISAO-PC-COMPACTO.ps1`, também aberto como
-  `MENU-VISAO-PC-v1.1.0.ps1` pelo ícone junto ao relógio): abas
+- Menu compacto (`MENU-VISAO-PC.ps1`, aberto por `COMECAR-AQUI.bat`,
+  `MENU-VISAO-PC.vbs` ou pelo ícone junto ao relógio), título
+  **Visão PC v1.2.0**: abas
   **Principal / Instalar / Definições**, modelos locais nas
   Definições, registo maior junto aos botões, pontos verdes nos
   serviços locais de IA e botões **Ligar/Fechar UI-TARS relógio**.
@@ -115,10 +115,9 @@ MIT. Ver [LICENSE](LICENSE).
 ## Guia completo
 
 [COMPLETE-GUIDE_PT.md](docs/pt/COMPLETE-GUIDE_PT.md) reproduz passo a
-passo toda a configuração: instalação, chave SSH, palavra-passe
-VNC, operar o PC como no navegador, Gemini CLI, modelo local no
-Unsloth, proxy local, treino de agentes, segurança e problemas
-comuns.
+passo toda a configuração: instalação, chave SSH, VNC só em
+localhost por túnel SSH, operar o PC como no navegador, Gemini CLI,
+modelo local no Unsloth, proxy local, segurança e problemas comuns.
 
 ## English
 
@@ -148,20 +147,17 @@ UI-TARS fica como agente gráfico local complementar.
 ## Para amadores: começar aqui
 
 Não precisas de saber nada técnico. Descarrega o projeto, abre a
-pasta e faz dois cliques em **START-HERE.bat**. O assistente de
-instalação mostra opções simples, instala o que marcares e explica
-cada passo. Depois, o ícone do olho junto ao relógio liga e desliga
-o acesso. Se algo faltar, corre **CHECK-REQUIREMENTS-v1.0.0.bat**
-e ele diz o que falta, em linguagem simples.
+pasta e faz dois cliques em **COMECAR-AQUI.bat**. O menu Visão PC
+v1.2.0 mostra opções simples, instala o que marcares e explica
+cada passo. Depois, o ícone junto ao relógio abre o menu. Se algo
+faltar, corre **VERIFICAR-REQUISITOS.bat** e ele diz o que falta,
+em linguagem simples.
 
-## Próxima release
+## Release v1.2.0
 
-Preparada, não publicada: menu compacto com abas e registo maior,
-botões UI-TARS relógio provados no PC principal em 26 de dezembro
-de 2026 (fechar: 0 processos; ligar outra vez: lançador junto ao
-relógio + 4 processos UI-TARS, sem janela), iniciar todos os
-serviços com o Windows, tarefas de arranque existentes preservadas
-ao guardar, VNC localhost nas secções certas com prova dos sockets,
-OpenSSH oficial Win32 e instalador idempotente com log de
-verificação. Publicar só depois de o Wagner confirmar e de o teste
-na máquina virtual Windows limpa passar. Ver RELEASE-NOTES-NEXT.md.
+Este é o pacote coerente v1.2.0: um só menu compacto
+(`MENU-VISAO-PC.ps1`), um só ícone junto ao relógio, lançadores
+atuais sem sufixos de versões antigas, acentos corrigidos, deteção
+FilmCraft/Shotcut, serviços destacados que não morrem ao fechar um
+prompt e trava persistente **Parar Agente** que nunca fecha o menu
+nem as Definições. Ver `RELEASE-NOTES-v1.2.0.md`.

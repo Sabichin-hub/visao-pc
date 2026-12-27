@@ -1,4 +1,4 @@
-Write-Host '=== VISAO - LIGAR ACESSO ===' -ForegroundColor Cyan
+Write-Host '=== VISAO PC v1.2.0 - ENABLE ACCESS ===' -ForegroundColor Cyan
 $ts = 'C:\Program Files\Tailscale\tailscale.exe'
 if (Test-Path $ts) {
     & $ts up

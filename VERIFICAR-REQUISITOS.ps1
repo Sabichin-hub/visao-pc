@@ -1,5 +1,5 @@
-# Visao PC - verificar requisitos v1.0.0 (so leitura)
-Write-Host '=== VISAO PC REQUIREMENTS ===' -ForegroundColor Cyan
+﻿# Visão PC v1.2.0 - verificar requisitos (só leitura)
+Write-Host '=== REQUISITOS VISÃO PC v1.2.0 ===' -ForegroundColor Cyan
 Write-Host ('Windows: ' + (Get-CimInstance Win32_OperatingSystem).Caption)
 foreach ($s in 'Tailscale','sshd','uvnc_service') {
   $svc = Get-Service $s -ErrorAction SilentlyContinue

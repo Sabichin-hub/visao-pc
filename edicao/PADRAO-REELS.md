@@ -4,7 +4,7 @@
 > Este é o padrão de produção dos reels SuperOfertas. Não desviar sem ele dizer.
 
 ## Voz
-- **Nossa voz v1 aprovada pelo Wagner em 2026-12-26 como padrão**: mistura Kokoro `pm_santa+pm_alex` local no PC limpo DESKTOP-N7Q161I (Unsloth/audio.cpp, CPU), dicionário de pronúncia nosso e pós-processo local (pitch 0.97, graves +2 dB, loudnorm -16 LUFS, velocidade 0.98), tom **rouco e grave**, masculino adulto. Ficheiros e uso em `voz-nossa/` (README, dicionario-pronuncia.json, gerar_voz_nossa.py, amostras aprovadas).
+- **Nossa voz v1 aprovada pelo Wagner em 2026-12-26 como padrão**: mistura Kokoro `pm_santa+pm_alex` local no PC limpo PC limpo de teste (Unsloth/audio.cpp, CPU), dicionário de pronúncia nosso e pós-processo local (pitch 0.97, graves +2 dB, loudnorm -16 LUFS, velocidade 0.98), tom **rouco e grave**, masculino adulto. Ficheiros e uso em `voz-nossa/` (README, dicionario-pronuncia.json, gerar_voz_nossa.py, amostras aprovadas).
 - Sem tokens de geração: voz e edição produzidas localmente nas ferramentas do PC.
 - Verificação de pronúncia por transcrição local (Whisper) antes de entregar amostras/finais; Wagner ouve e aprova a voz antes de exportar finais.
 

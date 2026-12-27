@@ -1,4 +1,4 @@
-Write-Host '=== VISAO - DESLIGAR ACESSO ===' -ForegroundColor Cyan
+Write-Host '=== VISAO PC v1.2.0 - DISABLE ACCESS ===' -ForegroundColor Cyan
 try {
     Stop-Service sshd -ErrorAction Stop
     Write-Host 'SSH: parado'

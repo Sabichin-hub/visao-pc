@@ -1,4 +1,4 @@
-param([string]$Acao = '')
+﻿param([string]$Acao = '')
 # Lancador UI-TARS junto ao relogio: mostrar/esconder sem matar, sem janela na barra de tarefas
 # Mostrar traz SO a janela principal (UI-TARS Desktop / Chrome_WidgetWin_1).
 # As janelas internas do Electron (Chrome_WidgetWin_0, Base_PowerMessageWindow,
@@ -12,6 +12,18 @@ if(-not $script:mutex.WaitOne(0)){
   exit 0
 }
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+# Esconder SO a propria consola (26 dez 2026, Wagner): a ferramenta de tray
+# nunca deixa prompt visivel aberto, e nunca esconde nem fecha prompts ou
+# aplicacoes do utilizador. So esta janela, a deste processo.
+try {
+  Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class ConsolaPropria { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); }
+"@
+  $hConsola = [ConsolaPropria]::GetConsoleWindow()
+  if ($hConsola -ne [IntPtr]::Zero) { [void][ConsolaPropria]::ShowWindow($hConsola,0) }
+} catch {}
+
 Add-Type @"
 using System; using System.Runtime.InteropServices; using System.Text;
 public class WinShow {
@@ -80,16 +92,9 @@ function Mostrar {
     [void][WinShow]::SetForegroundWindow($h)
   }
 }
-function EsconderConsolas {
-  $cb = [WinShow+EnumProc]{ param($h,$l)
-    if ([WinShow]::IsWindowVisible($h)) {
-      $wpid=[uint32]0; [void][WinShow]::GetWindowThreadProcessId($h,[ref]$wpid)
-      $pn=(Get-Process -Id $wpid -ErrorAction SilentlyContinue).ProcessName
-      $cls=New-Object System.Text.StringBuilder 256; [void][WinShow]::GetClassName($h,$cls,256)
-      if ($pn -in @('WindowsTerminal','cmd','conhost','OpenConsole') -or $cls.ToString() -match 'ConsoleWindowClass|CASCADIA') { [void][WinShow]::ShowWindow($h,0) }
-    }; return $true }
-  [void][WinShow]::EnumWindows($cb,[IntPtr]::Zero)
-}
+# NOTA (26 dez 2026): NUNCA esconder consolas/prompt do utilizador aqui.
+# A funcao antiga escondia TODOS os cmd/WindowsTerminal/conhost a cada segundo
+# e os prompts que o Wagner abria desapareciam. So se escondem janelas do UI-TARS.
 if (-not (Get-Process 'UI-TARS' -ErrorAction SilentlyContinue)) { if (Test-Path $exe) { Start-Process $exe } }
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = [System.Drawing.SystemIcons]::Application
@@ -100,7 +105,7 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $mMostrar = $menu.Items.Add('Mostrar UI-TARS'); $mMostrar.Add_Click({ Mostrar })
 $mEsconder = $menu.Items.Add('Esconder (sem matar)'); $mEsconder.Add_Click({ Esconder })
 [void]$menu.Items.Add('-')
-$mSair = $menu.Items.Add('Sair do lancador (UI-TARS continua)'); $mSair.Add_Click({ $notify.Visible=$false; $notify.Dispose(); [System.Windows.Forms.Application]::Exit(); [Environment]::Exit(0) })
+$mSair = $menu.Items.Add('Sair do lançador (UI-TARS continua)'); $mSair.Add_Click({ $notify.Visible=$false; $notify.Dispose(); [System.Windows.Forms.Application]::Exit(); [Environment]::Exit(0) })
 $mFechar = $menu.Items.Add('Fechar UI-TARS'); $mFechar.Add_Click({ Stop-Process -Name 'UI-TARS' -Force -ErrorAction SilentlyContinue })
 $notify.ContextMenuStrip = $menu
 $notify.Add_DoubleClick({ Mostrar })
@@ -113,7 +118,6 @@ $timer.Add_Tick({
   }
   EsconderInternas
   if ($script:querEscondido) { Esconder }
-  EsconderConsolas
 })
 $timer.Start()
 if ($Acao -eq 'Mostrar') { Mostrar } elseif ($Acao -eq 'Esconder') { Esconder } else { Esconder }

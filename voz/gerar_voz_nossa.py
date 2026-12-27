@@ -1,5 +1,5 @@
 import hashlib, json, os, subprocess, time, urllib.request, urllib.error, uuid
-ROOT=r"C:\Users\Emily\reels-so"; OUT=os.path.join(ROOT,"voz-nossa"); AM=os.path.join(OUT,"amostras")
+ROOT=os.environ.get("VISAO_VOZ_ROOT", os.path.join(os.path.expanduser("~"), "reels-so")); OUT=os.path.join(ROOT,"voz-nossa"); AM=os.path.join(OUT,"amostras")
 os.makedirs(AM,exist_ok=True)
 VIS=os.path.join(OUT,"TRABALHO-VOZ-NOSSA.txt")
 VIS2=os.path.join(ROOT,"amostras-voz","TRABALHO-VISIVEL.txt")
@@ -13,9 +13,9 @@ def log(*a):
 log("")
 log("=== VOZ NOSSA v1 - treino local visivel ===")
 log("Mistura Kokoro pm_santa+pm_alex local, dicionario nosso, amostras + Whisper local.")
-EXE=r"C:\Users\Emily\.unsloth\audio.cpp\audiocpp_server.exe"
+EXE=os.path.join(os.path.expanduser("~"), ".unsloth", "audio.cpp", "audiocpp_server.exe")
 MODEL=os.path.join(ROOT,"kokoro","kokoro-82m-q8_0.gguf")
-proc=subprocess.Popen([EXE,"--model",MODEL,"--family","kokoro_tts","--model-id","kokoro","--task","tts","--backend","cpu","--host","127.0.0.1","--port","18080","--voice-id","pm_santa"],stdout=open(os.path.join(ROOT,"kokoro-voz-nossa.log"),"w"),stderr=subprocess.STDOUT,cwd=r"C:\Users\Emily\.unsloth\audio.cpp")
+proc=subprocess.Popen([EXE,"--model",MODEL,"--family","kokoro_tts","--model-id","kokoro","--task","tts","--backend","cpu","--host","127.0.0.1","--port","18080","--voice-id","pm_santa"],stdout=open(os.path.join(ROOT,"kokoro-voz-nossa.log"),"w"),stderr=subprocess.STDOUT,cwd=os.path.dirname(EXE))
 def gen(text,voice="pm_santa+pm_alex",speed=0.98,extra=None):
     opts={"voice_id":voice,"language":"pt-br","speed":speed}
     if extra: opts.update(extra)
@@ -62,7 +62,7 @@ for name,path in files:
     d=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",path],capture_output=True,text=True)
     log("DURACAO",name,d.stdout.strip())
 wmodel=os.path.join(ROOT,"ggml-base.bin")
-WEXE=r"C:\Users\Emily\.unsloth\whisper.cpp\build\bin\Release\whisper-server.exe"
+WEXE=os.path.join(os.path.expanduser("~"), ".unsloth", "whisper.cpp", "build", "bin", "Release", "whisper-server.exe")
 wproc=subprocess.Popen([WEXE,"-m",wmodel,"--host","127.0.0.1","--port","18081","-l","pt"],stdout=open(os.path.join(ROOT,"whisper-voz-nossa.log"),"w"),stderr=subprocess.STDOUT,cwd=os.path.dirname(WEXE))
 def transc(path):
     boundary="----"+uuid.uuid4().hex; body=b""

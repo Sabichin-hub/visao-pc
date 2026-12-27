@@ -1,7 +1,7 @@
 # Instala o botao flutuante "Parar Agente" (pillula + Ctrl+Alt+P + atalho).
 # Corre na sessao do utilizador, sem administrador.
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $env:USERPROFILE 'visao-local\olhos-maos'
+$root = $PSScriptRoot
 $script = Join-Path $root 'parar_agente.py'
 if (-not (Test-Path $script)) { throw "Falta $script" }
 $pythonw = (Get-Command pythonw.exe).Source
