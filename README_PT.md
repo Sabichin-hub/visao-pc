@@ -29,15 +29,15 @@ Capturas reais da versão local instalada (26 de dezembro de 2026), sem segredos
 
 ![Menu compacto, separador Principal](docs/images/visao-pc-menu.jpg)
 
-![Separador Instalar: 18 componentes com estados reais](docs/images/visao-pc-instalar.jpg)
+![Separador Instalar: 18 componentes com estados reais](docs/images/visao-pc-install.jpg)
 
-![Separador Definições: modelos locais e Olhos e Mãos (UI-TARS)](docs/images/visao-pc-definicoes.jpg)
+![Separador Definições: modelos locais e Olhos e Mãos (UI-TARS)](docs/images/visao-pc-settings.jpg)
 
-![Botão flutuante vermelho Parar Agente](docs/images/parar-agente.jpg)
+![Botão flutuante vermelho Parar Agente](docs/images/stop-agent.jpg)
 
 Olhos e Mãos a fazer uma tarefa real (Calculadora 12 x 34 = 408):
 
-![Tarefa Calculadora do Olhos e Mãos](docs/images/olhos-maos-task.gif)
+![Tarefa Calculadora do Olhos e Mãos](docs/images/eyes-hands-task.gif)
 
 Menu compacto em ação (Principal, Instalar, Definições):
 
@@ -48,13 +48,13 @@ terminar o agente; depois ele recusa arrancar ou operar até o utilizador premir
 explicitamente o botão verde **Ligar Agente** (cliques/teclas sintéticos são
 ignorados), por isso nunca retoma sozinho.
 
-![Botão vermelho Parar Agente](docs/images/botao-vermelho-x-recorte.png)
+![Botão vermelho Parar Agente](docs/images/red-button.png)
 
-![Botão verde Ligar Agente](docs/images/botao-verde-recorte.png)
+![Botão verde Ligar Agente](docs/images/green-button.png)
 
 Tipo de conexão (Tailscale privado, túnel SSH com chave, VNC/Olhos e Mãos só loopback):
 
-![Tipo de conexão](docs/images/09-tipo-de-conexao.png)
+![Tipo de conexão](docs/images/09-connection-type.png)
 
 Edição de vídeo local, agentes em fila e voz local:
 
@@ -62,26 +62,36 @@ Edição de vídeo local, agentes em fila e voz local:
 
 ![Timeline Shotcut](docs/images/05-shotcut-timeline.png)
 
-![Agentes locais em fila](docs/images/07-agentes-locais-fila.png)
+![Agentes locais em fila](docs/images/07-local-agents-queue.png)
 
-![Voz local](docs/images/08-voz-local.png)
+![Voz local](docs/images/08-local-voice.png)
 
 ## Instalação
 
 1. Descarrega o ZIP da release **v1.2.0** (ou Code → Download ZIP da `main`) e extrai.
-2. Dois cliques em `COMECAR-AQUI.bat` para abrir o menu **Visão PC v1.2.0**, ou em `INSTALAR-VISAO-PC.bat` para o instalador direto. Aceita o administrador.
+2. Dois cliques em `START-HERE.bat` para abrir o menu **Visão PC v1.2.0**, ou em `INSTALL-VISAO-PC.bat` para o instalador direto. Aceita o administrador.
 3. Faz login no Tailscale quando o navegador abrir.
 4. Sem palavra-passe VNC: o UltraVNC escuta só em 127.0.0.1 (password vazia, driver desligado) e o assistente entra por túnel SSH com chave.
 
 O registo da instalação fica em `install-visao-pc.log`.
 
+## Estrutura das pastas
+
+A raiz fica pequena: `START-HERE.bat`, `INSTALL-VISAO-PC.bat`,
+`README.md`, `README_PT.md` e `LICENSE`, mais quatro pastas —
+`app/` (menu, ícone junto ao relógio, instalador e scripts
+internos), `modules/` (eyes-hands, connections, agents, editing,
+voice), `docs/` (guias em inglês, imagens e guias completos em
+português em `docs/pt/`) e `assets/` (ícone). Sem lançadores
+duplicados em português/inglês.
+
 ## Uso diário
 
-- `VISAO-ENABLE-ACCESS.bat` no ambiente de trabalho: liga Tailscale,
+- Atalho `VISAO-ENABLE-ACCESS` no ambiente de trabalho: liga Tailscale,
   SSH, UltraVNC, proxy local e UI-TARS.
-- `VISAO-DISABLE-ACCESS.bat`: para SSH e UltraVNC e desliga o
+- Atalho `VISAO-DISABLE-ACCESS`: para SSH e UltraVNC e desliga o
   Tailscale. O assistente deixa de ter acesso até ligares outra vez.
-- Menu compacto (`MENU-VISAO-PC.ps1`, aberto por `COMECAR-AQUI.bat`,
+- Menu compacto (`MENU-VISAO-PC.ps1`, aberto por `START-HERE.bat`,
   `MENU-VISAO-PC.vbs` ou pelo ícone junto ao relógio), título
   **Visão PC v1.2.0**: abas
   **Principal / Instalar / Definições**, modelos locais nas
@@ -94,7 +104,7 @@ O registo da instalação fica em `install-visao-pc.log`.
 
 ## Cliente VNC
 
-`vnc.py` é um cliente VNC mínimo em Python (autenticação,
+`app/vnc-client.py` é um cliente VNC mínimo em Python (autenticação,
 captura de ecrã, rato e teclado) usado pelo assistente para operar a
 interface gráfica como num navegador: ver, clicar, escrever, confirmar.
 
@@ -147,17 +157,18 @@ UI-TARS fica como agente gráfico local complementar.
 ## Para amadores: começar aqui
 
 Não precisas de saber nada técnico. Descarrega o projeto, abre a
-pasta e faz dois cliques em **COMECAR-AQUI.bat**. O menu Visão PC
+pasta e faz dois cliques em **START-HERE.bat**. O menu Visão PC
 v1.2.0 mostra opções simples, instala o que marcares e explica
 cada passo. Depois, o ícone junto ao relógio abre o menu. Se algo
-faltar, corre **VERIFICAR-REQUISITOS.bat** e ele diz o que falta,
+faltar, corre **app/check-requirements.ps1** e ele diz o que falta,
 em linguagem simples.
 
 ## Release v1.2.0
 
 Este é o pacote coerente v1.2.0: um só menu compacto
-(`MENU-VISAO-PC.ps1`), um só ícone junto ao relógio, lançadores
+(`app/MENU-VISAO-PC.ps1`), um só ícone junto ao relógio, um só
+lançador e um só instalador na raiz, lançadores
 atuais sem sufixos de versões antigas, acentos corrigidos, deteção
 FilmCraft/Shotcut, serviços destacados que não morrem ao fechar um
 prompt e trava persistente **Parar Agente** que nunca fecha o menu
-nem as Definições. Ver `RELEASE-NOTES-v1.2.0.md`.
+nem as Definições. Ver `docs/RELEASE-NOTES-v1.2.0.md`.

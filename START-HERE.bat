@@ -6,5 +6,5 @@ if %errorlevel% neq 0 (
   powershell -Command "Start-Process '%~f0' -Verb RunAs"
   exit /b
 )
-start "" /min powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0MENU-VISAO-PC.ps1"
+start "" /min powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0app\MENU-VISAO-PC.ps1"
 exit

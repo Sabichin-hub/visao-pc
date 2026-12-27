@@ -20,11 +20,11 @@ Cola a chave pública do assistente em
 `C:\ProgramData\ssh\administrators_authorized_keys`.
 
 ## 5. Uso diário
-VISAO-ENABLE-ACCESS.bat liga Tailscale, SSH, UltraVNC,
-UI-TARS e o ícone do relógio. VISAO-DISABLE-ACCESS.bat corta.
+O atalho VISAO-ENABLE-ACCESS no ambiente de trabalho liga Tailscale, SSH, UltraVNC,
+UI-TARS e o ícone do relógio. O VISAO-DISABLE-ACCESS corta.
 
 ## 6. Menu e relógio
-MENU-VISAO-PC.ps1 instala o escolhido, liga/desliga acesso,
+app/MENU-VISAO-PC.ps1 instala o escolhido, liga/desliga acesso,
 inicia tudo, verifica estado e guarda definições de modelos locais.
 Dois cliques no ícone do relógio abrem o menu.
 
@@ -38,8 +38,8 @@ Agente de código local. Autentica com a tua chave API do AI Studio
 no campo dele. Nunca ponhas chaves em ficheiros do projeto.
 
 ## 9. Cliente VNC
-vnc.py é um cliente VNC mínimo em Python: autenticação, capturas,
-rato e teclado. Dependências: `pip install -r requirements.txt`.
+app/vnc-client.py (na raiz do pacote) é um cliente VNC mínimo em Python: autenticação, capturas,
+rato e teclado. Dependências: `pip install -r app/requirements.txt` na raiz do pacote.
 
 ## 10. Segurança
 Nada exposto à internet. O VNC escuta só em localhost
@@ -51,7 +51,7 @@ sem lista aprovada; nunca enviar mensagens nem gastar dinheiro sem
 autorização expressa.
 
 ## 11. Problemas comuns
-Corre CHECK-REQUIREMENTS.bat. Verifica login Tailscale,
+Corre app/check-requirements.ps1 na raiz do pacote. Verifica login Tailscale,
 serviços sshd e uvnc_service e escuta só em
 127.0.0.1:5900 com 5800 fechada (o módulo de ligação avisa).
 

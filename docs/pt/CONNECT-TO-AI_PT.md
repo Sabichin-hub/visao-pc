@@ -27,10 +27,10 @@ ligar/desligar no ambiente de trabalho.
 
 ## Depois disso
 
-- Dois cliques em `VISAO-ENABLE-ACCESS.bat`: o assistente
+- Dois cliques em `VISAO-ENABLE-ACCESS`: o assistente
   entra por SSH para comandos e por VNC para ver o ecrã, clicar e
   escrever, como num navegador.
-- Dois cliques em `VISAO-DISABLE-ACCESS.bat`: acesso cortado.
+- Dois cliques em `VISAO-DISABLE-ACCESS`: acesso cortado.
 - Gemini CLI local: `gemini` no terminal, autentica com a tua chave
   API do AI Studio colada no campo dele.
 

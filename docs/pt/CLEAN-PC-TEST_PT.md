@@ -16,7 +16,7 @@ Para testar amanhã num PC sem nada instalado. Marca cada passo.
 - [ ] Scripts ligar/desligar no ambiente de trabalho.
 
 ## Verificação
-- [ ] Dois cliques em VISAO-ENABLE-ACCESS.bat: tudo ligado.
+- [ ] Dois cliques em VISAO-ENABLE-ACCESS: tudo ligado.
 - [ ] Assistente entra por SSH com chave, sem palavra-passe.
 - [ ] VNC só a escutar em `127.0.0.1:5900`; porta `5800` fechada
       (`Get-NetTCPConnection -LocalPort 5900,5800 -State Listen`).
@@ -27,7 +27,7 @@ Para testar amanhã num PC sem nada instalado. Marca cada passo.
       VNC); o tipo 1 (None) não foi oferecido, por isso acesso sem
       palavra-passe NÃO está provado — nunca assumir.
 - [ ] Gemini CLI responde: gemini --version.
-- [ ] Dois cliques em VISAO-DISABLE-ACCESS.bat: acesso cortado.
+- [ ] Dois cliques em VISAO-DISABLE-ACCESS: acesso cortado.
 - [ ] Assistente confirma que já não entra.
 
 ## Anotar

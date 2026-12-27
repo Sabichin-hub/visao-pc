@@ -13,8 +13,8 @@
 - Unsloth Studio (modelo local) — opcional, para IA local.
 
 ## Python (cliente VNC e proxy)
-Ver `requirements.txt`: cryptography e Pillow.
-Instalar: `pip install -r requirements.txt`
+Ver `app/requirements.txt`: cryptography e Pillow.
+Instalar: `pip install -r app/requirements.txt`
 
 ## Ao ligar o acesso, abrir/forçar tudo
 1. Tailscale: serviço + janela/ícone (tailscale-ipn.exe).
@@ -25,5 +25,5 @@ Instalar: `pip install -r requirements.txt`
 6. Ícone Visão PC no relógio.
 
 ## Verificar
-Corre `CHECK-REQUIREMENTS.bat`: mostra o que está
+Corre `app/check-requirements.ps1` na raiz do pacote: mostra o que está
 instalado, a correr, ou em falta, sem alterar nada.

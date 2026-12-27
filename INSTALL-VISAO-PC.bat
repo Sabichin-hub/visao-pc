@@ -6,5 +6,5 @@ if %errorlevel% neq 0 (
   powershell -Command "Start-Process '%~f0' -Verb RunAs"
   exit /b
 )
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-visao-pc.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0app\install.ps1"
 pause
